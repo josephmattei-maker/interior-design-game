@@ -1,0 +1,5 @@
+[gd_resource type="Environment" format=3]
+
+[resource]
+background_mode = 4
+background_canvas_max_layer = -1
