@@ -9,10 +9,12 @@
   - Right-side panel (about 22% of screen width) with category tabs from spec 4.4 and a search box.
   - Item grid of rounded-square tiles (thumbnail + name), built from `Catalog`. Scrolls.
   - Replace the temporary room buttons from 202.
+  - Shortcuts panel (Joseph, 2026-12-16): a button that is always on screen, and F1, open and close a panel listing every shortcut. Key names are read from the Input Map; mouse drags (for example Ctrl + right drag to tilt) are listed too.
 - Acceptance criteria:
   - [ ] Every category tab lists its catalog items
   - [ ] Search filters by name across all categories
   - [ ] Clicking a room tile starts room placement (same as 202)
+  - [ ] The button and F1 show all shortcuts, including the mouse ones
 - Notes:
 
 ### [302] Item tile hover animation
@@ -146,15 +148,15 @@
   - [ ] Inside paint never changes the outside face
 - Notes:
 
-### [314] Eyedropper and keybind help overlay
+### [314] Eyedropper
 - Spec: 4.10 · Depends on: 313
-- Why: Quality of life.
+- Why: Quality of life: copy what you see without hunting for it in the panel.
 - Details:
   - I picks the item, floor style or wall style under the mouse and makes it the current placing item.
-  - F1 shows a clean overlay with every keybind from spec 4.10 (read from the Input Map, so it never goes out of date).
+  - The shortcuts panel already exists (built in 301); add the eyedropper to it.
 - Acceptance criteria:
   - [ ] Eyedropper works on objects, floors and walls
-  - [ ] F1 overlay lists all actions with their current keys
+  - [ ] The shortcuts panel lists the eyedropper
 - Notes:
 
 ### [315] Surface placement for small props

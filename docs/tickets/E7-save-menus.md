@@ -18,8 +18,10 @@
 - Why: Entry point for Free Build and Client Mode.
 - Details:
   - Menu: Free Build (new / load), Client Mode, Settings, Quit. Pause menu in game: resume, save, settings, main menu.
+  - The shortcuts panel (301) can be opened from the pause menu.
 - Acceptance criteria:
   - [ ] Can start either mode from the menu and return to it
+  - [ ] Shortcuts panel opens from the pause menu
 - Notes:
 
 ### [703] Settings: graphics, audio, controls
@@ -30,5 +32,5 @@
   - Saved to `user://settings.cfg`.
 - Acceptance criteria:
   - [ ] Settings apply live and persist after restart
-  - [ ] Rebinding a key updates the F1 overlay
+  - [ ] Rebinding a key updates the shortcuts panel
 - Notes:

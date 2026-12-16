@@ -45,6 +45,7 @@ One ticket at a time. No parallel agents (saves credits). Coding uses Sonnet; de
 - Performance target: 60 fps at 1080p on an RX 590 (Medium graphics).
 
 ## Don't
+- Don't finish a ticket that adds or changes UI (including the side panel) unless the shortcuts panel (ticket 301, F1) is still reachable and lists every current shortcut. Add new shortcuts to it in the same ticket.
 - Don't change `docs/spec.md` without asking Joseph.
 - Don't commit before Joseph approves a ticket.
 - Don't add features that aren't on a ticket. Suggest a new ticket instead.
