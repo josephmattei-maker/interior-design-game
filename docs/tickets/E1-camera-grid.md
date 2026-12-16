@@ -29,7 +29,7 @@
   - [ ] Slider rotates the view all the way around smoothly
   - [ ] Shift snaps to corners; keys and Ctrl+scroll work and keep the slider in sync
   - [ ] `camera_rotated` signal fires and is listed in the signal map
-- Notes: Ctrl + right drag rotation already exists from 101; the slider and keys must stay in sync with it.
+- Notes: Added the bottom slider, Shift corner snap, `,` `.` and Ctrl+scroll in 45 degree steps, and `camera_rotated(yaw)`. Test: reload, F5, try each and watch the handle follow. Checked with simulated input.
 
 ### [103] Camera pan and focus
 - Spec: 4.6 · Depends on: 101

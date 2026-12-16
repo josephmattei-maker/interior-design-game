@@ -28,6 +28,8 @@ Main (Node)
   LotGround               flat ground, sized from data/lot_settings.tres
   CameraRig               pivot on the ground, scripts/camera/camera_rig.gd
     Camera3D              narrow-lens camera on an arm
+  UI (CanvasLayer)        on-screen controls
+    RotationBar           the bottom slider, scenes/ui/rotation_slider.tscn
   TestMarkers             a sofa and a table to look at; temporary, removed once items can be placed
 ```
 
@@ -78,11 +80,13 @@ A right click is also `cancel`. When placing arrives, only a click without dragg
 
 The camera keeps its near and far limits tight around what it can see and tells the sun, which spreads its shadow detail over only that distance. That keeps shadows sharp at every zoom.
 
+**Turning:** the slider, the `,` and `.` keys, Ctrl+scroll and Ctrl+drag all turn the same camera. Keys and Ctrl+scroll go to the next 45 degree step. The camera eases to the new angle, except when dragging. Hold Shift on the slider to snap to the four corner views. The slider only sends requests (`yaw_requested`); the camera does the turning and tells the slider where the handle belongs.
+
 ### Lot (spec 4.1)
 `data/lot_settings.tres` holds the lot size (20 x 20 tiles) and tile size (4 m). The ground and the camera limits read it.
 
 ### Input actions (spec 4.10)
-Defined in Project > Project Settings > Input Map. So far only `zoom_in`, `zoom_out` and `camera_pan_drag` do anything.
+Defined in Project > Project Settings > Input Map. So far only `zoom_in`, `zoom_out`, `camera_pan_drag`, `camera_rotate_left`, `camera_rotate_right` and `snap_rotation` do anything.
 
 | Action | Keys |
 |--------|------|
@@ -108,12 +112,16 @@ Defined in Project > Project Settings > Input Map. So far only `zoom_in`, `zoom_
 | `toggle_grid` | G |
 | `floor_up` / `floor_down` | Page Up / Page Down |
 | `toggle_help` | F1 |
+| `snap_rotation` | Shift (held on the slider) |
 
 Note for later tickets: some keys overlap (Ctrl+scroll and scroll, Ctrl+D and D, Ctrl+S and S), so code must check them with `exact_match` turned on.
 
 ## 6. Signal map
 | Signal | Emitted by | Listened to by | Meaning |
 |--------|-----------|----------------|---------|
+| `camera_rotated(yaw)` | CameraRig | nothing yet (walls, ticket 205) | The view turned; yaw is 0 to 360 |
+| `yaw_target_changed(yaw)` | CameraRig | Slider | Keys or dragging chose a new angle; move the handle |
+| `yaw_requested(yaw)` | Slider | CameraRig | The player moved the slider |
 | `view_depth_changed(far_distance)` | CameraRig | Sun | Zoom or tilt changed; sets how far shadows are drawn |
 
 ## 7. Tunable values
@@ -131,6 +139,10 @@ Note for later tickets: some keys overlap (Ctrl+scroll and scroll, Ctrl+D and D,
 | `min_pitch_degrees` / `max_pitch_degrees` | CameraRig | 20 / 75 | Tilt limits |
 | `tilt_degrees_per_pixel` | CameraRig | 0.2 | Tilt speed (negative reverses it) |
 | `fov_degrees` | CameraRig | 20 | Lens: smaller is flatter, larger has more perspective |
+| `rotate_step_degrees` | CameraRig | 45 | Turn per key press or Ctrl+scroll notch |
+| `rotate_smoothing` | CameraRig | 12 | Higher turns faster |
+| `first_corner_degrees` / `corner_step_degrees` | Slider in rotation_slider.tscn | 45 / 90 | Where Shift snaps |
+| Slider size and look | `scenes/ui/rotation_slider.tscn` | 600 wide, dark rounded bar | Appearance |
 | `depth_margin` | CameraRig | 10 | Extra depth so tall things are not cut off |
 | `start_yaw_degrees` | CameraRig | 45 | Starting turn |
 | `rotate_degrees_per_pixel` | CameraRig | 0.3 | Ctrl+drag turning speed (negative reverses it) |
@@ -151,6 +163,19 @@ Entry template:
 - **How to change it by hand:** which value or file to edit for the most likely tweaks.
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
+
+### [102] Camera rotation slider: 2026-12-16
+- **What I did:** Added a slider at the bottom that turns the view all the way around, Shift to snap to the four corners, and 45 degree turns with `,` `.` or Ctrl+scroll.
+- **Why I did it this way:** There is one camera angle and every control changes that one value, so the slider can't disagree with the view. Dragging follows your mouse exactly; buttons and the slider ease smoothly.
+- **How it works:** The slider asks the camera to turn. The camera turns and, when you used keys or dragging, tells the slider to move its handle.
+- **Files added or changed:**
+  - `scripts/ui/rotation_slider.gd`, `scenes/ui/rotation_slider.tscn`: the slider
+  - `scripts/camera/camera_rig.gd`: smooth turning, key turns, signals
+  - `scenes/main.tscn`: adds the slider and connects it
+  - `project.godot`: new `snap_rotation` action (Shift)
+- **How to test it:** Reload the project, press F5. Drag the slider end to end. Hold Shift and drag: the view jumps between corners. Press `,` and `.`, and Ctrl+scroll: the handle follows. Ctrl+right drag: it follows too.
+- **How to change it by hand:** See the tunable values table (section 7).
+- **Watch out for:** The slider's two ends are the same view. It has no labels, and its look is temporary until the side panel sets the style.
 
 ### [101] Isometric camera with zoom: 2026-12-16
 - **What I did:** Added the angled camera, scroll-wheel zoom to the middle of the screen, right-drag panning, Shift+right-drag tilting, Ctrl+right-drag rotating, sharp shadows, and a plain ground the size of the lot so there is something to look at.
