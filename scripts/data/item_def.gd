@@ -14,7 +14,7 @@ var category: String = "Furniture"
 @export var thumbnail: Texture2D
 ## The 3D model that gets placed.
 @export var scene: PackedScene
-## Width (x) and depth (y) in sub-grid cells of 0.5 m.
+## Width (x) and depth (y) in sub-grid cells of 0.4 m.
 @export var footprint: Vector2i = Vector2i.ONE
 @export var placement_type: PlacementType = PlacementType.FLOOR
 @export var price: int = 0

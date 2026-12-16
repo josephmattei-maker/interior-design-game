@@ -81,6 +81,7 @@ One ticket at a time. Tickets are ordered so each one builds on the last and can
 ## Doing
 
 ## Review
+- [105] Lighter 10 x 10 grid inside each tile (E1)
 - [201] House data model (tiles, walls, floors) (E2)
 
 ## Done

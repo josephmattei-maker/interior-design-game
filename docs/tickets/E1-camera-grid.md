@@ -50,10 +50,23 @@
 - Details:
   - Ground plane for a 20 × 20 lot of 4 m tiles (tile size and lot size exported).
   - Grid lines drawn with a shader on the ground (faint), G toggles them.
-  - `GridService` (script): converts mouse position → world point → tile coords and 0.5 m sub-cell coords, and tile ↔ world.
+  - `GridService` (script): converts mouse position → world point → tile coords and 0.4 m sub-cell coords, and tile ↔ world.
   - Hovered tile gets a soft highlight.
 - Acceptance criteria:
   - [ ] Hover highlight follows the mouse accurately at every zoom and rotation
   - [ ] G toggles the grid
   - [ ] Changing tile size or lot size in one place resizes everything
 - Notes: Added the grid shader, G toggle, hover highlight and `GridService`. Test: reload, F5, move the mouse at different zooms and angles, press G. Checked: tile picking matched at four different views, and changing the lot and tile size resizes the ground and grid.
+
+---
+
+### [105] Lighter 10 × 10 grid inside each tile
+- Spec: 4.1 · Depends on: 104
+- Why: Asked for by Joseph: finer guide lines inside every building square.
+- Details:
+  - Each tile is split 10 × 10 by lines lighter than the tile lines. G hides both.
+  - The snapping cell is also 0.4 m (Joseph, 2026-12-16), so furniture lands on these lines.
+- Acceptance criteria:
+  - [x] Every tile shows a lighter 10 × 10 grid
+  - [x] Tile lines still stand out
+- Notes: Added to the ground shader. Test: reload, F5, zoom in, press G twice. The snapping cell is now 0.4 m to match, and item footprints were converted.

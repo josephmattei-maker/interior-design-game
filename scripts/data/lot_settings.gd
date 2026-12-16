@@ -6,7 +6,7 @@ extends Resource
 ## Width of one square building tile in meters.
 @export var tile_size: float = 4.0
 ## Width of one furniture snapping cell in meters.
-@export var cell_size: float = 0.5
+@export var cell_size: float = 0.4
 
 
 ## Lot width (x) and depth (y) in meters. The lot is centered on the world origin.

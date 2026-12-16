@@ -9,6 +9,6 @@ id = &"big_room"
 display_name = "Big room"
 category = "Rooms"
 scene = ExtResource("1_7rxhf")
-footprint = Vector2i(16, 16)
+footprint = Vector2i(20, 20)
 placement_type = 3
 price = 3600

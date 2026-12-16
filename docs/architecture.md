@@ -56,7 +56,7 @@ Every room, piece of furniture and style is one `ItemDef` file (`.tres`) in `dat
 | `category` | Side panel tab, picked from a list |
 | `thumbnail` | Picture for the panel tile (empty on placeholders) |
 | `scene` | The 3D model (`.tscn` or `.glb`) |
-| `footprint` | Width and depth in 0.5 m cells |
+| `footprint` | Width and depth in 0.4 m cells |
 | `placement_type` | Floor, wall mounted, in wall, room, floor style, wall style or line |
 | `price` | Used by client mode |
 | `material_sound` | Wood, fabric, metal, ceramic or stone |
@@ -88,11 +88,11 @@ The camera keeps its near and far limits tight around what it can see and tells 
 **Turning:** the slider, the `,` and `.` keys and Ctrl+scroll all turn the same camera. Keys and Ctrl+scroll go to the next 45 degree step. The camera eases to the new angle. Hold Shift on the slider to snap to the four corner views. The slider only sends requests (`yaw_requested`); the camera does the turning and tells the slider where the handle belongs.
 
 ### Lot (spec 4.1)
-`data/lot_settings.tres` holds the lot size (20 x 20 tiles), tile size (4 m) and cell size (0.5 m). The ground, grid and camera limits read it, so changing it there resizes everything.
+`data/lot_settings.tres` holds the lot size (20 x 20 tiles), tile size (4 m) and cell size (0.4 m). The ground, grid and camera limits read it, so changing it there resizes everything.
 
-`GridService` (the `Grid` node) turns a screen point into a spot on the ground, then into a tile or a 0.5 m cell. Counting starts at (0, 0) in one corner of the lot. Every frame it checks which tile is under the mouse, and sends `hovered_tile_changed` when that changes. Over the slider or off the lot, the answer is `NO_TILE` (-1, -1).
+`GridService` (the `Grid` node) turns a screen point into a spot on the ground, then into a tile or a 0.4 m cell. Counting starts at (0, 0) in one corner of the lot. Every frame it checks which tile is under the mouse, and sends `hovered_tile_changed` when that changes. Over the slider or off the lot, the answer is `NO_TILE` (-1, -1).
 
-The ground is drawn by `assets/shaders/lot_grid.gdshader` (a shader is a small program that colors a surface). It draws the lines and the highlight, so they stay sharp at any zoom. G shows or hides the lines; the highlight stays.
+The ground is drawn by `assets/shaders/lot_grid.gdshader` (a shader is a small program that colors a surface). It draws the tile lines, a lighter 10 x 10 grid inside each tile, and the highlight, so they stay sharp at any zoom. G shows or hides all the lines; the highlight stays.
 
 ### House data and view (spec 4.1, 4.2)
 `HouseData` (`scripts/data/house_data.gd`) is the house as pure information, with no nodes. It has 2 floors (`FloorData`). Each floor has two dictionaries:
@@ -181,10 +181,11 @@ Note for later tickets: some keys overlap (Ctrl+scroll and scroll, Ctrl+D and D,
 | `key_pan_speed` | CameraRig | 0.8 | WASD/arrow speed in screen heights per second |
 | `pan_margin` | CameraRig | 4 | How far past the lot edge you can pan, in meters |
 | `focus_smoothing` | CameraRig | 10 | Higher glides faster with F |
-| `cell_size` | `data/lot_settings.tres` | 0.5 m | Furniture snapping cell |
+| `cell_size` | `data/lot_settings.tres` | 0.4 m | Furniture snapping cell |
 | `line_color`, `line_width` | `data/lot_ground_material.tres` | faint blue-grey, 1.5 px | Grid lines |
 | `highlight_color` | same file | soft blue | Hovered tile |
 | `ground_color` | same file | off-white | Ground |
+| `subdivisions`, `sub_line_color`, `sub_line_width` | same file | 10, very faint, 1 px | Small lines inside each tile |
 | `depth_margin` | CameraRig | 10 | Extra depth so tall things are not cut off |
 | `start_yaw_degrees` | CameraRig | 45 | Starting turn |
 | `lot_tiles`, `tile_size` | `data/lot_settings.tres` | 20 x 20, 4 m | Lot size |
@@ -207,6 +208,17 @@ Entry template:
 - **How to change it by hand:** which value or file to edit for the most likely tweaks.
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
+
+### [105] Lighter 10 x 10 grid: 2026-12-16
+- **What I did:** Split every tile into 10 by 10 smaller squares with lighter lines.
+- **Why I did it this way:** It is drawn by the same ground shader as the main grid, so it costs almost nothing.
+- **How it works:** The shader draws the small lines first and the tile lines on top. G hides both.
+- **Files added or changed:**
+  - `assets/shaders/lot_grid.gdshader`: draws the small lines
+  - `data/lot_ground_material.tres`: their color, width and count
+- **How to test it:** Use Project > Reload Current Project, press F5, zoom in, and press G twice.
+- **How to change it by hand:** In `data/lot_ground_material.tres` edit `subdivisions`, `sub_line_color` or `sub_line_width`.
+- **Watch out for:** The snapping cell was changed from 0.5 m to 0.4 m to match these lines, and item footprints were converted (rounded up). If you change `subdivisions`, change `cell_size` in `data/lot_settings.tres` to match.
 
 ### [201] House data model: 2026-12-16
 - **What I did:** Made the part of the game that remembers your house (which tiles have floor, which edges have walls) and the part that draws it in 3D. A temporary demo adds and removes two rooms so you can watch it work.
