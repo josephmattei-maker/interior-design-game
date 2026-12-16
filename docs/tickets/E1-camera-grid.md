@@ -6,14 +6,16 @@
 - Spec: 4.6 · Depends on: 001
 - Why: Everything is seen through this camera; it must feel smooth from day one.
 - Details:
-  - Camera rig: a pivot node at the lot center, with an orthographic Camera3D on an arm, ~35° down, 45° yaw.
+  - Camera rig: a pivot node at the lot center, with a narrow-lens (20°) Camera3D on an arm, ~35° down, 45° yaw. (Was orthographic; changed 2026-12-16 so rotating looks natural.)
   - Scroll wheel changes orthographic size with smoothing (lerp). Min/max zoom in exported vars.
-  - Zoom toward the mouse cursor, not the screen center.
+  - Zoom straight into the screen center (changed by Joseph, 2026-12-16; was: toward the cursor).
+  - Right drag pans in any direction. Shift + right drag tilts the view. Ctrl + right drag rotates around the screen center (Joseph, 2026-12-16).
+  - Shadows stay sharp at every zoom (Joseph, 2026-12-16).
 - Acceptance criteria:
   - [ ] View looks like the references (diamond-shaped lot)
-  - [ ] Scroll zooms smoothly, clamps at min and max, and zooms toward the cursor
+  - [ ] Scroll zooms smoothly, clamps at min and max, and zooms toward the screen center
   - [ ] Zoom speed, min, max are exported and listed in architecture.md
-- Notes:
+- Notes: Added `CameraRig` (center zoom, right/middle drag pan, Shift + drag tilt, Ctrl + drag rotate, slight perspective, sharp shadows), `LotSettings`, a plain ground and two temporary test boxes. Test: reload the project, press F5, scroll, right drag, Shift + right drag, Ctrl + right drag, check the shadows up close. Checked in a real run with simulated mouse input.
 
 ### [102] Camera rotation slider
 - Spec: 4.6 · Depends on: 101
@@ -27,7 +29,7 @@
   - [ ] Slider rotates the view all the way around smoothly
   - [ ] Shift snaps to corners; keys and Ctrl+scroll work and keep the slider in sync
   - [ ] `camera_rotated` signal fires and is listed in the signal map
-- Notes:
+- Notes: Ctrl + right drag rotation already exists from 101; the slider and keys must stay in sync with it.
 
 ### [103] Camera pan and focus
 - Spec: 4.6 · Depends on: 101
@@ -40,7 +42,7 @@
   - [ ] All three pan methods work and respect rotation (W always moves "up" on screen)
   - [ ] Can't pan the lot off screen
   - [ ] F focus is wired (tested once selection exists in 308)
-- Notes:
+- Notes: Right and middle drag pan and the lot limit already exist from 101; WASD, arrows and F are left.
 
 ### [104] Lot grid and mouse-to-tile picking
 - Spec: 4.1 · Depends on: 101

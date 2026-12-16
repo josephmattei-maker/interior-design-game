@@ -58,10 +58,11 @@ A cozy isometric house builder in realistic 3D. Drag rooms onto a grid, furnish 
 - **R** on a selected object opens a **rotation wheel** around it: drag to set any angle, snapping every 15°. Hold Shift for free angle. Click off or press R again to close.
 
 ### 4.6 Camera
-- Isometric-style orthographic camera, about 35° down.
-- **Scroll wheel** zoom in and out (smooth, clamped).
+- Isometric-style camera, about 35° down, with a narrow lens (slight perspective) so turning looks natural.
+- **Scroll wheel** zoom in and out (smooth, clamped), straight into the screen center.
 - **Slider at the bottom** rotates the camera around the house, 360°. Hold Shift on the slider to snap to the 4 corners. Also **Ctrl + scroll** or **, and .** to rotate.
-- **Pan:** middle mouse drag, or WASD / arrow keys.
+- **Pan:** right or middle mouse drag, or WASD / arrow keys.
+- **Tilt:** Shift + right drag up or down. **Turn:** Ctrl + right drag, around the screen center.
 - **F** focuses the camera on the selected object.
 
 ### 4.7 Selecting and editing
@@ -84,7 +85,7 @@ A cozy isometric house builder in realistic 3D. Drag rooms onto a grid, furnish 
 |-----|--------|
 | Left click | Select / place |
 | Click + drag | Paint copies, or drag a selected object to move |
-| Right click / Esc | Cancel placing, deselect |
+| Right click (without dragging) / Esc | Cancel placing, deselect |
 | Q / E | Rotate 90° left / right |
 | R | Rotation wheel on selected object |
 | Ctrl (hold while placing a room) | Keep the wall between rooms |
@@ -97,7 +98,9 @@ A cozy isometric house builder in realistic 3D. Drag rooms onto a grid, furnish 
 | I | Eyedropper: pick up the item or style under the mouse |
 | Scroll | Zoom |
 | Ctrl + scroll, or , and . | Rotate camera |
-| Middle mouse drag, WASD, arrows | Pan |
+| Right or middle mouse drag, WASD, arrows | Pan |
+| Shift + right drag | Tilt camera |
+| Ctrl + right drag | Rotate camera |
 | F | Focus selected |
 | Tab | Interior / exterior view |
 | H | Half-height walls |
@@ -168,7 +171,7 @@ All sounds play with slight random pitch so repeats do not get annoying. Separat
 
 ## 9. Open questions
 - Should Q/E rotate 90° or 45°? (Spec says 90°; the wheel covers other angles.)
-- Should the camera be purely orthographic, or a slight perspective like the references?
+- (Answered) Camera has slight perspective, see the decisions log.
 - Auto roof in exterior view: wanted, and if so flat or pitched?
 - Final game name.
 
@@ -188,3 +191,4 @@ All sounds play with slight random pitch so repeats do not get annoying. Separat
 | 2026-12-16 | Plan is a kanban board of Markdown tickets. Joseph approves each ticket before it is committed. Repo: `C:\Users\josep\interior-design-game`, GitHub connected. Godot project "interior design game" already created. |
 | 2026-12-16 | After every ticket the manual (`architecture.md` journal) explains in plain language what was done and why. |
 | 2026-12-16 | Coding on Sonnet 5.5, brainstorming and design on Opus 5.5; one ticket at a time. |
+| 2026-12-16 | Camera: slight perspective instead of flat; zoom goes to the screen center; right drag pans, Shift + right drag tilts, Ctrl + right drag turns. |

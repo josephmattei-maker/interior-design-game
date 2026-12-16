@@ -28,7 +28,6 @@ One ticket at a time. Tickets are ordered so each one builds on the last and can
 ---
 
 ## To do
-- [101] Isometric camera with zoom (E1)
 - [102] Camera rotation slider (E1)
 - [103] Camera pan and focus (E1)
 - [104] Lot grid and mouse-to-tile picking (E1)
@@ -90,3 +89,4 @@ One ticket at a time. Tickets are ordered so each one builds on the last and can
 ## Done
 - [001] Project skeleton and repo setup (E0)
 - [002] Item catalog data format (E0)
+- [101] Isometric camera with zoom (E1)

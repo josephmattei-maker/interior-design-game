@@ -2,6 +2,18 @@
 
 [ext_resource type="Environment" path="res://data/environment.tres" id="1_env"]
 [ext_resource type="Texture2D" path="res://data/background_gradient.tres" id="2_bg"]
+[ext_resource type="Resource" path="res://data/lot_settings.tres" id="3_lot"]
+[ext_resource type="Script" path="res://scripts/camera/camera_rig.gd" id="4_cam"]
+[ext_resource type="Script" path="res://scripts/lot/lot_ground.gd" id="5_ground"]
+[ext_resource type="PackedScene" path="res://scenes/items/sofa.tscn" id="6_sofa"]
+[ext_resource type="PackedScene" path="res://scenes/items/table.tscn" id="7_table"]
+[ext_resource type="Script" path="res://scripts/lighting/sun.gd" id="8_sun"]
+
+[sub_resource type="StandardMaterial3D" id="mat_ground"]
+albedo_color = Color(0.86, 0.85, 0.82, 1)
+
+[sub_resource type="PlaneMesh" id="mesh_ground"]
+material = SubResource("mat_ground")
 
 [node name="Main" type="Node"]
 
@@ -20,3 +32,33 @@ grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("2_bg")
 expand_mode = 1
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, 0.353553, -0.353553, 0, 0.707107, 0.707107, 0.5, -0.612372, 0.612372, 0, 10, 0)
+light_energy = 0.8
+shadow_enabled = true
+shadow_bias = 0.03
+directional_shadow_mode = 0
+directional_shadow_fade_start = 1.0
+script = ExtResource("8_sun")
+
+[node name="LotGround" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh_ground")
+script = ExtResource("5_ground")
+lot = ExtResource("3_lot")
+
+[node name="CameraRig" type="Node3D" parent="."]
+script = ExtResource("4_cam")
+lot = ExtResource("3_lot")
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+
+[node name="TestMarkers" type="Node3D" parent="."]
+
+[node name="Sofa" parent="TestMarkers" instance=ExtResource("6_sofa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -2)
+
+[node name="Table" parent="TestMarkers" instance=ExtResource("7_table")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 8)
+
+[connection signal="view_depth_changed" from="CameraRig" to="Sun" method="_on_view_depth_changed"]

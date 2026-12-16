@@ -24,6 +24,11 @@ Main (Node)
   WorldEnvironment        uses data/environment.tres (shows the 2D background behind the 3D world)
   Background (CanvasLayer, layer -1)
     Gradient (TextureRect) fills the screen with data/background_gradient.tres
+  Sun (DirectionalLight3D)  simple light and shadows until ticket 601, scripts/lighting/sun.gd
+  LotGround               flat ground, sized from data/lot_settings.tres
+  CameraRig               pivot on the ground, scripts/camera/camera_rig.gd
+    Camera3D              narrow-lens camera on an arm
+  TestMarkers             a sofa and a table to look at; temporary, removed once items can be placed
 ```
 
 ## 4. Autoloads
@@ -60,8 +65,24 @@ Every room, piece of furniture and style is one `ItemDef` file (`.tres`) in `dat
 
 Placeholder models are in `scenes/items/`. A floor item's origin is at the middle of its footprint, on the floor. A wall light's origin is on the wall surface, and a window's is at its center.
 
+### Camera (spec 4.6)
+`CameraRig` is a point on the ground that starts at the middle of the lot. It starts turned 45 degrees, and the camera sits on an arm tilted 35 degrees down. The camera has a narrow lens (20 degrees), so far things look slightly smaller, which makes rotating look natural. Zoom is the number of meters that fit from top to bottom at the screen center (`size`); the camera moves closer or farther to match it.
+
+The rig is always at the middle of the screen.
+- **Scroll wheel:** sets a target zoom, and the camera eases towards it, straight into the middle of the screen.
+- **Right drag (or middle drag):** pans in any direction. The ground stays under the mouse. The rig never leaves the lot.
+- **Shift + drag:** move up or down to tilt the view, between 20 and 75 degrees (down looks more from above).
+- **Ctrl + drag:** move left or right to turn the camera around the middle of the screen.
+
+A right click is also `cancel`. When placing arrives, only a click without dragging should cancel.
+
+The camera keeps its near and far limits tight around what it can see and tells the sun, which spreads its shadow detail over only that distance. That keeps shadows sharp at every zoom.
+
+### Lot (spec 4.1)
+`data/lot_settings.tres` holds the lot size (20 x 20 tiles) and tile size (4 m). The ground and the camera limits read it.
+
 ### Input actions (spec 4.10)
-Defined in Project > Project Settings > Input Map. No code reacts to them yet.
+Defined in Project > Project Settings > Input Map. So far only `zoom_in`, `zoom_out` and `camera_pan_drag` do anything.
 
 | Action | Keys |
 |--------|------|
@@ -79,7 +100,7 @@ Defined in Project > Project Settings > Input Map. No code reacts to them yet.
 | `eyedropper` | I |
 | `zoom_in` / `zoom_out` | Scroll up / down |
 | `camera_rotate_left` / `camera_rotate_right` | `,` / `.`, or Ctrl+scroll up / down |
-| `camera_pan_drag` | Middle mouse |
+| `camera_pan_drag` | Right or middle mouse (pan; add Shift to tilt, Ctrl to rotate) |
 | `pan_up` / `pan_down` / `pan_left` / `pan_right` | W S A D, arrows |
 | `focus_selected` | F |
 | `toggle_view` | Tab |
@@ -93,6 +114,7 @@ Note for later tickets: some keys overlap (Ctrl+scroll and scroll, Ctrl+D and D,
 ## 6. Signal map
 | Signal | Emitted by | Listened to by | Meaning |
 |--------|-----------|----------------|---------|
+| `view_depth_changed(far_distance)` | CameraRig | Sun | Zoom or tilt changed; sets how far shadows are drawn |
 
 ## 7. Tunable values
 | Value | Where | Default | Effect |
@@ -100,6 +122,19 @@ Note for later tickets: some keys overlap (Ctrl+scroll and scroll, Ctrl+D and D,
 | Background colors | `data/background_gradient.tres` | light blue-grey at top, darker at bottom | Color behind the lot |
 | Base resolution | Project Settings > Display > Window | 1920 x 1080 | Size the screen layout is designed for |
 | Window mode | same place | Maximized | How the game window opens |
+| `min_size` | CameraRig node, Inspector | 8 | Closest zoom (meters of height on screen) |
+| `max_size` | CameraRig | 90 | Farthest zoom |
+| `start_size` | CameraRig | 78 | Zoom when the game starts |
+| `zoom_step` | CameraRig | 1.15 | Zoom change per wheel notch (the zoom speed) |
+| `zoom_smoothing` | CameraRig | 12 | Higher is snappier |
+| `start_pitch_degrees` | CameraRig | 35 | How far the camera looks down at the start |
+| `min_pitch_degrees` / `max_pitch_degrees` | CameraRig | 20 / 75 | Tilt limits |
+| `tilt_degrees_per_pixel` | CameraRig | 0.2 | Tilt speed (negative reverses it) |
+| `fov_degrees` | CameraRig | 20 | Lens: smaller is flatter, larger has more perspective |
+| `depth_margin` | CameraRig | 10 | Extra depth so tall things are not cut off |
+| `start_yaw_degrees` | CameraRig | 45 | Starting turn |
+| `rotate_degrees_per_pixel` | CameraRig | 0.3 | Ctrl+drag turning speed (negative reverses it) |
+| `lot_tiles`, `tile_size` | `data/lot_settings.tres` | 20 x 20, 4 m | Lot size |
 
 ## 8. Ticket journal (plain language, newest first)
 Written for Joseph to read. One entry per completed ticket, added in the same commit as the work. Keep it short and avoid jargon; explain any term you must use.
@@ -116,6 +151,22 @@ Entry template:
 - **How to change it by hand:** which value or file to edit for the most likely tweaks.
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
+
+### [101] Isometric camera with zoom: 2026-12-16
+- **What I did:** Added the angled camera, scroll-wheel zoom to the middle of the screen, right-drag panning, Shift+right-drag tilting, Ctrl+right-drag rotating, sharp shadows, and a plain ground the size of the lot so there is something to look at.
+- **Why I did it this way:** A flat (orthographic) camera made the lot seem to change shape while rotating, because nothing showed depth, so I switched to a narrow lens with slight perspective, close to your references. You asked for zoom to go straight to the center instead of following the mouse, and for the right button to pan and rotate. I put the lot size in its own file because the grid ticket needs the same numbers.
+- **How it works:** The wheel changes a target zoom and the camera eases there. Dragging moves or turns the pivot, which is the middle of the screen.
+- **Files added or changed:**
+  - `scripts/camera/camera_rig.gd`: camera angle, zoom, pan, tilt and rotate
+  - `scripts/lighting/sun.gd`: keeps shadows sharp
+  - `scripts/data/lot_settings.gd`, `data/lot_settings.tres`: lot size
+  - `scripts/lot/lot_ground.gd`: sizes the ground
+  - `scenes/main.tscn`: ground, camera, sun, test sofa and table
+  - `project.godot`: right mouse added to `camera_pan_drag`, and better soft-shadow filtering
+  - `data/environment.tres`: soft fill light, and a fix to the background setting from ticket 001, which would have hidden everything 3D
+- **How to test it:** Project > Reload Current Project, then F5. You should see a diamond-shaped lot with a blue sofa and a brown table. Scroll: the view zooms into the middle of the screen and stops at both ends. Right drag to pan. Hold Shift and right drag up or down to tilt. Hold Ctrl and right drag sideways to rotate. Zoom in on the sofa: its shadow should have a clean edge.
+- **How to change it by hand:** Click `CameraRig` in `main.tscn` and edit the values in the Inspector.
+- **Watch out for:** The rotation slider and Ctrl+scroll (102) and WASD and arrow panning (103) are not done yet. The grid lines come in 104.
 
 ### [002] Item catalog data format: 2026-12-16
 - **What I did:** Made one file format that describes any item, a catalog that loads all of them, and six placeholder items: small room, big room, sofa, table, wall light and window.
