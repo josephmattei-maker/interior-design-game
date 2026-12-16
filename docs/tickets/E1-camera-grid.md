@@ -9,13 +9,13 @@
   - Camera rig: a pivot node at the lot center, with a narrow-lens (20°) Camera3D on an arm, ~35° down, 45° yaw. (Was orthographic; changed 2026-12-16 so rotating looks natural.)
   - Scroll wheel changes orthographic size with smoothing (lerp). Min/max zoom in exported vars.
   - Zoom straight into the screen center (changed by Joseph, 2026-12-16; was: toward the cursor).
-  - Right drag pans in any direction. Shift + right drag tilts the view. Ctrl + right drag rotates around the screen center (Joseph, 2026-12-16).
+  - Right drag pans in any direction. Ctrl + right drag up/down tilts the view (no rotation); Shift + right drag does nothing (Joseph, 2026-12-16).
   - Shadows stay sharp at every zoom (Joseph, 2026-12-16).
 - Acceptance criteria:
   - [ ] View looks like the references (diamond-shaped lot)
   - [ ] Scroll zooms smoothly, clamps at min and max, and zooms toward the screen center
   - [ ] Zoom speed, min, max are exported and listed in architecture.md
-- Notes: Added `CameraRig` (center zoom, right/middle drag pan, Shift + drag tilt, Ctrl + drag rotate, slight perspective, sharp shadows), `LotSettings`, a plain ground and two temporary test boxes. Test: reload the project, press F5, scroll, right drag, Shift + right drag, Ctrl + right drag, check the shadows up close. Checked in a real run with simulated mouse input.
+- Notes: Added `CameraRig` (center zoom, right/middle drag pan, Ctrl + drag tilt, slight perspective, sharp shadows), `LotSettings`, a plain ground and two temporary test boxes. Test: reload the project, press F5, scroll, right drag, Ctrl + right drag, check the shadows up close. Checked in a real run with simulated mouse input.
 
 ### [102] Camera rotation slider
 - Spec: 4.6 · Depends on: 101
@@ -42,7 +42,7 @@
   - [ ] All three pan methods work and respect rotation (W always moves "up" on screen)
   - [ ] Can't pan the lot off screen
   - [ ] F focus is wired (tested once selection exists in 308)
-- Notes: Right and middle drag pan and the lot limit already exist from 101; WASD, arrows and F are left.
+- Notes: Added WASD and arrow panning, a 4 m limit past the lot, and F focus (`set_focus_target()`, to be called by 308). Test: reload, F5, pan with each key at different rotations. Checked with simulated input, including F against a test object.
 
 ### [104] Lot grid and mouse-to-tile picking
 - Spec: 4.1 · Depends on: 101

@@ -62,7 +62,7 @@ A cozy isometric house builder in realistic 3D. Drag rooms onto a grid, furnish 
 - **Scroll wheel** zoom in and out (smooth, clamped), straight into the screen center.
 - **Slider at the bottom** rotates the camera around the house, 360°. Hold Shift on the slider to snap to the 4 corners. Also **Ctrl + scroll** or **, and .** to rotate.
 - **Pan:** right or middle mouse drag, or WASD / arrow keys.
-- **Tilt:** Shift + right drag up or down. **Turn:** Ctrl + right drag, around the screen center.
+- **Tilt:** Ctrl + right drag up or down (does not turn the view).
 - **F** focuses the camera on the selected object.
 
 ### 4.7 Selecting and editing
@@ -99,8 +99,7 @@ A cozy isometric house builder in realistic 3D. Drag rooms onto a grid, furnish 
 | Scroll | Zoom |
 | Ctrl + scroll, or , and . | Rotate camera |
 | Right or middle mouse drag, WASD, arrows | Pan |
-| Shift + right drag | Tilt camera |
-| Ctrl + right drag | Rotate camera |
+| Ctrl + right drag | Tilt camera |
 | F | Focus selected |
 | Tab | Interior / exterior view |
 | H | Half-height walls |
@@ -192,3 +191,4 @@ All sounds play with slight random pitch so repeats do not get annoying. Separat
 | 2026-12-16 | After every ticket the manual (`architecture.md` journal) explains in plain language what was done and why. |
 | 2026-12-16 | Coding on Sonnet 5.5, brainstorming and design on Opus 5.5; one ticket at a time. |
 | 2026-12-16 | Camera: slight perspective instead of flat; zoom goes to the screen center; right drag pans, Shift + right drag tilts, Ctrl + right drag turns. |
+| 2026-12-16 | Camera controls changed: Ctrl + right drag only tilts; turning uses the slider, `,` and `.`, or Ctrl + scroll. Shift + right drag does nothing. |

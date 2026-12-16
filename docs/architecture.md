@@ -72,21 +72,23 @@ Placeholder models are in `scenes/items/`. A floor item's origin is at the middl
 
 The rig is always at the middle of the screen.
 - **Scroll wheel:** sets a target zoom, and the camera eases towards it, straight into the middle of the screen.
-- **Right drag (or middle drag):** pans in any direction. The ground stays under the mouse. The rig never leaves the lot.
-- **Shift + drag:** move up or down to tilt the view, between 20 and 75 degrees (down looks more from above).
-- **Ctrl + drag:** move left or right to turn the camera around the middle of the screen.
+- **Right drag (or middle drag):** pans in any direction. The ground stays under the mouse.
+- **WASD or arrows:** pans relative to the way you are facing, faster when zoomed out. Ignored while Ctrl is held, so Ctrl+S and Ctrl+D stay free for shortcuts.
+- **F:** glides to the selected object. Nothing can be selected until ticket 308, which will call `set_focus_target()` on the camera. Panning stops the glide.
+- The middle of the screen can go at most 4 m past the lot edge.
+- **Ctrl + drag:** up or down tilts the view, between 20 and 75 degrees (down looks more from above). It does not rotate. Shift + drag does nothing.
 
 A right click is also `cancel`. When placing arrives, only a click without dragging should cancel.
 
 The camera keeps its near and far limits tight around what it can see and tells the sun, which spreads its shadow detail over only that distance. That keeps shadows sharp at every zoom.
 
-**Turning:** the slider, the `,` and `.` keys, Ctrl+scroll and Ctrl+drag all turn the same camera. Keys and Ctrl+scroll go to the next 45 degree step. The camera eases to the new angle, except when dragging. Hold Shift on the slider to snap to the four corner views. The slider only sends requests (`yaw_requested`); the camera does the turning and tells the slider where the handle belongs.
+**Turning:** the slider, the `,` and `.` keys and Ctrl+scroll all turn the same camera. Keys and Ctrl+scroll go to the next 45 degree step. The camera eases to the new angle. Hold Shift on the slider to snap to the four corner views. The slider only sends requests (`yaw_requested`); the camera does the turning and tells the slider where the handle belongs.
 
 ### Lot (spec 4.1)
 `data/lot_settings.tres` holds the lot size (20 x 20 tiles) and tile size (4 m). The ground and the camera limits read it.
 
 ### Input actions (spec 4.10)
-Defined in Project > Project Settings > Input Map. So far only `zoom_in`, `zoom_out`, `camera_pan_drag`, `camera_rotate_left`, `camera_rotate_right` and `snap_rotation` do anything.
+Defined in Project > Project Settings > Input Map. So far only `zoom_in`, `zoom_out`, `camera_pan_drag`, `camera_rotate_left`, `camera_rotate_right` `snap_rotation`, the four `pan_` actions and `focus_selected` do anything.
 
 | Action | Keys |
 |--------|------|
@@ -104,7 +106,7 @@ Defined in Project > Project Settings > Input Map. So far only `zoom_in`, `zoom_
 | `eyedropper` | I |
 | `zoom_in` / `zoom_out` | Scroll up / down |
 | `camera_rotate_left` / `camera_rotate_right` | `,` / `.`, or Ctrl+scroll up / down |
-| `camera_pan_drag` | Right or middle mouse (pan; add Shift to tilt, Ctrl to rotate) |
+| `camera_pan_drag` | Right or middle mouse (pan; add Ctrl to tilt) |
 | `pan_up` / `pan_down` / `pan_left` / `pan_right` | W S A D, arrows |
 | `focus_selected` | F |
 | `toggle_view` | Tab |
@@ -120,7 +122,7 @@ Note for later tickets: some keys overlap (Ctrl+scroll and scroll, Ctrl+D and D,
 | Signal | Emitted by | Listened to by | Meaning |
 |--------|-----------|----------------|---------|
 | `camera_rotated(yaw)` | CameraRig | nothing yet (walls, ticket 205) | The view turned; yaw is 0 to 360 |
-| `yaw_target_changed(yaw)` | CameraRig | Slider | Keys or dragging chose a new angle; move the handle |
+| `yaw_target_changed(yaw)` | CameraRig | Slider | Keys chose a new angle; move the handle |
 | `yaw_requested(yaw)` | Slider | CameraRig | The player moved the slider |
 | `view_depth_changed(far_distance)` | CameraRig | Sun | Zoom or tilt changed; sets how far shadows are drawn |
 
@@ -143,9 +145,11 @@ Note for later tickets: some keys overlap (Ctrl+scroll and scroll, Ctrl+D and D,
 | `rotate_smoothing` | CameraRig | 12 | Higher turns faster |
 | `first_corner_degrees` / `corner_step_degrees` | Slider in rotation_slider.tscn | 45 / 90 | Where Shift snaps |
 | Slider size and look | `scenes/ui/rotation_slider.tscn` | 600 wide, dark rounded bar | Appearance |
+| `key_pan_speed` | CameraRig | 0.8 | WASD/arrow speed in screen heights per second |
+| `pan_margin` | CameraRig | 4 | How far past the lot edge you can pan, in meters |
+| `focus_smoothing` | CameraRig | 10 | Higher glides faster with F |
 | `depth_margin` | CameraRig | 10 | Extra depth so tall things are not cut off |
 | `start_yaw_degrees` | CameraRig | 45 | Starting turn |
-| `rotate_degrees_per_pixel` | CameraRig | 0.3 | Ctrl+drag turning speed (negative reverses it) |
 | `lot_tiles`, `tile_size` | `data/lot_settings.tres` | 20 x 20, 4 m | Lot size |
 
 ## 8. Ticket journal (plain language, newest first)
@@ -164,21 +168,31 @@ Entry template:
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
 
+### [103] Camera pan and focus: 2026-12-16
+- **What I did:** Added panning with WASD and the arrow keys, a limit so the lot can't be lost off screen, and the F key to glide to a selected object.
+- **Why I did it this way:** Keys move relative to the view, so W is always "up" on screen. Speed follows zoom so it feels the same close up and far away. Right and middle drag panning already existed from 101.
+- **How it works:** All panning goes through one function that moves the camera's pivot and applies the limit.
+- **Files added or changed:**
+  - `scripts/camera/camera_rig.gd`: key panning, focus and the limit
+- **How to test it:** Reload the project, press F5. Hold W, A, S, D and the arrows, rotate the view and try again. Hold one until it stops at the edge. F does nothing yet because nothing can be selected.
+- **How to change it by hand:** `key_pan_speed`, `pan_margin` and `focus_smoothing` on the CameraRig node.
+- **Watch out for:** F can only be tried once selection exists (ticket 308).
+
 ### [102] Camera rotation slider: 2026-12-16
 - **What I did:** Added a slider at the bottom that turns the view all the way around, Shift to snap to the four corners, and 45 degree turns with `,` `.` or Ctrl+scroll.
-- **Why I did it this way:** There is one camera angle and every control changes that one value, so the slider can't disagree with the view. Dragging follows your mouse exactly; buttons and the slider ease smoothly.
-- **How it works:** The slider asks the camera to turn. The camera turns and, when you used keys or dragging, tells the slider to move its handle.
+- **Why I did it this way:** There is one camera angle and every control changes that one value, so the slider can't disagree with the view. Keys and the slider ease smoothly.
+- **How it works:** The slider asks the camera to turn. The camera turns and, when you used keys, tells the slider to move its handle.
 - **Files added or changed:**
   - `scripts/ui/rotation_slider.gd`, `scenes/ui/rotation_slider.tscn`: the slider
   - `scripts/camera/camera_rig.gd`: smooth turning, key turns, signals
   - `scenes/main.tscn`: adds the slider and connects it
   - `project.godot`: new `snap_rotation` action (Shift)
-- **How to test it:** Reload the project, press F5. Drag the slider end to end. Hold Shift and drag: the view jumps between corners. Press `,` and `.`, and Ctrl+scroll: the handle follows. Ctrl+right drag: it follows too.
+- **How to test it:** Reload the project, press F5. Drag the slider end to end. Hold Shift and drag: the view jumps between corners. Press `,` and `.`, and Ctrl+scroll: the handle follows.
 - **How to change it by hand:** See the tunable values table (section 7).
 - **Watch out for:** The slider's two ends are the same view. It has no labels, and its look is temporary until the side panel sets the style.
 
 ### [101] Isometric camera with zoom: 2026-12-16
-- **What I did:** Added the angled camera, scroll-wheel zoom to the middle of the screen, right-drag panning, Shift+right-drag tilting, Ctrl+right-drag rotating, sharp shadows, and a plain ground the size of the lot so there is something to look at.
+- **What I did:** Added the angled camera, scroll-wheel zoom to the middle of the screen, right-drag panning, Ctrl+right-drag tilting, sharp shadows, and a plain ground the size of the lot so there is something to look at.
 - **Why I did it this way:** A flat (orthographic) camera made the lot seem to change shape while rotating, because nothing showed depth, so I switched to a narrow lens with slight perspective, close to your references. You asked for zoom to go straight to the center instead of following the mouse, and for the right button to pan and rotate. I put the lot size in its own file because the grid ticket needs the same numbers.
 - **How it works:** The wheel changes a target zoom and the camera eases there. Dragging moves or turns the pivot, which is the middle of the screen.
 - **Files added or changed:**
@@ -189,7 +203,7 @@ Entry template:
   - `scenes/main.tscn`: ground, camera, sun, test sofa and table
   - `project.godot`: right mouse added to `camera_pan_drag`, and better soft-shadow filtering
   - `data/environment.tres`: soft fill light, and a fix to the background setting from ticket 001, which would have hidden everything 3D
-- **How to test it:** Project > Reload Current Project, then F5. You should see a diamond-shaped lot with a blue sofa and a brown table. Scroll: the view zooms into the middle of the screen and stops at both ends. Right drag to pan. Hold Shift and right drag up or down to tilt. Hold Ctrl and right drag sideways to rotate. Zoom in on the sofa: its shadow should have a clean edge.
+- **How to test it:** Project > Reload Current Project, then F5. You should see a diamond-shaped lot with a blue sofa and a brown table. Scroll: the view zooms into the middle of the screen and stops at both ends. Right drag to pan. Hold Ctrl and right drag up and down to tilt. Zoom in on the sofa: its shadow should have a clean edge.
 - **How to change it by hand:** Click `CameraRig` in `main.tscn` and edit the values in the Inspector.
 - **Watch out for:** The rotation slider and Ctrl+scroll (102) and WASD and arrow panning (103) are not done yet. The grid lines come in 104.
 

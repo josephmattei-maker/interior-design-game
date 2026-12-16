@@ -1,12 +1,12 @@
 # Dollhouse camera: a pivot on the ground with a narrow-lens camera on an arm.
-# The pivot is the middle of the screen: the wheel zooms towards it and Ctrl+drag turns around it.
+# The pivot is the middle of the screen: the wheel zooms towards it and the view turns around it.
 extends Node3D
 
 ## Sent when zoom or tilt changes. The farthest visible thing is this far from the camera.
 signal view_depth_changed(far_distance: float)
 ## Sent whenever the view turns. Yaw is in degrees, 0 to 360.
 signal camera_rotated(yaw: float)
-## Sent when keys or dragging pick a new angle, so the slider can follow.
+## Sent when keys pick a new angle, so the slider can follow.
 signal yaw_target_changed(yaw: float)
 
 @export var lot: LotSettings
@@ -19,14 +19,20 @@ signal yaw_target_changed(yaw: float)
 @export var max_pitch_degrees: float = 75.0
 ## Lens angle. Smaller looks flatter, larger shows more perspective. Keep it below twice the min pitch.
 @export_range(5.0, 35.0) var fov_degrees: float = 20.0
-## Degrees turned per pixel of Ctrl+drag. A negative value reverses the direction.
-@export var rotate_degrees_per_pixel: float = 0.3
-## Degrees tilted per pixel of vertical Shift+drag. A negative value reverses the direction.
+## Degrees tilted per pixel of vertical Ctrl+drag. A negative value reverses the direction.
 @export var tilt_degrees_per_pixel: float = 0.2
 ## Degrees turned by one press of a rotate key or one Ctrl+scroll notch.
 @export var rotate_step_degrees: float = 45.0
 ## Higher values reach the requested angle faster.
 @export var rotate_smoothing: float = 12.0
+
+@export_group("Pan")
+## WASD and arrow speed, in screen heights per second, so it feels the same at every zoom.
+@export var key_pan_speed: float = 0.8
+## How far past the lot edge the screen center may go, in meters.
+@export var pan_margin: float = 4.0
+## Higher values reach a focused object faster.
+@export var focus_smoothing: float = 10.0
 
 @export_group("Zoom")
 ## Zoom is the height of the view in meters at the screen center: smaller means closer.
@@ -45,6 +51,9 @@ var _target_size: float
 var _pitch: float
 var _yaw: float
 var _target_yaw: float
+var _focus_target: Node3D
+var _focus_point: Vector3
+var _focusing := false
 
 @onready var _camera: Camera3D = $Camera3D
 
@@ -70,13 +79,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		_step_yaw(-1)
 	elif event.is_action_pressed(&"camera_rotate_right", false, true):
 		_step_yaw(1)
-	elif event is InputEventMouseMotion:
-		_drag(event as InputEventMouseMotion)
+	elif event.is_action_pressed(&"focus_selected") and is_instance_valid(_focus_target):
+		_focus_point = _focus_target.global_position
+		_focusing = true
+	elif event is InputEventMouseMotion:		_drag(event as InputEventMouseMotion)
 
 
 func _process(delta: float) -> void:
+	_pan_with_keys(delta)
+	_ease_focus(delta)
 	_ease_yaw(delta)
 	_ease_zoom(delta)
+
+
+## The object F moves to. The selection system (ticket 308) sets this; null clears it.
+func set_focus_target(target: Node3D) -> void:
+	_focus_target = target
 
 
 ## Turns smoothly to an angle in degrees. The slider calls this.
@@ -121,16 +139,11 @@ func _zoom(factor: float) -> void:
 	_target_size = clampf(_target_size * factor, min_size, max_size)
 
 
-## Dragging pans. With Shift it tilts instead, and with Ctrl it rotates.
+## Dragging pans. With Ctrl, moving up or down tilts instead. Shift does nothing.
 func _drag(motion: InputEventMouseMotion) -> void:
-	if not Input.is_action_pressed(&"camera_pan_drag"):
+	if motion.shift_pressed or not Input.is_action_pressed(&"camera_pan_drag"):
 		return
 	if motion.ctrl_pressed:
-		# Dragging follows the mouse directly, without easing.
-		_target_yaw = fposmod(_yaw - motion.relative.x * rotate_degrees_per_pixel, 360.0)
-		_set_yaw(_target_yaw)
-		yaw_target_changed.emit(_target_yaw)
-	elif motion.shift_pressed:
 		_tilt(motion.relative.y * tilt_degrees_per_pixel)
 	else:
 		_pan(motion.position - motion.relative, motion.position)
@@ -152,13 +165,38 @@ func _place_camera() -> void:
 	view_depth_changed.emit(_camera.far)
 
 
-## Drags the ground with the mouse, never moving the pivot off the lot.
+## Drags the ground with the mouse.
 func _pan(from: Vector2, to: Vector2) -> void:
-	var offset := _ground_point(from) - _ground_point(to)
-	var half := lot.size_m() / 2.0
-	position.x = clampf(position.x + offset.x, -half.x, half.x)
-	position.z = clampf(position.z + offset.z, -half.y, half.y)
+	_focusing = false
+	_move_to(position + _ground_point(from) - _ground_point(to))
 
+
+## WASD and arrows, relative to the way the camera faces.
+func _pan_with_keys(delta: float) -> void:
+	# Ctrl+S and Ctrl+D are shortcuts, not panning.
+	if Input.is_key_pressed(KEY_CTRL):
+		return
+	var input := Input.get_vector(&"pan_left", &"pan_right", &"pan_up", &"pan_down")
+	if input == Vector2.ZERO:
+		return
+	_focusing = false
+	_move_to(position + basis * Vector3(input.x, 0.0, input.y) * _size * key_pan_speed * delta)
+
+
+func _ease_focus(delta: float) -> void:
+	if not _focusing:
+		return
+	var before := position
+	_move_to(position.lerp(_focus_point, 1.0 - exp(-focus_smoothing * delta)))
+	# Stops on arrival, or when the pan limit blocks the rest of the way.
+	_focusing = position.distance_to(before) > 0.001
+
+
+## Moves the pivot along the ground, never far off the lot.
+func _move_to(point: Vector3) -> void:
+	var limit := lot.size_m() / 2.0 + Vector2(pan_margin, pan_margin)
+	position.x = clampf(point.x, -limit.x, limit.x)
+	position.z = clampf(point.z, -limit.y, limit.y)
 
 ## Where the view ray through a screen point meets the ground.
 func _ground_point(screen_point: Vector2) -> Vector3:
