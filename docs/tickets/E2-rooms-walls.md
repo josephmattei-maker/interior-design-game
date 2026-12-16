@@ -10,10 +10,10 @@
   - `HouseView` builds the 3D from `HouseData` and rebuilds only what changed. Data never reaches into nodes.
   - Signals: `room_added`, `room_removed`, `walls_changed`, `object_placed`, `object_removed`.
 - Acceptance criteria:
-  - [ ] Writing tiles and walls into `HouseData` by code makes them appear in 3D
-  - [ ] Removing them makes them disappear
-  - [ ] Data model and signals documented in architecture.md
-- Notes:
+  - [x] Writing tiles and walls into `HouseData` by code makes them appear in 3D
+  - [x] Removing them makes them disappear
+  - [x] Data model and signals documented in architecture.md
+- Notes: Added `HouseData` (data) and `HouseView` (3D), plus a temporary `HouseDemo` node. A wall exists when its edge has an entry. Test: F5 and watch two rooms appear and disappear every 1.5 s. A headless check of adding and removing passed.
 
 ### [202] Place small and big rooms
 - Spec: 4.2 · Depends on: 201

@@ -27,6 +27,8 @@ Main (Node)
   Sun (DirectionalLight3D)  simple light and shadows until ticket 601, scripts/lighting/sun.gd
   LotGround               flat ground with grid and highlight, scripts/lot/lot_ground.gd
   Grid                    finds the tile under the mouse, scripts/lot/grid_service.gd
+  House                   draws the house data in 3D, scripts/house/house_view.gd
+  HouseDemo               temporary, adds and removes rooms until ticket 202
   CameraRig               pivot on the ground, scripts/camera/camera_rig.gd
     Camera3D              narrow-lens camera on an arm
   UI (CanvasLayer)        on-screen controls
@@ -92,6 +94,27 @@ The camera keeps its near and far limits tight around what it can see and tells 
 
 The ground is drawn by `assets/shaders/lot_grid.gdshader` (a shader is a small program that colors a surface). It draws the lines and the highlight, so they stay sharp at any zoom. G shows or hides the lines; the highlight stays.
 
+### House data and view (spec 4.1, 4.2)
+`HouseData` (`scripts/data/house_data.gd`) is the house as pure information, with no nodes. It has 2 floors (`FloorData`). Each floor has two dictionaries:
+
+| Dictionary | Key | Value |
+|------------|-----|-------|
+| `tiles` | `Vector2i` tile | `HouseTile`: `room_id`, `floor_style` |
+| `walls` | `Vector3i(x, y, axis)` edge | `HouseWall`: `style_inside`, `style_outside`, `openings` |
+
+A wall exists exactly when its edge has an entry. An edge starts at grid corner (x, y) and runs one tile along x (`Axis.X`) or z (`Axis.Z`). `WallEdge` finds the edge on a side of a tile, and the outline of a group of tiles.
+
+Change the house only through these, which send the signals: `add_room` (returns 0, `NO_ROOM`, if a tile is taken), `remove_room`, `set_walls`, `remove_walls`. Rooms and walls are separate, so the caller handles both. Lot limits are checked by the placing tool, not here.
+
+`HouseView` (the `House` node) listens and rebuilds only the changed floor tiles, walls and corner posts. Walls are shortened by their thickness so they don't overlap the posts. Story height is wall height plus floor thickness.
+
+```
+var room := data.add_room(0, [Vector2i(3, 3)])
+data.set_walls(0, {WallEdge.of_tile(Vector2i(3, 3), SIDE_TOP): HouseWall.new()})
+```
+
+Undo and redo: editing tools (starting with 202) wrap these calls in commands.
+
 ### Input actions (spec 4.10)
 Defined in Project > Project Settings > Input Map. So far only `zoom_in`, `zoom_out`, `camera_pan_drag`, `camera_rotate_left`, `camera_rotate_right` `snap_rotation`, the four `pan_` actions, `focus_selected` and `toggle_grid` do anything.
 
@@ -131,6 +154,10 @@ Note for later tickets: some keys overlap (Ctrl+scroll and scroll, Ctrl+D and D,
 | `yaw_target_changed(yaw)` | CameraRig | Slider | Keys chose a new angle; move the handle |
 | `yaw_requested(yaw)` | Slider | CameraRig | The player moved the slider |
 | `view_depth_changed(far_distance)` | CameraRig | Sun | Zoom or tilt changed; sets how far shadows are drawn |
+| `room_added(floor, room_id, tiles)` | HouseData | HouseView | Floor tiles were added |
+| `room_removed(floor, room_id, tiles)` | HouseData | HouseView | Floor tiles were removed |
+| `walls_changed(floor, edges)` | HouseData | HouseView | Walls were added, restyled or removed |
+| `object_placed(floor, object_id)` / `object_removed` | HouseData | nothing yet (E3) | Declared, not sent yet |
 
 ## 7. Tunable values
 | Value | Where | Default | Effect |
@@ -161,6 +188,9 @@ Note for later tickets: some keys overlap (Ctrl+scroll and scroll, Ctrl+D and D,
 | `depth_margin` | CameraRig | 10 | Extra depth so tall things are not cut off |
 | `start_yaw_degrees` | CameraRig | 45 | Starting turn |
 | `lot_tiles`, `tile_size` | `data/lot_settings.tres` | 20 x 20, 4 m | Lot size |
+| `wall_height`, `wall_thickness`, `floor_thickness` | `data/house_look.tres` | 2.8, 0.25, 0.1 m | Wall and floor sizes |
+| `wall_color`, `floor_color` | same file | warm grey, wood brown | Plain colors until styles exist |
+| `seconds_per_step` | HouseDemo node | 1.5 | Demo speed (temporary) |
 
 ## 8. Ticket journal (plain language, newest first)
 Written for Joseph to read. One entry per completed ticket, added in the same commit as the work. Keep it short and avoid jargon; explain any term you must use.
@@ -177,6 +207,22 @@ Entry template:
 - **How to change it by hand:** which value or file to edit for the most likely tweaks.
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
+
+### [201] House data model: 2026-12-16
+- **What I did:** Made the part of the game that remembers your house (which tiles have floor, which edges have walls) and the part that draws it in 3D. A temporary demo adds and removes two rooms so you can watch it work.
+- **Why I did it this way:** The house is kept as plain information, separate from the 3D shapes, so undo, saving, wall merging and client checks only have to read and change that information. Each wall belongs to a tile edge, so two rooms side by side share one edge and can never stack two walls there.
+- **How it works:** You change `HouseData` through its functions. It sends a signal saying what changed, and `HouseView` rebuilds only those pieces. A small square post fills each corner where walls meet.
+- **Files added or changed:**
+  - `scripts/data/house_data.gd`: the house, its functions and signals
+  - `scripts/data/floor_data.gd`, `house_tile.gd`, `house_wall.gd`: one story, one tile, one wall
+  - `scripts/data/wall_edge.gd`: names tile edges and finds the outline of a room
+  - `scripts/data/house_look.gd`, `data/house_look.tres`: wall and floor sizes and colors
+  - `scripts/house/house_view.gd`: draws the house
+  - `scripts/house/house_demo.gd`: temporary demo, removed in 202
+  - `scenes/main.tscn`: adds `House` and `HouseDemo`
+- **How to test it:** Use Project > Reload Current Project, then press F5. Every 1.5 seconds: a big room appears near the middle, then a small room next to it, then the small one goes, then the big one. Zoom in and turn the view while it runs.
+- **How to change it by hand:** Open `data/house_look.tres` for wall height, thickness and colors. Click `HouseDemo` in `main.tscn` to change the demo speed.
+- **Watch out for:** Walls have no white cap yet (202) and all walls show at every angle (205). Wall and floor styles are stored but not drawn until 313. The sofa is partly hidden behind the big room.
 
 ### [104] Lot grid and mouse-to-tile picking: 2026-12-16
 - **What I did:** Added faint grid lines on the lot, G to hide them, a soft highlight on the tile under the mouse, and the code that works out which tile or small cell the mouse is over.

@@ -28,7 +28,6 @@ One ticket at a time. Tickets are ordered so each one builds on the last and can
 ---
 
 ## To do
-- [201] House data model (tiles, walls, floors) (E2)
 - [202] Place small and big rooms (E2)
 - [203] Auto wall merge and Ctrl to keep wall (E2)
 - [204] Custom room size drag (E2)
@@ -82,6 +81,7 @@ One ticket at a time. Tickets are ordered so each one builds on the last and can
 ## Doing
 
 ## Review
+- [201] House data model (tiles, walls, floors) (E2)
 
 ## Done
 - [001] Project skeleton and repo setup (E0)

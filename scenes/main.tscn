@@ -11,6 +11,13 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/rotation_slider.tscn" id="9_bar"]
 [ext_resource type="Material" path="res://data/lot_ground_material.tres" id="10_mat"]
 [ext_resource type="Script" path="res://scripts/lot/grid_service.gd" id="11_grid"]
+[ext_resource type="Script" path="res://scripts/data/house_data.gd" id="12_house"]
+[ext_resource type="Script" path="res://scripts/house/house_view.gd" id="13_view"]
+[ext_resource type="Resource" path="res://data/house_look.tres" id="14_look"]
+[ext_resource type="Script" path="res://scripts/house/house_demo.gd" id="15_demo"]
+
+[sub_resource type="Resource" id="house"]
+script = ExtResource("12_house")
 
 [sub_resource type="PlaneMesh" id="mesh_ground"]
 material = ExtResource("10_mat")
@@ -50,6 +57,16 @@ lot = ExtResource("3_lot")
 [node name="Grid" type="Node" parent="."]
 script = ExtResource("11_grid")
 lot = ExtResource("3_lot")
+
+[node name="House" type="Node3D" parent="."]
+script = ExtResource("13_view")
+data = SubResource("house")
+lot = ExtResource("3_lot")
+look = ExtResource("14_look")
+
+[node name="HouseDemo" type="Node" parent="."]
+script = ExtResource("15_demo")
+data = SubResource("house")
 
 [node name="CameraRig" type="Node3D" parent="."]
 script = ExtResource("4_cam")
