@@ -81,8 +81,6 @@ One ticket at a time. Tickets are ordered so each one builds on the last and can
 ## Doing
 
 ## Review
-- [105] Lighter 10 x 10 grid inside each tile (E1)
-- [201] House data model (tiles, walls, floors) (E2)
 
 ## Done
 - [001] Project skeleton and repo setup (E0)
@@ -91,3 +89,5 @@ One ticket at a time. Tickets are ordered so each one builds on the last and can
 - [102] Camera rotation slider (E1)
 - [103] Camera pan and focus (E1)
 - [104] Lot grid and mouse-to-tile picking (E1)
+- [105] Lighter 10 x 10 grid inside each tile (E1)
+- [201] House data model (tiles, walls, floors) (E2)
