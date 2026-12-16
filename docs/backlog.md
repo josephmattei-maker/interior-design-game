@@ -37,7 +37,7 @@ One ticket at a time. Tickets are ordered so each one builds on the last and can
 - [208] Move and delete rooms (E2)
 - [301] Side panel layout, categories and shortcuts panel (E3)
 - [302] Item tile hover animation (E3)
-- [303] Ghost preview and valid/invalid check (E3)
+- [303] Ghost preview, placement grid and valid/invalid check (E3)
 - [304] Select-then-click placing and drag to paint copies (E3)
 - [305] Drag straight out of the panel (E3)
 - [306] Drop animation (E3)

@@ -28,15 +28,19 @@
   - [ ] Selected tile stays outlined
 - Notes:
 
-### [303] Ghost preview and valid/invalid check
+### [303] Ghost preview, placement grid and valid/invalid check
 - Spec: 4.4 · Depends on: 301, 201
 - Why: Every placement type needs a preview and rules.
 - Details:
   - `PlacementController` holds the current item and shows a ghost of its model: green tint if valid, red if not.
-  - Floor items snap to the 0.5 m sub-grid; Alt = free. Must be inside a room (or outdoors for outdoor items) and not overlap other objects' footprints.
+  - Placement grid (Joseph, 2026-12-16): while an object is being placed on a room floor (also when dragged from the panel or moved), the room floors show a grid with the same dimensions as the ground grid (tiles, each split 10 × 10, so 0.4 m squares; same settings as ticket 105). It shows even if G has the ground grid off, and goes away when placing ends.
+  - Floor items snap to the 0.4 m sub-grid; Alt = free. Must be inside a room (or outdoors for outdoor items) and not overlap other objects' footprints.
+  - Snap switch (Joseph, 2026-12-16): an on-screen switch and the N key turn snapping on and off. It is on by default and the two stay in sync. With it off, objects place freely. Alt still gives free placement while held. N goes in the Input Map and the shortcuts panel.
 - Acceptance criteria:
   - [ ] Ghost follows the mouse and snaps; Alt removes snap
   - [ ] Red when overlapping or outside allowed area
+  - [ ] Room floors show the placement grid only while placing, matching the ground grid
+  - [ ] The snap switch and N turn snapping on and off; it starts on
 - Notes:
 
 ### [304] Select-then-click placing and drag to paint copies
@@ -119,8 +123,10 @@
 - Why: Lights, cabinets, shelves, art, TVs on walls.
 - Details:
   - Items with placement type `wall_mounted` snap to the wall face under the mouse, facing out of the wall, with an exported mount height. Slide along the wall on the sub-grid.
+  - Placement grid on walls (Joseph, 2026-12-16): while a wall object is being placed or moved, visible wall faces show a grid with the same dimensions as the floor grid (0.4 m squares).
   - Hidden walls (interior view) can't take mounts; objects on a wall hide with it.
 - Acceptance criteria:
+  - [ ] Wall faces show the grid only while placing, with squares the same size as on the floor
   - [ ] A wall light snaps onto any visible wall face at the right height
   - [ ] Mounted objects hide and show with their wall
   - [ ] Removing a wall removes (or asks to remove) its mounted objects
@@ -131,6 +137,7 @@
 - Why: Openings are what make rooms feel real.
 - Details:
   - `in_wall` items snap into a wall and cut a real opening (wall built as segments around the gap, or CSG). Door needs free floor on both sides. Window has a sill height.
+  - The wall placement grid from 311 also shows while placing doors, windows and archways.
   - Opening data is stored on the wall edge in `HouseData`.
 - Acceptance criteria:
   - [ ] Doors, windows and archways cut clean holes with no z-fighting

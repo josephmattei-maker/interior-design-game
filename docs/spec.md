@@ -24,7 +24,8 @@ A cozy isometric house builder in realistic 3D. Drag rooms onto a grid, furnish 
 ### 4.1 Lot, grid and floors
 - Lot is a **20 × 20 grid** of building tiles per floor. One tile = 4 m × 4 m (tunable).
 - **Up to 2 floors.** Page Up / Page Down switch floors. Upper-floor rooms must sit on top of lower-floor rooms (or on a porch roof later). The floor you are not editing is hidden (above) or dimmed (below).
-- Furniture snaps to a finer **sub-grid of 0.5 m** inside tiles (tunable). Hold **Alt** to place freely with no snapping.
+- Furniture snaps to a finer **sub-grid of 0.4 m** inside tiles (tunable), the same 10 × 10 lines shown on each tile.
+- A **snap switch** on screen, and the **N** key, turn snapping on and off. It is on by default. Hold **Alt** to place freely while snapping is on.
 
 ### 4.2 Rooms and walls
 - **Small room** = 1 × 1 tile. **Big room** = 2 × 2 tiles. **Custom room** = click a tile, drag to another, release: fills the rectangle with floor and walls.
@@ -90,6 +91,7 @@ A cozy isometric house builder in realistic 3D. Drag rooms onto a grid, furnish 
 | R | Rotation wheel on selected object |
 | Ctrl (hold while placing a room) | Keep the wall between rooms |
 | Alt (hold) | Free placement, no snap |
+| N | Snapping on / off (on by default) |
 | Shift + click | Multi-select |
 | Delete / Backspace | Delete selected |
 | Ctrl + D | Duplicate selected |
@@ -192,3 +194,4 @@ All sounds play with slight random pitch so repeats do not get annoying. Separat
 | 2026-12-16 | Coding on Sonnet 5.5, brainstorming and design on Opus 5.5; one ticket at a time. |
 | 2026-12-16 | Camera: slight perspective instead of flat; zoom goes to the screen center; right drag pans, Shift + right drag tilts, Ctrl + right drag turns. |
 | 2026-12-16 | Camera controls changed: Ctrl + right drag only tilts; turning uses the slider, `,` and `.`, or Ctrl + scroll. Shift + right drag does nothing. |
+| 2026-12-16 | Each tile shows a lighter 10 x 10 grid. Objects snap to those 0.4 m squares; a switch and a key (N) turn snapping on and off, on by default. |
