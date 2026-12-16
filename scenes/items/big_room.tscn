@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o081y"]
+albedo_color = Color(0.62, 0.47, 0.31, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vosga"]
+material = SubResource("StandardMaterial3D_o081y")
+size = Vector3(8, 0.1, 8)
+
+[node name="BigRoom" type="Node3D" unique_id=703219912]
+
+[node name="Box" type="MeshInstance3D" parent="." unique_id=2077940612]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("BoxMesh_vosga")

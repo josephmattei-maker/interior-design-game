@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/sofa.tscn" id="1_3s8lh"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_u4h34"]
+
+[resource]
+script = ExtResource("2_u4h34")
+id = &"sofa"
+display_name = "Sofa"
+scene = ExtResource("1_3s8lh")
+footprint = Vector2i(4, 2)
+price = 450
+material_sound = 1
+room_type_tags = Array[StringName]([&"living_room"])

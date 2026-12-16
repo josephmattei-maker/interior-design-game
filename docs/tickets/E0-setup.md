@@ -32,4 +32,4 @@ Ticket format: Spec section · Depends on · Why · Details · Acceptance criter
   - [ ] Adding a new `.tres` in `data/items/` shows up in `Catalog` with no code change
   - [ ] `Catalog.get_by_category("Furniture")` returns the placeholder furniture
   - [ ] architecture.md explains how to add an item by hand
-- Notes:
+- Notes: Added `ItemDef`, the `Catalog` autoload and six box items in `data/items/`. Test: reload the project, open `data/items/sofa.tres`, press F5 and expect no errors. Checked: the catalog lists the items by category, and an extra `.tres` shows up with no code change.

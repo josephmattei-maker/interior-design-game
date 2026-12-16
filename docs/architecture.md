@@ -29,9 +29,36 @@ Main (Node)
 ## 4. Autoloads
 | Name | Script | Purpose |
 |------|--------|---------|
+| `Catalog` | `scripts/autoload/catalog.gd` | Loads every item in `data/items/` and lists them by category |
+
+An autoload is a script Godot starts automatically, so any other script can use it by name.
 
 ## 5. Systems
 _One subsection per system, matching spec.md section 4._
+
+### Item catalog (spec 4.4, 5)
+Every room, piece of furniture and style is one `ItemDef` file (`.tres`) in `data/items/`. `scripts/data/item_def.gd` defines what fields it has. `Catalog.get_by_category("Furniture")` returns the matching items in file name order.
+
+| Field | Meaning |
+|-------|---------|
+| `id` | Unique name used by code and save files. Don't change it later. |
+| `display_name` | Name shown to the player |
+| `category` | Side panel tab, picked from a list |
+| `thumbnail` | Picture for the panel tile (empty on placeholders) |
+| `scene` | The 3D model (`.tscn` or `.glb`) |
+| `footprint` | Width and depth in 0.5 m cells |
+| `placement_type` | Floor, wall mounted, in wall, room, floor style, wall style or line |
+| `price` | Used by client mode |
+| `material_sound` | Wood, fabric, metal, ceramic or stone |
+| `room_type_tags` | For example `bedroom` |
+| `unlocked` | Whether the player can use it yet |
+
+**Add an item by hand:**
+1. In Godot's FileSystem dock, right-click `data/items` and pick Duplicate on an item such as `sofa.tres`.
+2. Open the copy and change `id` (it must be unique), `display_name` and anything else.
+3. Drag a model scene into `scene`. Press F5. No code changes are needed.
+
+Placeholder models are in `scenes/items/`. A floor item's origin is at the middle of its footprint, on the floor. A wall light's origin is on the wall surface, and a window's is at its center.
 
 ### Input actions (spec 4.10)
 Defined in Project > Project Settings > Input Map. No code reacts to them yet.
@@ -89,6 +116,20 @@ Entry template:
 - **How to change it by hand:** which value or file to edit for the most likely tweaks.
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
+
+### [002] Item catalog data format: 2026-12-16
+- **What I did:** Made one file format that describes any item, a catalog that loads all of them, and six placeholder items: small room, big room, sofa, table, wall light and window.
+- **Why I did it this way:** Adding content should never need code, so the catalog reads whatever is in the folder. It skips a file with a missing or repeated `id` and warns you, so one bad file doesn't break the game.
+- **How it works:** When the game starts, `Catalog` loads each `.tres` in `data/items/`. Later tickets (the side panel, placing) ask it for items.
+- **Files added or changed:**
+  - `scripts/data/item_def.gd`: the item format
+  - `scripts/autoload/catalog.gd`: the catalog
+  - `data/items/*.tres`: the six items
+  - `scenes/items/*.tscn`: colored box models
+  - `project.godot`: registers `Catalog` as an autoload
+- **How to test it:** Use Project > Reload Current Project. Open `data/items/sofa.tres` to see its fields, and `scenes/items/sofa.tscn` to see its box. Press F5: still the plain background, with no errors or warnings.
+- **How to change it by hand:** See "Add an item by hand" in section 5.
+- **Watch out for:** Nothing shows in the game yet. The prices are placeholders until client mode.
 
 ### [001] Project skeleton and repo setup: 2026-12-16
 - **What I did:** Put your Godot project into the repo, added the folders, set up git, added a start scene with a blue-grey background, and registered every control from the spec.

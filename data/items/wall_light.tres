@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/wall_light.tscn" id="1_1filu"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_2ktrb"]
+
+[resource]
+script = ExtResource("2_2ktrb")
+id = &"wall_light"
+display_name = "Wall light"
+category = "Lighting"
+scene = ExtResource("1_1filu")
+placement_type = 1
+price = 60
+material_sound = 2
