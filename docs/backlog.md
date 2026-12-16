@@ -87,6 +87,6 @@ One ticket at a time. Tickets are ordered so each one builds on the last and can
 ## Doing
 
 ## Review
-- [001] Project skeleton and repo setup (E0)
 
 ## Done
+- [001] Project skeleton and repo setup (E0)
