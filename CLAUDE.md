@@ -31,6 +31,8 @@ Read this first, every session. Keep it short; details live in `docs/`.
 6. When Joseph approves: commit everything for the ticket (code, scenes, assets, the architecture.md journal entry, the board and ticket files) in one commit whose message starts with `[ID]`, push to the repo, then move it to **Done** (a second small commit for the board is fine). Only Joseph approves. The repo history is the record of progress.
 - If a ticket is too big, propose a split and wait for Joseph's OK before building.
 
+**One chat per ticket group.** The groups are the epics (E0 to E8). When Joseph approves the last ticket of an epic and calls for the next ticket, commit and push as usual, make sure the board and journal are fully up to date, then ask the coordinator for a new chat for the next epic instead of starting it in the old one.
+
 One ticket at a time. No parallel agents (saves credits). Coding uses Sonnet; design and brainstorming use Opus.
 
 ## Code rules
