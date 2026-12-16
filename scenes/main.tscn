@@ -9,12 +9,11 @@
 [ext_resource type="PackedScene" path="res://scenes/items/table.tscn" id="7_table"]
 [ext_resource type="Script" path="res://scripts/lighting/sun.gd" id="8_sun"]
 [ext_resource type="PackedScene" path="res://scenes/ui/rotation_slider.tscn" id="9_bar"]
-
-[sub_resource type="StandardMaterial3D" id="mat_ground"]
-albedo_color = Color(0.86, 0.85, 0.82, 1)
+[ext_resource type="Material" path="res://data/lot_ground_material.tres" id="10_mat"]
+[ext_resource type="Script" path="res://scripts/lot/grid_service.gd" id="11_grid"]
 
 [sub_resource type="PlaneMesh" id="mesh_ground"]
-material = SubResource("mat_ground")
+material = ExtResource("10_mat")
 
 [node name="Main" type="Node"]
 
@@ -48,6 +47,10 @@ mesh = SubResource("mesh_ground")
 script = ExtResource("5_ground")
 lot = ExtResource("3_lot")
 
+[node name="Grid" type="Node" parent="."]
+script = ExtResource("11_grid")
+lot = ExtResource("3_lot")
+
 [node name="CameraRig" type="Node3D" parent="."]
 script = ExtResource("4_cam")
 lot = ExtResource("3_lot")
@@ -66,6 +69,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -2)
 [node name="Table" parent="TestMarkers" instance=ExtResource("7_table")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 8)
 
+[connection signal="hovered_tile_changed" from="Grid" to="LotGround" method="show_hovered_tile"]
 [connection signal="view_depth_changed" from="CameraRig" to="Sun" method="_on_view_depth_changed"]
 [connection signal="yaw_target_changed" from="CameraRig" to="UI/RotationBar/Slider" method="show_yaw"]
 [connection signal="yaw_requested" from="UI/RotationBar/Slider" to="CameraRig" method="turn_to"]

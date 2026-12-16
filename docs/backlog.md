@@ -28,7 +28,6 @@ One ticket at a time. Tickets are ordered so each one builds on the last and can
 ---
 
 ## To do
-- [104] Lot grid and mouse-to-tile picking (E1)
 - [201] House data model (tiles, walls, floors) (E2)
 - [202] Place small and big rooms (E2)
 - [203] Auto wall merge and Ctrl to keep wall (E2)
@@ -37,7 +36,7 @@ One ticket at a time. Tickets are ordered so each one builds on the last and can
 - [206] Half-height walls toggle (E2)
 - [207] Placeable walls that divide rooms (E2)
 - [208] Move and delete rooms (E2)
-- [301] Side panel layout and categories (E3)
+- [301] Side panel layout, categories and shortcuts panel (E3)
 - [302] Item tile hover animation (E3)
 - [303] Ghost preview and valid/invalid check (E3)
 - [304] Select-then-click placing and drag to paint copies (E3)
@@ -50,7 +49,7 @@ One ticket at a time. Tickets are ordered so each one builds on the last and can
 - [311] Wall-mounted objects (E3)
 - [312] Doors and windows in walls (E3)
 - [313] Floor and wall style painting (E3)
-- [314] Eyedropper and keybind help overlay (E3)
+- [314] Eyedropper (E3)
 - [315] Surface placement for small props (E3)
 - [401] Exterior wall styles and wall caps (E4)
 - [402] Alternative rooms: driveway, garage, porch, patio (E4)
@@ -90,3 +89,4 @@ One ticket at a time. Tickets are ordered so each one builds on the last and can
 - [101] Isometric camera with zoom (E1)
 - [102] Camera rotation slider (E1)
 - [103] Camera pan and focus (E1)
+- [104] Lot grid and mouse-to-tile picking (E1)

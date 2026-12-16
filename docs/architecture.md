@@ -25,7 +25,8 @@ Main (Node)
   Background (CanvasLayer, layer -1)
     Gradient (TextureRect) fills the screen with data/background_gradient.tres
   Sun (DirectionalLight3D)  simple light and shadows until ticket 601, scripts/lighting/sun.gd
-  LotGround               flat ground, sized from data/lot_settings.tres
+  LotGround               flat ground with grid and highlight, scripts/lot/lot_ground.gd
+  Grid                    finds the tile under the mouse, scripts/lot/grid_service.gd
   CameraRig               pivot on the ground, scripts/camera/camera_rig.gd
     Camera3D              narrow-lens camera on an arm
   UI (CanvasLayer)        on-screen controls
@@ -85,10 +86,14 @@ The camera keeps its near and far limits tight around what it can see and tells 
 **Turning:** the slider, the `,` and `.` keys and Ctrl+scroll all turn the same camera. Keys and Ctrl+scroll go to the next 45 degree step. The camera eases to the new angle. Hold Shift on the slider to snap to the four corner views. The slider only sends requests (`yaw_requested`); the camera does the turning and tells the slider where the handle belongs.
 
 ### Lot (spec 4.1)
-`data/lot_settings.tres` holds the lot size (20 x 20 tiles) and tile size (4 m). The ground and the camera limits read it.
+`data/lot_settings.tres` holds the lot size (20 x 20 tiles), tile size (4 m) and cell size (0.5 m). The ground, grid and camera limits read it, so changing it there resizes everything.
+
+`GridService` (the `Grid` node) turns a screen point into a spot on the ground, then into a tile or a 0.5 m cell. Counting starts at (0, 0) in one corner of the lot. Every frame it checks which tile is under the mouse, and sends `hovered_tile_changed` when that changes. Over the slider or off the lot, the answer is `NO_TILE` (-1, -1).
+
+The ground is drawn by `assets/shaders/lot_grid.gdshader` (a shader is a small program that colors a surface). It draws the lines and the highlight, so they stay sharp at any zoom. G shows or hides the lines; the highlight stays.
 
 ### Input actions (spec 4.10)
-Defined in Project > Project Settings > Input Map. So far only `zoom_in`, `zoom_out`, `camera_pan_drag`, `camera_rotate_left`, `camera_rotate_right` `snap_rotation`, the four `pan_` actions and `focus_selected` do anything.
+Defined in Project > Project Settings > Input Map. So far only `zoom_in`, `zoom_out`, `camera_pan_drag`, `camera_rotate_left`, `camera_rotate_right` `snap_rotation`, the four `pan_` actions, `focus_selected` and `toggle_grid` do anything.
 
 | Action | Keys |
 |--------|------|
@@ -121,6 +126,7 @@ Note for later tickets: some keys overlap (Ctrl+scroll and scroll, Ctrl+D and D,
 ## 6. Signal map
 | Signal | Emitted by | Listened to by | Meaning |
 |--------|-----------|----------------|---------|
+| `hovered_tile_changed(tile)` | Grid | LotGround | The mouse is over another tile |
 | `camera_rotated(yaw)` | CameraRig | nothing yet (walls, ticket 205) | The view turned; yaw is 0 to 360 |
 | `yaw_target_changed(yaw)` | CameraRig | Slider | Keys chose a new angle; move the handle |
 | `yaw_requested(yaw)` | Slider | CameraRig | The player moved the slider |
@@ -148,6 +154,10 @@ Note for later tickets: some keys overlap (Ctrl+scroll and scroll, Ctrl+D and D,
 | `key_pan_speed` | CameraRig | 0.8 | WASD/arrow speed in screen heights per second |
 | `pan_margin` | CameraRig | 4 | How far past the lot edge you can pan, in meters |
 | `focus_smoothing` | CameraRig | 10 | Higher glides faster with F |
+| `cell_size` | `data/lot_settings.tres` | 0.5 m | Furniture snapping cell |
+| `line_color`, `line_width` | `data/lot_ground_material.tres` | faint blue-grey, 1.5 px | Grid lines |
+| `highlight_color` | same file | soft blue | Hovered tile |
+| `ground_color` | same file | off-white | Ground |
 | `depth_margin` | CameraRig | 10 | Extra depth so tall things are not cut off |
 | `start_yaw_degrees` | CameraRig | 45 | Starting turn |
 | `lot_tiles`, `tile_size` | `data/lot_settings.tres` | 20 x 20, 4 m | Lot size |
@@ -167,6 +177,21 @@ Entry template:
 - **How to change it by hand:** which value or file to edit for the most likely tweaks.
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
+
+### [104] Lot grid and mouse-to-tile picking: 2026-12-16
+- **What I did:** Added faint grid lines on the lot, G to hide them, a soft highlight on the tile under the mouse, and the code that works out which tile or small cell the mouse is over.
+- **Why I did it this way:** Drawing the lines in a shader keeps them the same thickness at every zoom and costs almost nothing. All the position math is in one place, so room placing can reuse it.
+- **How it works:** `Grid` finds the tile under the mouse and tells the ground, which colors that square.
+- **Files added or changed:**
+  - `scripts/lot/grid_service.gd`: screen, tile and cell conversions
+  - `assets/shaders/lot_grid.gdshader`, `data/lot_ground_material.tres`: ground, lines and highlight
+  - `scripts/lot/lot_ground.gd`: sizes the ground, handles G and the highlight
+  - `scripts/data/lot_settings.gd`: adds `cell_size`
+  - `scripts/camera/camera_rig.gd`: now uses the shared ground math
+  - `scenes/main.tscn`: adds `Grid`
+- **How to test it:** Reload the project, press F5. Move the mouse over the lot: the tile under it lights up. Zoom, rotate and tilt, and check it still matches. Press G twice.
+- **How to change it by hand:** Colors and line width are in `data/lot_ground_material.tres`. Sizes are in `data/lot_settings.tres`.
+- **Watch out for:** The camera zoom limits do not change by themselves if you make the lot much bigger. The two test boxes are still there.
 
 ### [103] Camera pan and focus: 2026-12-16
 - **What I did:** Added panning with WASD and the arrow keys, a limit so the lot can't be lost off screen, and the F key to glide to a selected object.

@@ -200,6 +200,5 @@ func _move_to(point: Vector3) -> void:
 
 ## Where the view ray through a screen point meets the ground.
 func _ground_point(screen_point: Vector2) -> Vector3:
-	var origin := _camera.project_ray_origin(screen_point)
-	var direction := _camera.project_ray_normal(screen_point)
-	return origin - direction * (origin.y / direction.y)
+	# The tilt limits keep every view ray pointing down, so there is always a hit.
+	return GridService.screen_to_ground(_camera, screen_point)

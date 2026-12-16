@@ -56,4 +56,4 @@
   - [ ] Hover highlight follows the mouse accurately at every zoom and rotation
   - [ ] G toggles the grid
   - [ ] Changing tile size or lot size in one place resizes everything
-- Notes:
+- Notes: Added the grid shader, G toggle, hover highlight and `GridService`. Test: reload, F5, move the mouse at different zooms and angles, press G. Checked: tile picking matched at four different views, and changing the lot and tile size resizes the ground and grid.
