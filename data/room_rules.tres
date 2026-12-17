@@ -22,49 +22,49 @@ script = ExtResource("2")
 type = &"bedroom"
 min_area = 7.0
 display_name = "Bedroom"
-needs = Array[String](["bed_single,bed_double,four_poster,bunk_bed,crib,mattress", "nightstand,dresser,wardrobe,tall_drawers,clothes_rack,plastic_drawers"])
+needs = Array[String](["bed_single,bed_double,four_poster,bunk_bed,crib,mattress,mc_bed,sc_bed,ind_bed,rus_bed,deco_bed", "nightstand,dresser,wardrobe,tall_drawers,clothes_rack,plastic_drawers,mc_credenza,sc_shelf,ind_shelf,rus_hutch,deco_cabinet"])
 
 [sub_resource type="Resource" id="dining"]
 script = ExtResource("2")
 type = &"dining"
 min_area = 8.0
 display_name = "Dining room"
-needs = Array[String](["dining_table,round_table", "chair,windsor_chair,velvet_chair,shell_chair,folding_chair,stool"])
+needs = Array[String](["dining_table,round_table", "chair,windsor_chair,velvet_chair,shell_chair,folding_chair,stool,mc_dining_chair,sc_dining_chair,ind_dining_chair,rus_dining_chair,deco_dining_chair"])
 
 [sub_resource type="Resource" id="living"]
 script = ExtResource("2")
 type = &"living"
 min_area = 12.0
 display_name = "Living room"
-needs = Array[String](["sofa,linen_sofa,velvet_sofa,blush_loveseat,chesterfield,sectional", "coffee_table,tv_stand,fireplace,armchair,boucle_armchair,velvet_armchair,ottoman_bench,pouf,side_table"])
+needs = Array[String](["sofa,linen_sofa,velvet_sofa,blush_loveseat,chesterfield,sectional,mc_sofa,sc_sofa,ind_sofa,rus_sofa,deco_sofa", "coffee_table,tv_stand,fireplace,armchair,boucle_armchair,velvet_armchair,ottoman_bench,pouf,side_table,mc_coffee_table,sc_coffee_table,ind_coffee_table,rus_coffee_table,deco_coffee_table,mc_armchair,sc_armchair,ind_armchair,rus_armchair,deco_armchair"])
 
 [sub_resource type="Resource" id="study"]
 script = ExtResource("2")
 type = &"study"
 min_area = 5.0
 display_name = "Study"
-needs = Array[String](["desk,walnut_desk,sewing_table", "chair,office_chair,velvet_chair,windsor_chair,stool,folding_chair", "bookshelf,laptop,computer,desk_lamp,filing_cabinet,table_lamp"])
+needs = Array[String](["desk,walnut_desk,sewing_table", "chair,office_chair,velvet_chair,windsor_chair,stool,folding_chair,mc_dining_chair,sc_dining_chair,ind_dining_chair,rus_dining_chair,deco_dining_chair", "bookshelf,laptop,computer,desk_lamp,filing_cabinet,table_lamp"])
 
 [sub_resource type="Resource" id="games"]
 script = ExtResource("2")
 type = &"games"
 min_area = 12.0
 display_name = "Games room"
-needs = Array[String](["pool_table,arcade,drum_kit,game_console,chess_set", "sofa,armchair,bean_bag,beanbag,stool,bar_stool,pouf,ottoman_bench,floor_cushion"])
+needs = Array[String](["pool_table,arcade,drum_kit,game_console,chess_set", "sofa,armchair,bean_bag,beanbag,stool,bar_stool,pouf,ottoman_bench,floor_cushion,mc_sofa,sc_sofa,ind_sofa,rus_sofa,deco_sofa,mc_armchair,sc_armchair,ind_armchair,rus_armchair,deco_armchair"])
 
 [sub_resource type="Resource" id="media"]
 script = ExtResource("2")
 type = &"media"
 min_area = 10.0
 display_name = "Media room"
-needs = Array[String](["tv,wall_tv,cinema_seats", "sofa,sectional,cinema_seats,bean_bag,beanbag,armchair,linen_sofa,velvet_sofa"])
+needs = Array[String](["tv,wall_tv,cinema_seats", "sofa,sectional,cinema_seats,bean_bag,beanbag,armchair,linen_sofa,velvet_sofa,mc_sofa,sc_sofa,ind_sofa,rus_sofa,deco_sofa,mc_armchair,sc_armchair,ind_armchair,rus_armchair,deco_armchair"])
 
 [sub_resource type="Resource" id="music"]
 script = ExtResource("2")
 type = &"music"
 min_area = 8.0
 display_name = "Music room"
-needs = Array[String](["grand_piano,upright_piano,guitar,drum_kit,harp", "record_player,speaker,sofa,armchair,chair,stool"])
+needs = Array[String](["grand_piano,upright_piano,guitar,drum_kit,harp", "record_player,speaker,sofa,armchair,chair,stool,mc_sofa,sc_sofa,ind_sofa,rus_sofa,deco_sofa,mc_armchair,sc_armchair,ind_armchair,rus_armchair,deco_armchair,mc_dining_chair,sc_dining_chair,ind_dining_chair,rus_dining_chair,deco_dining_chair"])
 
 [sub_resource type="Resource" id="laundry"]
 script = ExtResource("2")
@@ -85,7 +85,7 @@ script = ExtResource("2")
 type = &"porch"
 min_area = 3.0
 display_name = "Porch"
-needs = Array[String](["bench,bench_seat,lawn_chair,lounge_chair,swing,armchair", "outdoor_lamp,plant_small,plant_medium,plant_large,planter,hanging_plant"])
+needs = Array[String](["bench,bench_seat,lawn_chair,lounge_chair,swing,armchair,mc_armchair,sc_armchair,ind_armchair,rus_armchair,deco_armchair", "outdoor_lamp,plant_small,plant_medium,plant_large,planter,hanging_plant"])
 
 [sub_resource type="Resource" id="garage"]
 script = ExtResource("2")

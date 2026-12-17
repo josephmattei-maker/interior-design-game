@@ -44,6 +44,8 @@ var _target_distance := 80.0
 var _from := Vector2.ZERO
 var _to := Vector2.ZERO
 var _was_interface := true
+# How many plots have a house (or an unbuilt home) on them, to open the view over them.
+var _occupied := 1
 var _was_shadow := 0.0
 var _overlay := CanvasLayer.new()
 var _help := Label.new()
@@ -149,7 +151,7 @@ func _enter() -> void:
 	_build_street()
 	_distance = start_distance
 	_target_distance = start_distance
-	_focus = Vector3(clampf(_to.x / 2.0, _from.x, _to.x), 0.0, 0.0)
+	_focus = Vector3(clampf(layout.plot_centre(_occupied - 1).x / 2.0, _from.x, _to.x), 0.0, 0.0)
 	_place_camera()
 	_camera.make_current()
 	_overlay.visible = true
@@ -176,6 +178,7 @@ func _build_street() -> void:
 		child.queue_free()
 	var entries: Array[Dictionary] = [{"title": "Your home", "text": client.home_text()}]
 	entries.append_array(client.finished_houses())
+	_occupied = entries.size()
 	for slot in entries.size():
 		_add_house(slot, entries[slot])
 	var plots := layout.plots_for(entries.size())

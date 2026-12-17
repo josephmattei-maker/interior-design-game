@@ -18,6 +18,35 @@ Flow: To do -> Doing -> Review -> Done. Claude moves bugs up to Review. Only the
   - [ ] Click Inside: the names are back (with Room names (B) on).
 - Notes: `RoomLabels` (`scripts/client/room_labels.gd`) now listens to `HouseView.exterior_changed` and keeps the labels hidden while the outside view is on. Test: Show me an example house, then press Outside and Inside.
 
+### [BUG-002] New furniture set pieces did not count as a sofa, bed or chair for room types
+- Subsystem: Clients & rating (room rules)
+- Priority: Medium
+- Reported: Found in the final playtest. A bedroom with a Mid-century bed and credenza was not called a bedroom, so clients asking for a bedroom, living room or dining room were never satisfied by the new set pieces.
+- Expected: A set sofa counts as a sofa, a set bed as a bed, a set dining chair as a chair, and so on.
+- Acceptance criteria:
+  - [ ] Place a Mid-century bed and credenza in a room: it counts as a bedroom.
+  - [ ] Place a set sofa and coffee table: it counts as a living room.
+  - [ ] Place set dining chairs with a dining table: it counts as a dining room.
+- Notes: Added the 35 set item ids to the lists in `data/room_rules.tres` (bedroom, dining, living, study, games, media, music, porch) and to the sofa and chair wishes of the Okafor family (`data/clients/2_okafor.tres`). Test: Nia's job was completed in the playtest with a Mid-century bed.
+
+### [BUG-003] The example house had a bathroom with no toilet
+- Subsystem: Content (example house)
+- Priority: Low
+- Reported: Found in the final playtest. Handing the example house to a client always failed with "Still needed: A bathroom", because a bathroom needs a toilet and the example had a bathtub and vanity only.
+- Expected: The example house has a working bathroom.
+- Acceptance criteria:
+  - [ ] Click "Show me an example house": the bathroom has a toilet between the vanity and the bathtub.
+- Notes: Added a toilet to `data/example_house.tres`.
+
+### [BUG-004] The neighborhood opened looking at an empty stretch of road
+- Subsystem: Neighborhood
+- Priority: Low
+- Reported: Found in the final playtest. With only your own home on the street, the view opened over the middle of a long empty street and your home was in the top-left corner.
+- Expected: The street opens over the houses that exist.
+- Acceptance criteria:
+  - [ ] Press F3 with no finished clients: "Your home" is in the middle of the screen.
+- Notes: `Neighborhood._enter` now centres on the occupied plots.
+
 ## Done
 
 ## Playtest pass 1: what was checked and found fine
@@ -27,7 +56,17 @@ Flow: To do -> Doing -> Review -> Done. Claude moves bugs up to Review. Only the
 - Every catalog item loads with a model and a price (swatch items use colours, so no thumbnail is expected).
 - Screens opened without errors: main menu, settings, shop, keys, my houses, client panel.
 
+## Playtest pass 2 (final): what was checked and found fine
+- Furniture sets: all 35 pieces placed with the real mouse flow in a big room; the bottom bar showed "Mid-century set 7/7", and undo updated it. Set pieces look right in the editor and in the walkthrough.
+- A real client job: two rooms built with the mouse, furnished, handed in. Checklist, rating, set praise, pay, XP and level-up all worked, and the "Watch the build as a timelapse" button replayed the job.
+- Timelapse: play, scrub to the middle, scrub back, replay and leave; the editor came back untouched.
+- Walkthrough: set pieces collide and render; the fence gate opens (looking down at it) and you can walk through.
+- Neighborhood: opens, flies, closes; the free-build lot is untouched afterwards.
+- Land and shop: plots cost $500 and the shop shows the set pieces with level gates (Deco sofa is level 11).
+
 ## Seen but left alone (design questions for Joseph)
 - Shop lists locked Level 5 items first; unlocked ones may be easier to find at the top.
 - Saved-house thumbnails are screenshots of the whole window including the side panel.
 - Stats bar shows whole-house totals while Floor 2 is selected.
+- In the neighborhood the road runs a little past the pavement on the left end.
+- The timelapse history is kept in memory, so a job reopened after quitting replays only the edits made since reopening.

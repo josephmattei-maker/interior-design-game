@@ -28,7 +28,7 @@ count = 1
 script = ExtResource("2")
 text = "A sofa"
 kind = 0
-matches = PackedStringArray("sofa", "linen_sofa", "velvet_sofa", "blush_loveseat", "chesterfield", "sectional")
+matches = PackedStringArray("sofa", "linen_sofa", "velvet_sofa", "blush_loveseat", "chesterfield", "sectional", "mc_sofa", "sc_sofa", "ind_sofa", "rus_sofa", "deco_sofa")
 count = 1
 
 [sub_resource type="Resource" id="needs4"]
@@ -42,7 +42,7 @@ count = 1
 script = ExtResource("2")
 text = "4 chairs"
 kind = 0
-matches = PackedStringArray("chair", "shell_chair", "windsor_chair", "velvet_chair")
+matches = PackedStringArray("chair", "shell_chair", "windsor_chair", "velvet_chair", "mc_dining_chair", "sc_dining_chair", "ind_dining_chair", "rus_dining_chair", "deco_dining_chair")
 count = 4
 
 [sub_resource type="Resource" id="wishes0"]

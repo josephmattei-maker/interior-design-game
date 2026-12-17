@@ -238,7 +238,7 @@ func _find_frame() -> void:
 	var middle := (low + high) / 2.0
 	_centre = Vector3(middle.x, 1.2, middle.y)
 	var big := maxf(high.x - low.x, high.y - low.y)
-	_distance = big * 1.7 + 8.0
+	_distance = big * 1.4 + 6.0
 
 
 # Moves the film to this many edits, applying or reverting as needed.
