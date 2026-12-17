@@ -27,8 +27,8 @@ Read this first, every session. Keep it short; details live in `docs/`.
 2. Read the ticket in its epic file, and only the code files it needs (use `docs/architecture.md` to find them).
 3. Build it. Meet every acceptance criterion.
 4. Update `docs/architecture.md`: the system sections, signal map and tunable values, plus a new **Ticket journal** entry (section 8) written in plain language for Joseph: what you did, why, how it works, files, how to test, how to change it by hand. Fill in the ticket's Notes with a short version.
-5. Move the line to **Review**. **Do not commit.**
-6. When Joseph approves: commit everything for the ticket (code, scenes, assets, the architecture.md journal entry, the board and ticket files) in one commit whose message starts with `[ID]`, push to the repo, then move it to **Done** (a second small commit for the board is fine). Only Joseph approves. The repo history is the record of progress.
+5. Move the line to **Review**.
+6. Commit automatically when it makes sense (Joseph's rule, 2026-12-17; no approval needed): commit everything for the ticket (code, scenes, assets, the architecture.md journal entry, the board and ticket files) in one commit whose message starts with `[ID]`, push to the repo, then move it to **Done** (a second small commit for the board is fine). Only Joseph moves a ticket to **Done**. Stage only the files you changed, never `git add -A`. The repo history is the record of progress.
 - If a ticket is too big, propose a split and wait for Joseph's OK before building.
 
 **One chat per ticket group.** The groups are the epics (E0 to E8). When Joseph approves the last ticket of an epic and calls for the next ticket, commit and push as usual, make sure the board and journal are fully up to date, then ask the coordinator for a new chat for the next epic instead of starting it in the old one.
@@ -47,6 +47,5 @@ One ticket at a time. No parallel agents (saves credits). Coding uses Sonnet; de
 ## Don't
 - Don't finish a ticket that adds or changes UI (including the side panel) unless the shortcuts panel (ticket 301, F1) is still reachable and lists every current shortcut. Add new shortcuts to it in the same ticket.
 - Don't change `docs/spec.md` without asking Joseph.
-- Don't commit before Joseph approves a ticket.
 - Don't add features that aren't on a ticket. Suggest a new ticket instead.
 - Models are made by Claude in Blender (see ticket 600 and `assets/blender/`). Don't add outside art, models, textures or sounds without Joseph approving the source and license.
