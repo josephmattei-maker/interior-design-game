@@ -250,6 +250,16 @@ Entry template:
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
 
+### [Extra] Walkthrough mode: 2026-12-17
+
+- **What I did:** A Walk button in the top bar (or F2) puts you inside your finished house in first person, just inside the front door. W A S D walks, Shift runs, the mouse looks around, stairs can be climbed, and E or a click opens and closes the door you are looking at. Esc or F2 takes you back to the editor exactly as it was.
+- **Why:** So you can feel the house instead of only seeing it from above. Doors needed real moving parts, so I made separate frame and leaf models for every door type (single, glass, double, french, gate swing; garage rolls up; sliding glass slides). The editor keeps its normal models.
+- **How it works:** `Walkthrough` (scripts/walkthrough/walkthrough.gd) switches to full walls and the roof, hides the panels, turns off the build tools and drives a first-person camera. `WalkWorld` turns the house into boxes seen from above (walls, furniture, stairwell railings, closed doors) and handles stairs as ramps. `WalkDoors` swaps each door for a frame and a moving leaf. `WalkCeiling` adds a plain ceiling under the roof.
+- **Files:** scripts/walkthrough/*.gd, assets/blender/make_door_parts.py, assets/models/doors/, plus small changes to view_bar.gd, house_view.gd (is_exterior), build_controller.gd (put_tools_away), build_feedback.gd (tone is public), shortcuts_panel.gd, project.godot (toggle_walkthrough F2, interact E) and main.tscn (Walkthrough node).
+- **How to test:** Show an example house, press Walk. Walk to a door, press E. Build stairs and a second floor and climb them. Esc to leave.
+- **How to change by hand:** speeds, eye height, mouse sensitivity and reach are exports on the Walkthrough node; door swing angle and speed on WalkDoors. Rebuild door models with Blender: `blender --background --python assets/blender/make_door_parts.py`.
+- **Watch out for:** The open door leaf has no collision. Fence gates were only checked by eye. Nothing can be edited while walking.
+
 ### [Extra] Stairs of every kind, stairwell railings and click-to-buy plots: 2026-12-17
 
 - **What I did:** Plots are now bought by clicking them. A buyable plot glows, a click opens a small prompt "Buy this plot for $X?" with Buy and Not now, and the old toggle button is gone. The lot starts with a 3x3 block of plots. There are now ten kinds of stairs in their own "Stairs" tab: straight, compact, loft ladder, wide glass, L-shaped, U-shaped, spiral, curved marble, floating and marble. Every stair model is stretched to the real height of its story, so taller or lower walls still meet the floor above. The hole in the upper floor gets a railing on every side except the side people step off on, and that open side turns with the stairs.
