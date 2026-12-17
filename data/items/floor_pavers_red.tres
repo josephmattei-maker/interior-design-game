@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StyleItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/style_item_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"floor_pavers_red"
+display_name = "Brick pavers"
+category = "Floors"
+placement_type = 4
+color = Color(0.58, 0.3, 0.22, 1)
+pattern = 18
+piece_size = Vector2(0.22, 0.11)
+roughness = 0.9
+price = 16

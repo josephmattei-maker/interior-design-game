@@ -7,6 +7,11 @@ var room_id: int
 var floor_style: StringName
 
 
-func _init(new_room_id: int, new_floor_style: StringName = &"") -> void:
+## Part of a driveway, patio or porch rather than indoors.
+var open := false
+
+
+func _init(new_room_id: int, new_floor_style: StringName = &"", new_open := false) -> void:
 	room_id = new_room_id
 	floor_style = new_floor_style
+	open = new_open

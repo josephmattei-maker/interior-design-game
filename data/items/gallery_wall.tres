@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/gallery_wall.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/gallery_wall.png" id="3_thumb"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"gallery_wall"
+display_name = "Gallery wall"
+category = "Decor"
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
+footprint = Vector2i(3, 1)
+size = Vector3(1.070, 0.800, 0.040)
+placement_type = 1
+price = 160
+material_sound = 0
+mount_height = 1.00

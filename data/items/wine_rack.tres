@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/wine_rack.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/wine_rack.png" id="3_thumb"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"wine_rack"
+display_name = "Wine rack"
+category = "Kitchen"
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
+footprint = Vector2i(2, 1)
+size = Vector3(0.790, 1.150, 0.315)
+placement_type = 0
+price = 140
+material_sound = 0
+room_type_tags = Array[StringName]([&"kitchen"])

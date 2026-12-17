@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/guitar.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/guitar.png" id="3_thumb"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"guitar"
+display_name = "Guitar"
+category = "Hobbies"
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
+footprint = Vector2i(1, 1)
+size = Vector3(0.380, 1.235, 0.280)
+placement_type = 0
+price = 220
+material_sound = 0

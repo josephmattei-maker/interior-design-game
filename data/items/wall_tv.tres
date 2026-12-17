@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/wall_tv.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/wall_tv.png" id="3_thumb"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"wall_tv"
+display_name = "Wall TV"
+category = "Electronics"
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
+footprint = Vector2i(4, 1)
+size = Vector3(1.500, 0.860, 0.056)
+placement_type = 1
+price = 750
+material_sound = 2
+mount_height = 0.95
+light_energy = 0.30
+light_offset = Vector3(0.00, 0.40, 0.30)

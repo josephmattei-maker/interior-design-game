@@ -1,14 +1,20 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/items/sofa.tscn" id="1_3s8lh"]
-[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_u4h34"]
+[ext_resource type="PackedScene" path="res://assets/models/sofa.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/sofa.png" id="3_thumb"]
 
 [resource]
-script = ExtResource("2_u4h34")
+script = ExtResource("2_def")
 id = &"sofa"
 display_name = "Sofa"
-scene = ExtResource("1_3s8lh")
+category = "Furniture"
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
 footprint = Vector2i(5, 3)
+size = Vector3(1.950, 0.839, 0.950)
+placement_type = 0
 price = 450
 material_sound = 1
 room_type_tags = Array[StringName]([&"living_room"])
+surfaces = Array[AABB]([AABB(-0.700, 0.470, -0.125, 1.400, 0.000, 0.450)])

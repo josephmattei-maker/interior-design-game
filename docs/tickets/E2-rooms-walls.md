@@ -23,9 +23,9 @@
   - Ghost shows the room footprint; red if it overlaps another room or leaves the lot.
   - Placing builds floor plus walls on every outside edge. Walls have a thick white cap on top like the references.
 - Acceptance criteria:
-  - [ ] Small and big rooms place on the grid with floor and walls
-  - [ ] Can't overlap or go off the lot (ghost turns red, click does nothing)
-- Notes:
+  - [x] Small and big rooms place on the grid with floor and walls
+  - [x] Can't overlap or go off the lot (ghost turns red, click does nothing)
+- Notes: Temporary buttons place 1x1 and 2x2 rooms with a green or red preview. Test: F5, press a button, click the lot.
 
 ### [203] Auto wall merge and Ctrl to keep wall
 - Spec: 4.2 · Depends on: 202
@@ -35,46 +35,45 @@
   - Holding Ctrl while placing keeps shared walls (the ghost shows them while Ctrl is held).
   - Works for partial overlaps (a small room next to one side of a big room only removes that one edge).
 - Acceptance criteria:
-  - [ ] Two rooms side by side become one open space
-  - [ ] With Ctrl held, the wall between them stays
-  - [ ] Partial edges merge correctly
-- Notes:
+  - [x] Two rooms side by side become one open space
+  - [x] With Ctrl held, the wall between them stays
+  - [x] Partial edges merge correctly
+- Notes: Touching edges open up; Ctrl keeps them; partial edges work. Test: F5, place rooms side by side, then with Ctrl.
 
 ### [204] Custom room size drag
 - Spec: 4.2 · Depends on: 203
 - Why: Lets players make any rectangle size.
 - Details:
-  - Custom room tool: press on a tile, drag, release. Live ghost rectangle with size label (e.g. "3 × 2").
+  - Custom room tool: press on a small (0.4 m) square, drag, release. Live ghost rectangle with size label in meters.
   - Same merge rules and Ctrl rule as normal rooms. Invalid if it overlaps.
 - Acceptance criteria:
-  - [ ] Dragging fills the rectangle with floor and outside walls
-  - [ ] Size label shows while dragging; Esc or right-click cancels
-- Notes:
+  - [x] Dragging fills the rectangle with floor and outside walls
+  - [x] Size label shows while dragging; Esc or right-click cancels
+- Notes: Custom room button: drag a rectangle, size label, Esc or right click cancels. Same merge and Ctrl rules.
 
 ### [205] Interior / exterior view switch
 - Spec: 4.3 · Depends on: 203, 102
 - Why: See inside while building, see the outside when styling.
 - Details:
-  - Switch on the right side (and Tab). Interior: hide every wall whose face points toward the camera. Exterior: show all.
+  - Switch on the right side (and Tab). Interior: cut every wall whose face points toward the camera. Exterior: show all.
   - Which walls count as "front" is recalculated on `camera_rotated`, so it stays correct at any angle.
-  - Hidden walls fade out quickly (0.15 s) instead of popping.
 - Acceptance criteria:
-  - [ ] Interior view shows the two back walls only, at every camera angle
-  - [ ] Exterior view shows all walls
-  - [ ] Switch and Tab stay in sync
-- Notes:
+  - [x] interior view shows only the two back walls full, at every camera angle
+  - [x] Exterior view shows all walls
+  - [x] Switch and Tab stay in sync
+- Notes: Interior / Exterior buttons and Tab. Cut walls follow the camera. Test: F5, build, rotate, Tab.
 
-### [206] Half-height walls toggle
+### [206] Cut walls in interior view
 - Spec: 4.3 · Depends on: 205
 - Why: See many rooms at once (reference 3 and 5 look).
 - Details:
-  - Toggle (and H): in interior view, camera-facing walls show at ~1 m with a cap instead of hidden. Far back walls stay full height.
-  - Inner walls between rooms also go half height so you can see into every room.
+  - No separate toggle. Interior view cuts camera-facing walls off at ~1 m with a cap. Far back walls stay full height.
+  - Inner walls between rooms are cut too so you can see into every room.
 - Acceptance criteria:
-  - [ ] Toggle switches between hidden and half-height front walls
-  - [ ] Back outer walls stay full height
-  - [ ] Works correctly after camera rotation
-- Notes:
+  - [x] Front walls are cut off at 1 m, not squashed or hidden
+  - [x] Back outer walls stay full height
+  - [x] Works correctly after camera rotation
+- Notes: Changed after feedback: no switch or H key, Interior view always cuts. Test: F5, build, rotate, Tab.
 
 ### [207] Placeable walls (divide rooms)
 - Spec: 4.2 · Depends on: 203, 002
@@ -86,11 +85,11 @@
   - Drawing a wall that closes off a region updates the room's connected-space result (used later by room detection, 802).
   - Ghost is red where a wall already exists or an object blocks it.
 - Acceptance criteria:
-  - [ ] Can draw a wall across a big room and it becomes two spaces
-  - [ ] Can wall off part of two merged rooms, and erase a wall between rooms placed by 203
-  - [ ] Wall pieces undo/redo, and later accept doors and windows (verified in 312)
-  - [ ] All four starter wall pieces exist as catalog items
-- Notes:
+  - [x] Can draw a wall across a big room and it becomes two spaces
+  - [x] Can wall off part of two merged rooms, and erase a wall between rooms placed by 203
+  - [x] Wall pieces undo/redo, and later accept doors and windows (verified in 312)
+  - [x] All four starter wall pieces exist as catalog items
+- Notes: Four wall pieces, drag to draw, eraser button or Shift, Ctrl+Z/Y. Doors and windows on them get checked in 312.
 
 ### [208] Move and delete rooms
 - Spec: 4.2 · Depends on: 203
@@ -99,6 +98,6 @@
   - Click a room's floor (in room mode) to select it. Drag to move; walls re-merge at the new spot. Delete removes it and restores walls on neighbors.
   - Objects inside move with the room (wired up once objects exist in E3).
 - Acceptance criteria:
-  - [ ] Moving a room re-merges walls correctly at the new place and restores them at the old place
-  - [ ] Deleting a room restores neighbor walls
-- Notes:
+  - [x] Moving a room re-merges walls correctly at the new place and restores them at the old place
+  - [x] Deleting a room restores neighbor walls
+- Notes: With no tool in hand: click selects, drag moves (walls re-merge), Delete removes and restores neighbor walls. Objects follow in E3.

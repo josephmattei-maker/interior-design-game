@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WallItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wall_item_def.gd" id="1_def"]
+[ext_resource type="Texture2D" path="res://assets/icons/stone_fence_low.svg" id="2_thumb"]
+
+[resource]
+script = ExtResource("1_def")
+shape = 4
+height = 0.7
+color = Color(0.5, 0.47, 0.43, 1)
+id = &"stone_fence_low"
+thumbnail = ExtResource("2_thumb")
+display_name = "Low stone wall"
+category = "Outdoor"
+placement_type = 7
+price = 60
+material_sound = 4

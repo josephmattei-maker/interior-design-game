@@ -1,0 +1,18 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/time_of_day.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Night"
+sun_angle = Vector2(-52, 40)
+sun_color = Color(0.52, 0.63, 1, 1)
+sun_energy = 0.5
+ambient_color = Color(0.36, 0.42, 0.7, 1)
+ambient_energy = 0.75
+sky_top = Color(0.02, 0.04, 0.11, 1)
+sky_horizon = Color(0.09, 0.12, 0.24, 1)
+exposure = 1.0
+glow = 0.75
+lamp_strength = 2.1
+night = true

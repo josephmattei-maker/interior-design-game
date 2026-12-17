@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/sliding_door.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/sliding_door.png" id="3_thumb"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"sliding_door"
+display_name = "Sliding glass door"
+category = "Doors and windows"
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
+footprint = Vector2i(6, 1)
+size = Vector3(2.400, 2.200, 0.200)
+placement_type = 2
+price = 420
+material_sound = 2

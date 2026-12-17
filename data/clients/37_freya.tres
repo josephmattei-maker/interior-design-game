@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_a755c"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_5wamf"]
+
+[sub_resource type="Resource" id="Resource_a755c"]
+script = ExtResource("1_a755c")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_5wamf"]
+script = ExtResource("1_a755c")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_l03or"]
+script = ExtResource("1_a755c")
+text = "A games room"
+kind = 4
+matches = PackedStringArray("games")
+
+[sub_resource type="Resource" id="Resource_gsn2m"]
+script = ExtResource("1_a755c")
+text = "A dining room"
+kind = 4
+matches = PackedStringArray("dining")
+
+[sub_resource type="Resource" id="Resource_enu0n"]
+script = ExtResource("1_a755c")
+text = "A kitchen"
+kind = 4
+matches = PackedStringArray("kitchen")
+
+[sub_resource type="Resource" id="Resource_iflxk"]
+script = ExtResource("1_a755c")
+text = "A porch"
+kind = 4
+matches = PackedStringArray("porch")
+
+[sub_resource type="Resource" id="Resource_1j41d"]
+script = ExtResource("1_a755c")
+text = "A living room"
+kind = 4
+matches = PackedStringArray("living")
+
+[sub_resource type="Resource" id="Resource_efnoc"]
+script = ExtResource("1_a755c")
+text = "A study"
+kind = 4
+matches = PackedStringArray("study")
+
+[sub_resource type="Resource" id="Resource_o421r"]
+script = ExtResource("1_a755c")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_hdind"]
+script = ExtResource("1_a755c")
+text = "Some plants"
+kind = 1
+matches = PackedStringArray("Plants")
+count = 4
+
+[sub_resource type="Resource" id="Resource_c87y2"]
+script = ExtResource("1_a755c")
+text = "Some garden"
+kind = 1
+matches = PackedStringArray("Garden")
+count = 2
+
+[resource]
+script = ExtResource("2_5wamf")
+id = &"client_37"
+order = 37
+display_name = "Freya, the DJ"
+emoji_color = Color(0.42544794, 0.85, 0.3825, 1)
+story = "I know what I like, and I'd like to see it all in one place.
+I'd love to try the dryer."
+budget = 61100
+needs = Array[ExtResource("1_a755c")]([SubResource("Resource_a755c"), SubResource("Resource_5wamf"), SubResource("Resource_l03or"), SubResource("Resource_gsn2m"), SubResource("Resource_enu0n"), SubResource("Resource_iflxk"), SubResource("Resource_1j41d"), SubResource("Resource_efnoc"), SubResource("Resource_o421r")])
+wishes = Array[ExtResource("1_a755c")]([SubResource("Resource_hdind"), SubResource("Resource_c87y2")])
+reactions = PackedStringArray("Fine work.", "I\'m happy with this.", "Wow. Just wow.")
+unlocks = Array[StringName]([&"dryer"])
+min_plots = 6

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="10 14 80 80">
+<defs>
+<linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfaf7"/><stop offset="1" stop-color="#e3ded4"/></linearGradient>
+<linearGradient id="end" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9b3a8"/><stop offset="1" stop-color="#8f897f"/></linearGradient>
+<linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1ece3"/><stop offset="1" stop-color="#d6cfc2"/></linearGradient>
+<clipPath id="clip"><rect width="60" height="28"/></clipPath>
+<linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfeaf7"/><stop offset="1" stop-color="#7fb7d6"/></linearGradient>
+</defs>
+<ellipse cx="48" cy="86" rx="40" ry="7" fill="#1f2a37" opacity="0.12"/>
+<g transform="matrix(1 0.5 0 1 16 28)" clip-path="url(#clip)">
+<rect width="60" height="28" fill="url(#gl)" opacity="0.78"/>
+<path d="M8 28L26 0h7L15 28zM30 28L44 6h5L35 28z" fill="#ffffff" opacity="0.55"/>
+<rect width="60" height="28" fill="none" stroke="#2f4a5e" stroke-width="2.2"/>
+<path d="M30 0v28" stroke="#2f4a5e" stroke-width="1.6"/>
+</g>
+<path d="M76 58l12-6v28l-12 6z" fill="#7fb7d6" opacity="0.7"/>
+<path d="M76 58l12-6v28l-12 6z" fill="none" stroke="#2f4a5e" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M16 28l12-6 60 30-12 6z" fill="#e8f4fb" stroke="#2f4a5e" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>

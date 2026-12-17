@@ -6,3 +6,5 @@ extends RefCounted
 var tiles: Dictionary[Vector2i, HouseTile] = {}
 ## Keyed by edge, see WallEdge.
 var walls: Dictionary[Vector3i, HouseWall] = {}
+## Keyed by object id.
+var objects: Dictionary[int, PlacedObject] = {}

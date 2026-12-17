@@ -1,0 +1,124 @@
+# Which clients are happy, with how many stars, and each client's house so far. Kept on disk.
+class_name ClientProgress
+extends RefCounted
+
+var folder: String
+
+## Money in the bank when a first game starts.
+const START_MONEY := 1000
+
+var _stars := ConfigFile.new()
+# A code can open the whole shop for a while. This is never kept on disk.
+var _unlocked_until_msec := 0
+
+
+func _init(new_folder: String) -> void:
+	folder = new_folder
+	# A first game has no file yet, and that is fine.
+	_stars.load(folder.path_join("progress.cfg"))
+
+
+func stars(brief: ClientBrief) -> int:
+	return _stars.get_value("stars", String(brief.id), 0)
+
+
+## Keeps the best rating a client has given.
+func record(brief: ClientBrief, earned: int) -> void:
+	_stars.set_value("stars", String(brief.id), maxi(earned, stars(brief)))
+	_save()
+
+
+func money() -> int:
+	return _stars.get_value("wallet", "money", START_MONEY)
+
+
+func add_money(amount: int) -> void:
+	_stars.set_value("wallet", "money", money() + amount)
+	_save()
+
+
+func xp() -> int:
+	return _stars.get_value("xp", "total", 0)
+
+
+func add_xp(amount: int) -> void:
+	_stars.set_value("xp", "total", xp() + amount)
+	_save()
+
+
+## The plots bought so far, or an empty list on a first game.
+func plot_tiles() -> Array[Vector2i]:
+	var tiles: Array[Vector2i] = []
+	for text: String in _stars.get_value("land", "plots", PackedStringArray()):
+		var parts := text.split(",")
+		tiles.append(Vector2i(int(parts[0]), int(parts[1])))
+	return tiles
+
+
+func save_plots(tiles: Array[Vector2i]) -> void:
+	var texts := PackedStringArray()
+	for tile in tiles:
+		texts.append("%d,%d" % [tile.x, tile.y])
+	_stars.set_value("land", "plots", texts)
+	_save()
+
+
+## Keeps an item as owned, as a gift or a reward.
+func give(id: StringName) -> void:
+	_stars.set_value("owned", String(id), true)
+	_save()
+
+
+func owns(id: StringName) -> bool:
+	return unlock_seconds_left() > 0 or _stars.get_value("owned", String(id), false)
+
+
+## Opens every item for this many minutes, or until the game closes.
+func unlock_all(minutes: float) -> void:
+	_unlocked_until_msec = Time.get_ticks_msec() + int(minutes * 60000.0)
+
+
+## Whole seconds left of a code's unlock, 0 when there is none.
+func unlock_seconds_left() -> int:
+	return maxi(0, ceili((_unlocked_until_msec - Time.get_ticks_msec()) / 1000.0))
+
+
+## Starts the account over: money, purchases, stars and every kept client house.
+func reset() -> void:
+	_stars.clear()
+	_unlocked_until_msec = 0
+	_save()
+	for file in DirAccess.get_files_at(folder):
+		if file.ends_with(".json"):
+			DirAccess.remove_absolute(folder.path_join(file))
+
+
+## Pays the price and keeps the item. False if it is owned or too dear.
+func buy(item: ItemDef, cost: int) -> bool:
+	if owns(item.id) or money() < cost:
+		return false
+	_stars.set_value("wallet", "money", money() - cost)
+	_stars.set_value("owned", String(item.id), true)
+	_save()
+	return true
+
+
+func _save() -> void:
+	DirAccess.make_dir_recursive_absolute(folder)
+	_stars.save(folder.path_join("progress.cfg"))
+
+
+func house_of(brief: ClientBrief) -> String:
+	var path := _house_path(brief)
+	return FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+
+
+func keep_house(brief: ClientBrief, text: String) -> void:
+	DirAccess.make_dir_recursive_absolute(folder)
+	var file := FileAccess.open(_house_path(brief), FileAccess.WRITE)
+	if file != null:
+		file.store_string(text)
+
+
+func _house_path(brief: ClientBrief) -> String:
+	return folder.path_join("%s.json" % brief.id)

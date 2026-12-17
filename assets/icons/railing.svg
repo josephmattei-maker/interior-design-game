@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="10 14 80 80">
+<defs>
+<linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfaf7"/><stop offset="1" stop-color="#e3ded4"/></linearGradient>
+<linearGradient id="end" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9b3a8"/><stop offset="1" stop-color="#8f897f"/></linearGradient>
+<linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1ece3"/><stop offset="1" stop-color="#d6cfc2"/></linearGradient>
+<clipPath id="clip"><rect width="60" height="28"/></clipPath>
+
+</defs>
+<ellipse cx="48" cy="86" rx="40" ry="7" fill="#1f2a37" opacity="0.12"/>
+<g transform="matrix(1 0.5 0 1 16 28)">
+<rect y="4" width="60" height="2.4" fill="#4a5360"/><rect y="25.5" width="60" height="2.4" fill="#4a5360"/>
+<g fill="#5b6574"><rect x="1" y="4" width="3.2" height="24"/><rect x="56.5" y="4" width="3.2" height="24"/></g>
+<g stroke="#8c97a6" stroke-width="1.5"><path d="M8 6v20M14 6v20M20 6v20M26 6v20M32 6v20M38 6v20M44 6v20M50 6v20"/></g>
+<rect y="1" width="60" height="3.4" fill="#7a5638"/><rect y="1" width="60" height="1" fill="#b8956e"/>
+</g>
+</svg>

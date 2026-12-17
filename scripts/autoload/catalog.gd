@@ -3,11 +3,31 @@ extends Node
 
 const ITEMS_DIR := "res://data/items/"
 
+const TAGS := preload("res://data/item_tags.tres")
+
 var _items: Array[ItemDef] = []
 
 
 func _ready() -> void:
 	_load_items()
+
+
+## The item with this id, or null.
+func get_item(id: StringName) -> ItemDef:
+	for item in _items:
+		if item.id == id:
+			return item
+	return null
+
+
+## True if a hidden search tag of the item contains the text, for example "plant" for a cactus.
+func has_tag(item: ItemDef, text: String) -> bool:
+	return TAGS.matches(item.id, text)
+
+
+## Every item, in file name order.
+func all_items() -> Array[ItemDef]:
+	return _items
 
 
 ## Items in one category, in file name order.

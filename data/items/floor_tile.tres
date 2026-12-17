@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StyleItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/style_item_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"floor_tile"
+display_name = "Tile"
+category = "Floors"
+placement_type = 4
+color = Color(0.82, 0.80, 0.76, 1)
+pattern = 2
+piece_size = Vector2(0.6, 0.6)
+roughness = 0.2
+price = 10

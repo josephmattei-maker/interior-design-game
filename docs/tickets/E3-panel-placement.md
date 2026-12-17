@@ -15,7 +15,7 @@
   - [ ] Search filters by name across all categories
   - [ ] Clicking a room tile starts room placement (same as 202)
   - [ ] The button and F1 show all shortcuts, including the mouse ones
-- Notes:
+- Notes: Built as scripts/ui/side_panel.gd with 13 tabs (spec 4.4 plus Kitchen, Bathroom, Small props) and search; scripts/ui/shortcuts_panel.gd for F1. Alternative rooms is empty until 402. Number keys 1 to 9 pick the first tiles. Test: press F5 in Godot. Open each tab, type lamp in search, click a room tile, press F1.
 
 ### [302] Item tile hover animation
 - Spec: 4.4 · Depends on: 301
@@ -26,7 +26,7 @@
 - Acceptance criteria:
   - [ ] Hover in and out is smooth with no jitter when moving fast across tiles
   - [ ] Selected tile stays outlined
-- Notes:
+- Notes: Built in scripts/ui/item_tile.gd; lift, scale and time are exports on SidePanel; a soft tick plays on hover. Test: press F5 in Godot. Sweep the mouse fast over the tiles.
 
 ### [303] Ghost preview, placement grid and valid/invalid check
 - Spec: 4.4 · Depends on: 301, 201
@@ -41,7 +41,7 @@
   - [ ] Red when overlapping or outside allowed area
   - [ ] Room floors show the placement grid only while placing, matching the ground grid
   - [ ] The snap switch and N turn snapping on and off; it starts on
-- Notes:
+- Notes: scripts/items/placer.gd and placement_rules.gd; BuildController does the PlacementController job. Test: press F5 in Godot. Pick a sofa: green on free floor, red over another object or a wall. Hold Alt, press N, use the switch.
 
 ### [304] Select-then-click placing and drag to paint copies
 - Spec: 4.4 · Depends on: 303
@@ -52,7 +52,7 @@
 - Acceptance criteria:
   - [ ] Can place several sofas by clicking repeatedly
   - [ ] Click-dragging places a row of plants with no overlaps
-- Notes:
+- Notes: scripts/tools/place_tool.gd. Test: press F5 in Godot. Click several sofas, then drag a row of plants, then Ctrl+Z once.
 
 ### [305] Drag straight out of the panel
 - Spec: 4.4 · Depends on: 304
@@ -62,7 +62,7 @@
 - Acceptance criteria:
   - [ ] Transition from tile to 3D ghost looks continuous
   - [ ] Release on grid places; release on panel cancels
-- Notes:
+- Notes: The tile picture shrinks and fades while the 3D preview grows in. Test: press F5 in Godot. Drag a tile onto the floor; drag another back onto the panel.
 
 ### [306] Drop animation
 - Spec: 4.4 · Depends on: 304
@@ -73,7 +73,7 @@
 - Acceptance criteria:
   - [ ] Every placed object drops and settles
   - [ ] Height, time and squash are exported values
-- Notes:
+- Notes: scripts/items/object_view.gd (drop_height, drop_seconds, squash exports); signal object_dropped plays a sound by material. Test: press F5 in Godot. Place anything.
 
 ### [307] Q / E rotation
 - Spec: 4.5 · Depends on: 303
@@ -84,7 +84,7 @@
 - Acceptance criteria:
   - [ ] Q and E rotate the ghost and the footprint
   - [ ] Rotation stays applied for the next copies placed
-- Notes:
+- Notes: Test: press F5 in Godot. Q and E while placing or with something selected.
 
 ### [308] Select, move, duplicate, delete placed objects
 - Spec: 4.7 · Depends on: 304
@@ -95,7 +95,7 @@
 - Acceptance criteria:
   - [ ] Select, multi-select, move, delete and duplicate all work
   - [ ] F (ticket 103) focuses the selection
-- Notes:
+- Notes: scripts/tools/select_tool.gd. The highlight is a see-through blue tint, not a line outline. Test: press F5 in Godot. Click, Shift-click, Shift-drag a box, drag, Delete, Ctrl+D, F.
 
 ### [309] Rotation wheel (R)
 - Spec: 4.5 · Depends on: 308
@@ -106,7 +106,7 @@
 - Acceptance criteria:
   - [ ] Ring appears centered on the object at any camera angle
   - [ ] 15° snap and free mode both work; angle label correct
-- Notes:
+- Notes: Test: press F5 in Godot. Select a chair, press R, drag the white ball; hold Shift for free angles.
 
 ### [310] Undo / redo
 - Spec: 4.7 · Depends on: 308, 208
@@ -116,7 +116,7 @@
 - Acceptance criteria:
   - [ ] Every action listed above undoes and redoes correctly
   - [ ] Drag-painting many copies undoes as one step
-- Notes:
+- Notes: Every object, paint and wall change goes through HouseEdit. Test: press F5 in Godot. Ctrl+Z and Ctrl+Y.
 
 ### [311] Wall-mounted objects
 - Spec: 4.4 · Depends on: 303
@@ -130,7 +130,7 @@
   - [ ] A wall light snaps onto any visible wall face at the right height
   - [ ] Mounted objects hide and show with their wall
   - [ ] Removing a wall removes (or asks to remove) its mounted objects
-- Notes:
+- Notes: Grid on wall faces while placing. Items on a removed wall are removed with it (undo restores both). Test: press F5 in Godot. Hang art, a wall light and an upper cabinet on a tall wall.
 
 ### [312] Doors and windows in walls
 - Spec: 4.4 · Depends on: 311
@@ -142,7 +142,7 @@
 - Acceptance criteria:
   - [ ] Doors, windows and archways cut clean holes with no z-fighting
   - [ ] Can't place two openings that overlap on one wall
-- Notes:
+- Notes: Deviation: openings are worked out from the door and window objects (which remember their wall edge) instead of being stored on the wall edge. Test: press F5 in Godot. Place a door, window and archway; try to overlap two.
 
 ### [313] Floor and wall style painting
 - Spec: 4.4 · Depends on: 312
@@ -153,7 +153,7 @@
 - Acceptance criteria:
   - [ ] Painting floors and wall faces works and undoes as one step per drag
   - [ ] Inside paint never changes the outside face
-- Notes:
+- Notes: Floor drag paints single 0.4 m cells. Wall click paints the whole straight stretch of that face; dragging adds more. Paint colors are presets, not a color picker. Test: press F5 in Godot. Paint a room floor, a wall face, Shift-click a face.
 
 ### [314] Eyedropper
 - Spec: 4.10 · Depends on: 313
@@ -164,7 +164,7 @@
 - Acceptance criteria:
   - [ ] Eyedropper works on objects, floors and walls
   - [ ] The shortcuts panel lists the eyedropper
-- Notes:
+- Notes: Test: press F5 in Godot. Hover an object, a floor or a painted wall and press I.
 
 ### [315] Surface placement for small props
 - Spec: 4.4, 5, 6 · Depends on: 304, 308
@@ -177,4 +177,4 @@
   - [ ] A prop snaps onto a table, counter or shelf at the correct height and not onto the floor beside it
   - [ ] Moving or deleting the table moves or deletes its props, and undo restores them
   - [ ] Surfaces are defined in data, not code
-- Notes:
+- Notes: Surfaces are listed in each item's .tres. 13 small props. Test: press F5 in Godot. Put a cup on a table, move the table, delete it, undo.

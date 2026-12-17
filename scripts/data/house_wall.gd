@@ -2,13 +2,15 @@
 class_name HouseWall
 extends RefCounted
 
-## ItemDef ids of the wall styles. Empty means the plain default.
-var style_inside: StringName
-var style_outside: StringName
-## Holes cut for doors and windows. Filled in by ticket 312.
-var openings: Array[Dictionary] = []
+## The wall piece (WallItemDef id). Empty means the plain full wall that comes with a room.
+var kind: StringName
+## StyleItemDef ids for the face towards lower x or z, and the one towards higher. Empty is plain.
+var style_low: StringName
+var style_high: StringName
 
 
-func _init(new_style_inside: StringName = &"", new_style_outside: StringName = &"") -> void:
-	style_inside = new_style_inside
-	style_outside = new_style_outside
+func _init(new_kind: StringName = &"", new_style_low: StringName = &"",
+		new_style_high: StringName = &"") -> void:
+	kind = new_kind
+	style_low = new_style_low
+	style_high = new_style_high

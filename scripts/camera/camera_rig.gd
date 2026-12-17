@@ -1,5 +1,6 @@
 # Dollhouse camera: a pivot on the ground with a narrow-lens camera on an arm.
 # The pivot is the middle of the screen: the wheel zooms towards it and the view turns around it.
+class_name CameraRig
 extends Node3D
 
 ## Sent when zoom or tilt changes. The farthest visible thing is this far from the camera.
@@ -25,6 +26,8 @@ signal yaw_target_changed(yaw: float)
 @export var rotate_step_degrees: float = 45.0
 ## Higher values reach the requested angle faster.
 @export var rotate_smoothing: float = 12.0
+## Scales all three smoothings: higher is stiffer, lower is more slippery. The settings set it.
+var stiffness := 1.0
 
 @export_group("Pan")
 ## WASD and arrow speed, in screen heights per second, so it feels the same at every zoom.
@@ -38,7 +41,7 @@ signal yaw_target_changed(yaw: float)
 ## Zoom is the height of the view in meters at the screen center: smaller means closer.
 @export var min_size: float = 8.0
 @export var max_size: float = 90.0
-@export var start_size: float = 78.0
+@export var start_size: float = 46.0
 ## How much one wheel notch changes the zoom (1.15 = 15 percent).
 @export var zoom_step: float = 1.15
 ## Higher values reach the target zoom faster.
@@ -114,7 +117,7 @@ func _ease_yaw(delta: float) -> void:
 	if _yaw == _target_yaw:
 		return
 	# lerp_angle takes the short way round, for example from 350 to 10 degrees.
-	var weight := 1.0 - exp(-rotate_smoothing * delta)
+	var weight := 1.0 - exp(-rotate_smoothing * stiffness * delta)
 	var next := rad_to_deg(lerp_angle(deg_to_rad(_yaw), deg_to_rad(_target_yaw), weight))
 	var left := absf(angle_difference(deg_to_rad(next), deg_to_rad(_target_yaw)))
 	_set_yaw(_target_yaw if left < 0.001 else fposmod(next, 360.0))
@@ -130,7 +133,7 @@ func _ease_zoom(delta: float) -> void:
 	if _size == _target_size:
 		return
 	# Frame-rate independent easing towards the target.
-	var next := lerpf(_size, _target_size, 1.0 - exp(-zoom_smoothing * delta))
+	var next := lerpf(_size, _target_size, 1.0 - exp(-zoom_smoothing * stiffness * delta))
 	_size = _target_size if absf(next - _target_size) < 0.01 else next
 	_place_camera()
 
@@ -174,7 +177,8 @@ func _pan(from: Vector2, to: Vector2) -> void:
 ## WASD and arrows, relative to the way the camera faces.
 func _pan_with_keys(delta: float) -> void:
 	# Ctrl+S and Ctrl+D are shortcuts, not panning.
-	if Input.is_key_pressed(KEY_CTRL):
+	# Not while typing in the search box.
+	if Input.is_key_pressed(KEY_CTRL) or get_viewport().gui_get_focus_owner() is LineEdit:
 		return
 	var input := Input.get_vector(&"pan_left", &"pan_right", &"pan_up", &"pan_down")
 	if input == Vector2.ZERO:
@@ -187,7 +191,7 @@ func _ease_focus(delta: float) -> void:
 	if not _focusing:
 		return
 	var before := position
-	_move_to(position.lerp(_focus_point, 1.0 - exp(-focus_smoothing * delta)))
+	_move_to(position.lerp(_focus_point, 1.0 - exp(-focus_smoothing * stiffness * delta)))
 	# Stops on arrival, or when the pan limit blocks the rest of the way.
 	_focusing = position.distance_to(before) > 0.001
 

@@ -1,0 +1,224 @@
+# The list of saved houses, with a picture of each. Ctrl + S saves to the house that is open.
+class_name SavesPanel
+extends PanelContainer
+
+## A short line to show the player.
+signal told(text: String)
+
+@export var data: HouseData
+@export var controller: BuildController
+@export var client: ClientMode
+@export var folder := "user://houses"
+@export var picture_size := Vector2i(320, 180)
+
+## The file being worked on, or empty before the first save.
+var current := ""
+
+var _list := VBoxContainer.new()
+
+
+func _ready() -> void:
+	visible = false
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override(&"separation", 10)
+	add_child(column)
+	var title := Label.new()
+	title.text = "My houses"
+	title.theme_type_variation = &"Title"
+	column.add_child(title)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(460, 560)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(scroll)
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_list)
+	var row := HBoxContainer.new()
+	column.add_child(row)
+	_button(row, "Save as a new house").pressed.connect(save_new)
+	_button(row, "Close").pressed.connect(hide)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"save", false, true):
+		save()
+		get_viewport().set_input_as_handled()
+	elif visible and event.is_action_pressed(&"cancel"):
+		hide()
+		get_viewport().set_input_as_handled()
+
+
+func toggle() -> void:
+	visible = not visible
+	if visible:
+		_fill()
+
+
+func save_new() -> void:
+	current = ""
+	save()
+
+
+func save() -> void:
+	DirAccess.make_dir_recursive_absolute(folder)
+	if current.is_empty():
+		var number := 1
+		while FileAccess.file_exists(_path(number)):
+			number += 1
+		current = _path(number)
+	# The picture is taken before the list is drawn over the view.
+	var shown := visible
+	visible = false
+	await RenderingServer.frame_post_draw
+	var picture := get_viewport().get_texture().get_image()
+	visible = shown
+	# Written beside the old file first, so a failed save cannot spoil a good one.
+	var temporary := current + ".tmp"
+	var file := FileAccess.open(temporary, FileAccess.WRITE)
+	if file == null or not file.store_string(HouseFile.to_text(data)):
+		told.emit("Could not save the house.")
+		return
+	file.close()
+	if DirAccess.rename_absolute(temporary, current) != OK:
+		told.emit("Could not save the house.")
+		return
+	if picture != null:
+		picture.resize(picture_size.x, picture_size.y, Image.INTERPOLATE_LANCZOS)
+		picture.save_png(current.get_basename() + ".png")
+	told.emit("Saved %s." % _title(current))
+	if visible:
+		_fill()
+
+
+## Puts a saved house on the lot. Undo brings back what was there.
+func open(path: String) -> void:
+	# A saved house is a free build one, so any job is put away first.
+	client.leave()
+	var edit := HouseFile.to_edit(data, FileAccess.get_file_as_string(path))
+	if edit == null:
+		told.emit("That save file could not be read.")
+		return
+	controller.use_tool(null)
+	controller.history.commit(edit)
+	current = path
+	hide()
+	told.emit("Opened %s.  Undo brings back what was here before." % _title(path))
+
+
+func _fill() -> void:
+	for child in _list.get_children():
+		child.queue_free()
+	var names := DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) \
+			else PackedStringArray()
+	for file_name in names:
+		if file_name.get_extension() != "json":
+			continue
+		_add_row(folder.path_join(file_name))
+	if _list.get_child_count() == 0:
+		var empty := Label.new()
+		empty.text = "No saved houses yet."
+		_list.add_child(empty)
+
+
+## One saved house: its picture and name open it; the small buttons rename or delete it.
+func _add_row(path: String) -> void:
+	var row := HBoxContainer.new()
+	_list.add_child(row)
+	var button := _button(row, "  " + _title(path))
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.custom_minimum_size.y = 100
+	var picture := path.get_basename() + ".png"
+	if FileAccess.file_exists(picture):
+		button.icon = ImageTexture.create_from_image(Image.load_from_file(picture))
+		button.expand_icon = true
+	button.pressed.connect(open.bind(path))
+	var side := VBoxContainer.new()
+	row.add_child(side)
+	var rename := _button(side, "Rename")
+	rename.size_flags_horizontal = Control.SIZE_FILL
+	rename.pressed.connect(_ask_name.bind(row, button, path))
+	var delete := _button(side, "Delete")
+	delete.size_flags_horizontal = Control.SIZE_FILL
+	# Deleting asks once more, so one slip cannot lose a house.
+	delete.pressed.connect(func() -> void:
+			if delete.text == "Delete":
+				delete.text = "Sure?"
+			else:
+				remove(path))
+
+
+## Turns the name into a box to type a new one in.
+func _ask_name(row: HBoxContainer, button: Button, path: String) -> void:
+	if row.has_node(^"NameBox"):
+		return
+	var box := LineEdit.new()
+	box.name = &"NameBox"
+	box.text = _title(path)
+	box.max_length = 40
+	box.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_theme_font_size_override(&"font_size", 22)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	box.custom_minimum_size.y = 48
+	var done := [false]
+	# Enter or clicking away keeps the new name, Esc keeps the old one. Either way, only once.
+	var finish := func(keep: bool) -> void:
+		if done[0]:
+			return
+		done[0] = true
+		if keep and box.text.strip_edges() != _title(path):
+			rename(path, box.text)
+		else:
+			_fill()
+	box.text_submitted.connect(func(_text: String) -> void: finish.call(true))
+	box.focus_exited.connect(func() -> void: finish.call(true))
+	box.gui_input.connect(func(event: InputEvent) -> void:
+			if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+				finish.call(false)
+				get_viewport().set_input_as_handled())
+	row.add_child(box)
+	row.move_child(box, 0)
+	button.hide()
+	box.grab_focus.call_deferred()
+	box.select_all.call_deferred()
+
+
+## Gives a house a new name. Names that are empty or already taken are refused.
+func rename(path: String, new_name: String) -> void:
+	var clean := new_name.strip_edges().validate_filename()
+	var target := folder.path_join(clean + ".json")
+	if clean.is_empty() or (FileAccess.file_exists(target) and target != path):
+		told.emit("Pick a different name.")
+		_fill()
+		return
+	for extension in ["json", "png"]:
+		var from: String = path.get_basename() + "." + extension
+		if FileAccess.file_exists(from):
+			DirAccess.rename_absolute(from, folder.path_join(clean + "." + extension))
+	if current == path:
+		current = target
+	_fill()
+
+
+func remove(path: String) -> void:
+	for extension in ["json", "png"]:
+		DirAccess.remove_absolute(path.get_basename() + "." + extension)
+	if current == path:
+		current = ""
+	_fill()
+
+
+func _path(number: int) -> String:
+	return folder.path_join("House %d.json" % number)
+
+
+func _title(path: String) -> String:
+	return path.get_file().get_basename()
+
+
+func _button(parent: Node, text: String) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.focus_mode = Control.FOCUS_NONE
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(button)
+	return button

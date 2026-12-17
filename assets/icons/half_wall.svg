@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="10 14 80 80">
+<defs>
+<linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfaf7"/><stop offset="1" stop-color="#e3ded4"/></linearGradient>
+<linearGradient id="end" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9b3a8"/><stop offset="1" stop-color="#8f897f"/></linearGradient>
+<linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1ece3"/><stop offset="1" stop-color="#d6cfc2"/></linearGradient>
+<clipPath id="clip"><rect width="60" height="28"/></clipPath>
+
+</defs>
+<ellipse cx="48" cy="86" rx="40" ry="7" fill="#1f2a37" opacity="0.12"/>
+<path d="M16 28l60 30" stroke="#6b7d93" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.65" fill="none"/>
+<path d="M16 28l12-6 60 30" stroke="#6b7d93" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.5" fill="none"/>
+<g transform="matrix(1 0.5 0 1 16 44)" clip-path="url(#clip)">
+<rect width="60" height="14" fill="url(#face)"/>
+<rect y="14" width="60" height="1" fill="none"/>
+<rect y="0" width="60" height="1.8" fill="#ffffff" opacity="0.6"/>
+<g stroke="#c9c1b3" stroke-width="0.8"><path d="M20 0v14M40 0v14"/></g>
+</g>
+<path d="M76 74l12-6v12l-12 6z" fill="url(#end)"/>
+<path d="M16 44l12-6 60 30-12 6z" fill="url(#top)"/>
+<path d="M16 44l60 30" stroke="#ffffff" stroke-width="1.2" opacity="0.8"/>
+<path d="M16 58V44" stroke="#c9c1b3" stroke-width="0.8"/>
+</svg>

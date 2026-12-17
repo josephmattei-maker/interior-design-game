@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WallItemDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/glass_partition.svg" id="9_thumb"]
+[ext_resource type="Script" path="res://scripts/data/wall_item_def.gd" id="1_wall"]
+
+[resource]
+script = ExtResource("1_wall")
+shape = 1
+height = 0.0
+color = Color(0.65, 0.82, 0.9, 0.3)
+id = &"glass_partition"
+thumbnail = ExtResource("9_thumb")
+display_name = "Glass partition"
+category = "Walls"
+placement_type = 7
+price = 200
+material_sound = 3

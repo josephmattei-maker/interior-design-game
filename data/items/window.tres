@@ -1,15 +1,19 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/items/window.tscn" id="1_k10t5"]
-[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_x8m04"]
+[ext_resource type="PackedScene" path="res://assets/models/window.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/window.png" id="3_thumb"]
 
 [resource]
-script = ExtResource("2_x8m04")
+script = ExtResource("2_def")
 id = &"window"
 display_name = "Window"
 category = "Doors and windows"
-scene = ExtResource("1_k10t5")
-footprint = Vector2i(4, 1)
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
+footprint = Vector2i(3, 1)
+size = Vector3(1.280, 1.250, 0.300)
 placement_type = 2
 price = 150
 material_sound = 3
+mount_height = 0.95

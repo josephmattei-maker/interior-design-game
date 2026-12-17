@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_1xu4t"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_wvqt8"]
+
+[sub_resource type="Resource" id="Resource_1xu4t"]
+script = ExtResource("1_1xu4t")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_wvqt8"]
+script = ExtResource("1_1xu4t")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_56tw5"]
+script = ExtResource("1_1xu4t")
+text = "A dining room"
+kind = 4
+matches = PackedStringArray("dining")
+
+[sub_resource type="Resource" id="Resource_6xmbv"]
+script = ExtResource("1_1xu4t")
+text = "A games room"
+kind = 4
+matches = PackedStringArray("games")
+
+[sub_resource type="Resource" id="Resource_mspda"]
+script = ExtResource("1_1xu4t")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_pdkyt"]
+script = ExtResource("1_1xu4t")
+text = "Some lighting"
+kind = 1
+matches = PackedStringArray("Lighting")
+count = 4
+
+[resource]
+script = ExtResource("2_wvqt8")
+id = &"client_14"
+order = 14
+display_name = "Ines, the cyclist"
+emoji_color = Color(0.85, 0.3825, 0.52664965, 1)
+story = "Friends are always over, so it has to work for company.
+I'd love to try the large rug."
+budget = 14100
+needs = Array[ExtResource("1_1xu4t")]([SubResource("Resource_1xu4t"), SubResource("Resource_wvqt8"), SubResource("Resource_56tw5"), SubResource("Resource_6xmbv"), SubResource("Resource_mspda")])
+wishes = Array[ExtResource("1_1xu4t")]([SubResource("Resource_pdkyt")])
+reactions = PackedStringArray("Fine work.", "I\'m happy with this.", "Wow. Just wow.")
+unlocks = Array[StringName]([&"rug_large"])
+min_plots = 3

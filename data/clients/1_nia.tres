@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="2"]
+
+[sub_resource type="Resource" id="needs0"]
+script = ExtResource("2")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+count = 1
+
+[sub_resource type="Resource" id="needs1"]
+script = ExtResource("2")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+count = 1
+
+[sub_resource type="Resource" id="needs2"]
+script = ExtResource("2")
+text = "A desk"
+kind = 0
+matches = PackedStringArray("desk", "walnut_desk")
+count = 1
+
+[sub_resource type="Resource" id="needs3"]
+script = ExtResource("2")
+text = "A door"
+kind = 0
+matches = PackedStringArray("door", "double_door", "glass_door")
+count = 1
+
+[sub_resource type="Resource" id="wishes0"]
+script = ExtResource("2")
+text = "A plant or two"
+kind = 1
+matches = PackedStringArray("Plants")
+count = 2
+
+[sub_resource type="Resource" id="wishes1"]
+script = ExtResource("2")
+text = "A rug"
+kind = 0
+matches = PackedStringArray("rug_small", "rug_medium", "rug_large", "round_rug", "blush_rug", "checker_rug", "runner_rug")
+count = 1
+
+[resource]
+script = ExtResource("1")
+id = &"nia"
+order = 1
+display_name = "Nia, the student"
+emoji_color = Color(0.25, 0.55, 0.85, 1)
+story = "My first place! Somewhere to sleep, somewhere to wash and a desk to study at. I don't have much, so please be careful with it.
+Tip: hold Ctrl while adding a room to keep the wall between them."
+budget = 4500
+max_floor_m2 = 40
+needs = Array[ExtResource("2")]([SubResource("needs0"), SubResource("needs1"), SubResource("needs2"), SubResource("needs3")])
+wishes = Array[ExtResource("2")]([SubResource("wishes0"), SubResource("wishes1")])
+reactions = PackedStringArray("It works! I can't wait to move in.", "You remembered the little things. Thank you!", "It's perfect, and I still have money for books!")
+unlocks = Array[StringName]([&"grand_piano", &"pool_table"])

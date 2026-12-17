@@ -1,12 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Environment" path="res://data/environment.tres" id="1_env"]
-[ext_resource type="Texture2D" path="res://data/background_gradient.tres" id="2_bg"]
 [ext_resource type="Resource" path="res://data/lot_settings.tres" id="3_lot"]
 [ext_resource type="Script" path="res://scripts/camera/camera_rig.gd" id="4_cam"]
 [ext_resource type="Script" path="res://scripts/lot/lot_ground.gd" id="5_ground"]
-[ext_resource type="PackedScene" path="res://scenes/items/sofa.tscn" id="6_sofa"]
-[ext_resource type="PackedScene" path="res://scenes/items/table.tscn" id="7_table"]
 [ext_resource type="Script" path="res://scripts/lighting/sun.gd" id="8_sun"]
 [ext_resource type="PackedScene" path="res://scenes/ui/rotation_slider.tscn" id="9_bar"]
 [ext_resource type="Material" path="res://data/lot_ground_material.tres" id="10_mat"]
@@ -14,7 +11,59 @@
 [ext_resource type="Script" path="res://scripts/data/house_data.gd" id="12_house"]
 [ext_resource type="Script" path="res://scripts/house/house_view.gd" id="13_view"]
 [ext_resource type="Resource" path="res://data/house_look.tres" id="14_look"]
-[ext_resource type="Script" path="res://scripts/house/house_demo.gd" id="15_demo"]
+[ext_resource type="Script" path="res://scripts/house/house_ghost.gd" id="16_ghost"]
+[ext_resource type="Script" path="res://scripts/tools/build_controller.gd" id="17_build"]
+[ext_resource type="PackedScene" path="res://scenes/ui/side_panel.tscn" id="18_bar"]
+[ext_resource type="PackedScene" path="res://scenes/ui/view_bar.tscn" id="70_view"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shortcuts_panel.tscn" id="23_keys"]
+[ext_resource type="Script" path="res://scripts/items/object_view.gd" id="24_objects"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hint_bar.tscn" id="19_hint"]
+[ext_resource type="Script" path="res://scripts/ui/land_buyer.gd" id="80_land"]
+[ext_resource type="PackedScene" path="res://scenes/ui/stats_bar.tscn" id="20_stats"]
+[ext_resource type="Script" path="res://scripts/lot/scenery.gd" id="21_scenery"]
+[ext_resource type="Script" path="res://scripts/lot/plot_trees.gd" id="99_plottrees"]
+[ext_resource type="Script" path="res://scripts/house/build_feedback.gd" id="22_feedback"]
+
+[ext_resource type="Script" path="res://scripts/lighting/day_cycle.gd" id="30_day"]
+[ext_resource type="Script" path="res://scripts/effects/camera_extras.gd" id="31_extras"]
+[ext_resource type="Shader" path="res://assets/shaders/lens.gdshader" id="32_lens"]
+[ext_resource type="Script" path="res://scripts/effects/ambient_life.gd" id="33_life"]
+[ext_resource type="Script" path="res://scripts/audio/soundscape.gd" id="34_sound"]
+[ext_resource type="Resource" path="res://data/time_day.tres" id="35_day"]
+[ext_resource type="Resource" path="res://data/time_golden.tres" id="36_gold"]
+[ext_resource type="Resource" path="res://data/time_night.tres" id="37_night"]
+[ext_resource type="Script" path="res://scripts/data/time_of_day.gd" id="38_tod"]
+
+[ext_resource type="Script" path="res://scripts/house/example_house.gd" id="39_example"]
+[ext_resource type="Resource" path="res://data/example_house.tres" id="40_layout"]
+
+[ext_resource type="Script" path="res://scripts/house/house_roof.gd" id="41_roof"]
+
+[ext_resource type="Script" path="res://scripts/house/house_chimneys.gd" id="42_chimneys"]
+
+[ext_resource type="Script" path="res://scripts/ui/saves_panel.gd" id="43_saves"]
+[ext_resource type="Theme" path="res://data/ui_theme.tres" id="44_theme"]
+
+[ext_resource type="Script" path="res://scripts/client/client_mode.gd" id="50_cm"]
+[ext_resource type="Script" path="res://scripts/client/room_labels.gd" id="51_rl"]
+[ext_resource type="Script" path="res://scripts/ui/client_panel.gd" id="52_cp"]
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="53_menu"]
+[ext_resource type="Script" path="res://scripts/ui/settings_panel.gd" id="54_set"]
+[ext_resource type="Resource" path="res://data/cost_rules.tres" id="55_costs"]
+[ext_resource type="Resource" path="res://data/room_rules.tres" id="56_rooms"]
+[ext_resource type="Resource" path="res://data/client_rating.tres" id="57_rating"]
+[ext_resource type="Resource" path="res://data/shop_rules.tres" id="71_shop"]
+[ext_resource type="Script" path="res://scripts/ui/shop_panel.gd" id="72_shop"]
+[ext_resource type="Script" path="res://scripts/settings/graphics_applier.gd" id="73_gfx"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="58_brief"]
+[ext_resource type="Resource" path="res://data/clients/1_nia.tres" id="60_c"]
+[ext_resource type="Resource" path="res://data/clients/2_okafor.tres" id="61_c"]
+[ext_resource type="Resource" path="res://data/clients/3_marco.tres" id="62_c"]
+[ext_resource type="Resource" path="res://data/clients/4_rosa.tres" id="63_c"]
+[ext_resource type="Resource" path="res://data/clients/5_vale.tres" id="64_c"]
+
+[sub_resource type="ShaderMaterial" id="lens_material"]
+shader = ExtResource("32_lens")
 
 [sub_resource type="Resource" id="house"]
 script = ExtResource("12_house")
@@ -27,24 +76,14 @@ material = ExtResource("10_mat")
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("1_env")
 
-[node name="Background" type="CanvasLayer" parent="."]
-layer = -1
-
-[node name="Gradient" type="TextureRect" parent="Background"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("2_bg")
-expand_mode = 1
-
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866025, 0.353553, -0.353553, 0, 0.707107, 0.707107, 0.5, -0.612372, 0.612372, 0, 10, 0)
-light_energy = 0.8
+light_color = Color(1, 0.91, 0.78, 1)
+light_angular_distance = 0.6
+light_energy = 1.5
 shadow_enabled = true
-shadow_bias = 0.03
+shadow_bias = 0.04
+shadow_blur = 1.2
 directional_shadow_mode = 0
 directional_shadow_fade_start = 1.0
 script = ExtResource("8_sun")
@@ -52,6 +91,21 @@ script = ExtResource("8_sun")
 [node name="LotGround" type="MeshInstance3D" parent="."]
 mesh = SubResource("mesh_ground")
 script = ExtResource("5_ground")
+lot = ExtResource("3_lot")
+
+[node name="Scenery" type="Node3D" parent="."]
+script = ExtResource("21_scenery")
+lot = ExtResource("3_lot")
+grass = ExtResource("10_mat")
+
+[node name="PlotTrees" type="Node3D" parent="." node_paths=PackedStringArray("client")]
+script = ExtResource("99_plottrees")
+lot = ExtResource("3_lot")
+client = NodePath("../ClientMode")
+
+[node name="Feedback" type="Node3D" parent="."]
+script = ExtResource("22_feedback")
+data = SubResource("house")
 lot = ExtResource("3_lot")
 
 [node name="Grid" type="Node" parent="."]
@@ -64,9 +118,39 @@ data = SubResource("house")
 lot = ExtResource("3_lot")
 look = ExtResource("14_look")
 
-[node name="HouseDemo" type="Node" parent="."]
-script = ExtResource("15_demo")
+[node name="Roof" type="MeshInstance3D" parent="." node_paths=PackedStringArray("house")]
+script = ExtResource("41_roof")
 data = SubResource("house")
+house = NodePath("../House")
+lot = ExtResource("3_lot")
+look = ExtResource("14_look")
+
+[node name="Chimneys" type="Node3D" parent="." node_paths=PackedStringArray("roof")]
+script = ExtResource("42_chimneys")
+data = SubResource("house")
+roof = NodePath("../Roof")
+
+[node name="Objects" type="Node3D" parent="." node_paths=PackedStringArray("house")]
+script = ExtResource("24_objects")
+data = SubResource("house")
+house = NodePath("../House")
+
+[node name="Ghost" type="Node3D" parent="." node_paths=PackedStringArray("house", "things")]
+script = ExtResource("16_ghost")
+things = NodePath("../Objects")
+house = NodePath("../House")
+lot = ExtResource("3_lot")
+look = ExtResource("14_look")
+
+[node name="BuildController" type="Node" parent="." node_paths=PackedStringArray("grid", "ghost", "house", "things", "camera_rig")]
+script = ExtResource("17_build")
+data = SubResource("house")
+lot = ExtResource("3_lot")
+grid = NodePath("../Grid")
+ghost = NodePath("../Ghost")
+things = NodePath("../Objects")
+camera_rig = NodePath("../CameraRig")
+house = NodePath("../House")
 
 [node name="CameraRig" type="Node3D" parent="."]
 script = ExtResource("4_cam")
@@ -74,19 +158,185 @@ lot = ExtResource("3_lot")
 
 [node name="Camera3D" type="Camera3D" parent="CameraRig"]
 
+[node name="DayCycle" type="Node" parent="." node_paths=PackedStringArray("sun", "world", "things")]
+script = ExtResource("30_day")
+sun = NodePath("../Sun")
+world = NodePath("../WorldEnvironment")
+things = NodePath("../Objects")
+times = Array[ExtResource("38_tod")]([ExtResource("35_day"), ExtResource("36_gold"), ExtResource("37_night")])
+
+[node name="GraphicsApplier" type="Node" parent="." node_paths=PackedStringArray("world", "camera", "sun", "lens")]
+script = ExtResource("73_gfx")
+world = NodePath("../WorldEnvironment")
+camera = NodePath("../CameraRig/Camera3D")
+sun = NodePath("../Sun")
+lens = NodePath("../CameraExtras/Lens")
+
+[node name="AmbientLife" type="Node3D" parent="."]
+script = ExtResource("33_life")
+lot = ExtResource("3_lot")
+
+[node name="Soundscape" type="Node" parent="."]
+script = ExtResource("34_sound")
+
+[node name="CameraExtras" type="CanvasLayer" parent="." node_paths=PackedStringArray("interface", "camera", "sun")]
+layer = 0
+script = ExtResource("31_extras")
+interface = NodePath("../UI")
+camera = NodePath("../CameraRig/Camera3D")
+sun = NodePath("../Sun")
+
+[node name="Lens" type="ColorRect" parent="CameraExtras"]
+material = SubResource("lens_material")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Flash" type="ColorRect" parent="CameraExtras"]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="ClientMode" type="Node" parent="." node_paths=PackedStringArray("controller")]
+script = ExtResource("50_cm")
+data = SubResource("house")
+lot = ExtResource("3_lot")
+controller = NodePath("../BuildController")
+clients = Array[ExtResource("58_brief")]([ExtResource("60_c"), ExtResource("61_c"), ExtResource("62_c"), ExtResource("63_c"), ExtResource("64_c")])
+costs = ExtResource("55_costs")
+rooms = ExtResource("56_rooms")
+rating = ExtResource("57_rating")
+shop = ExtResource("71_shop")
+
+[node name="RoomLabels" type="Node3D" parent="." node_paths=PackedStringArray("client", "house")]
+script = ExtResource("51_rl")
+client = NodePath("../ClientMode")
+lot = ExtResource("3_lot")
+house = NodePath("../House")
+
+[node name="ExampleHouse" type="Node" parent="." node_paths=PackedStringArray("controller", "client")]
+client = NodePath("../ClientMode")
+script = ExtResource("39_example")
+data = SubResource("house")
+controller = NodePath("../BuildController")
+layout = ExtResource("40_layout")
+
 [node name="UI" type="CanvasLayer" parent="."]
 
 [node name="RotationBar" parent="UI" instance=ExtResource("9_bar")]
 
-[node name="TestMarkers" type="Node3D" parent="."]
+[node name="SidePanel" parent="UI" node_paths=PackedStringArray("controller", "house", "shortcuts", "feedback", "view", "example", "saves", "client", "menu", "labels") instance=ExtResource("18_bar")]
+controller = NodePath("../../BuildController")
+house = NodePath("../../House")
+shortcuts = NodePath("../ShortcutsPanel")
+feedback = NodePath("../../Feedback")
+view = NodePath("../ViewBar")
+example = NodePath("../../ExampleHouse")
+saves = NodePath("../SavesPanel")
+client = NodePath("../../ClientMode")
+menu = NodePath("../MainMenu")
+labels = NodePath("../../RoomLabels")
 
-[node name="Sofa" parent="TestMarkers" instance=ExtResource("6_sofa")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -2)
+[node name="ViewBar" parent="UI" node_paths=PackedStringArray("controller", "house", "day") instance=ExtResource("70_view")]
+controller = NodePath("../../BuildController")
+house = NodePath("../../House")
+day = NodePath("../../DayCycle")
 
-[node name="Table" parent="TestMarkers" instance=ExtResource("7_table")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 8)
+[node name="HintBar" parent="UI" instance=ExtResource("19_hint")]
 
+[node name="LandBuyer" type="Control" parent="UI" node_paths=PackedStringArray("client", "ground", "grid", "controller")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("44_theme")
+script = ExtResource("80_land")
+client = NodePath("../../ClientMode")
+ground = NodePath("../../LotGround")
+grid = NodePath("../../Grid")
+controller = NodePath("../../BuildController")
+
+[node name="StatsBar" parent="UI" instance=ExtResource("20_stats")]
+costs = ExtResource("55_costs")
+data = SubResource("house")
+lot = ExtResource("3_lot")
+
+[node name="ShortcutsPanel" parent="UI" instance=ExtResource("23_keys")]
+
+[node name="ClientPanel" type="Control" parent="UI" node_paths=PackedStringArray("client")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("44_theme")
+script = ExtResource("52_cp")
+client = NodePath("../../ClientMode")
+
+[node name="MainMenu" type="Control" parent="UI" node_paths=PackedStringArray("client", "saves", "settings", "shortcuts", "shop", "land")]
+theme = ExtResource("44_theme")
+script = ExtResource("53_menu")
+client = NodePath("../../ClientMode")
+saves = NodePath("../SavesPanel")
+settings = NodePath("../SettingsPanel")
+shortcuts = NodePath("../ShortcutsPanel")
+shop = NodePath("../ShopPanel")
+land = NodePath("../LandBuyer")
+
+[node name="SettingsPanel" type="PanelContainer" parent="UI" node_paths=PackedStringArray("applier", "client", "rig")]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("44_theme")
+script = ExtResource("54_set")
+applier = NodePath("../../GraphicsApplier")
+client = NodePath("../../ClientMode")
+rig = NodePath("../../CameraRig")
+
+[node name="ShopPanel" type="PanelContainer" parent="UI" node_paths=PackedStringArray("client")]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("44_theme")
+script = ExtResource("72_shop")
+client = NodePath("../../ClientMode")
+
+[node name="SavesPanel" type="PanelContainer" parent="UI" node_paths=PackedStringArray("controller", "client")]
+client = NodePath("../../ClientMode")
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("44_theme")
+script = ExtResource("43_saves")
+data = SubResource("house")
+controller = NodePath("../../BuildController")
+
+[connection signal="object_dropped" from="Objects" to="Feedback" method="play_drop"]
+
+[connection signal="menu_asked" from="BuildController" to="UI/MainMenu" method="open"]
+[connection signal="told" from="UI/SavesPanel" to="UI/HintBar" method="show_hint"]
+[connection signal="time_changed" from="DayCycle" to="AmbientLife" method="_on_time_changed"]
+[connection signal="time_changed" from="DayCycle" to="Soundscape" method="_on_time_changed"]
+
+[connection signal="building_changed" from="BuildController" to="LotGround" method="set_building"]
+[connection signal="hint_changed" from="BuildController" to="UI/HintBar" method="show_hint"]
 [connection signal="hovered_tile_changed" from="Grid" to="LotGround" method="show_hovered_tile"]
 [connection signal="view_depth_changed" from="CameraRig" to="Sun" method="_on_view_depth_changed"]
+[connection signal="camera_rotated" from="CameraRig" to="House" method="set_camera_yaw"]
 [connection signal="yaw_target_changed" from="CameraRig" to="UI/RotationBar/Slider" method="show_yaw"]
 [connection signal="yaw_requested" from="UI/RotationBar/Slider" to="CameraRig" method="turn_to"]

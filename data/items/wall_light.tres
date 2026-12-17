@@ -1,14 +1,21 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/items/wall_light.tscn" id="1_1filu"]
-[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_2ktrb"]
+[ext_resource type="PackedScene" path="res://assets/models/wall_light.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/wall_light.png" id="3_thumb"]
 
 [resource]
-script = ExtResource("2_2ktrb")
+script = ExtResource("2_def")
 id = &"wall_light"
-display_name = "Wall light"
+display_name = "Wall sconce"
 category = "Lighting"
-scene = ExtResource("1_1filu")
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
+footprint = Vector2i(1, 1)
+size = Vector3(0.167, 0.190, 0.186)
 placement_type = 1
-price = 60
+price = 75
 material_sound = 2
+mount_height = 1.60
+light_energy = 0.90
+light_offset = Vector3(0.00, 0.18, 0.12)

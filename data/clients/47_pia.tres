@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_8r4v8"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_dbj03"]
+
+[sub_resource type="Resource" id="Resource_8r4v8"]
+script = ExtResource("1_8r4v8")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_dbj03"]
+script = ExtResource("1_8r4v8")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_qfedk"]
+script = ExtResource("1_8r4v8")
+text = "A kitchen"
+kind = 4
+matches = PackedStringArray("kitchen")
+
+[sub_resource type="Resource" id="Resource_a706d"]
+script = ExtResource("1_8r4v8")
+text = "A porch"
+kind = 4
+matches = PackedStringArray("porch")
+
+[sub_resource type="Resource" id="Resource_vgqj2"]
+script = ExtResource("1_8r4v8")
+text = "A living room"
+kind = 4
+matches = PackedStringArray("living")
+
+[sub_resource type="Resource" id="Resource_ny4dw"]
+script = ExtResource("1_8r4v8")
+text = "A dining room"
+kind = 4
+matches = PackedStringArray("dining")
+
+[sub_resource type="Resource" id="Resource_pasga"]
+script = ExtResource("1_8r4v8")
+text = "A study"
+kind = 4
+matches = PackedStringArray("study")
+
+[sub_resource type="Resource" id="Resource_v52ph"]
+script = ExtResource("1_8r4v8")
+text = "A games room"
+kind = 4
+matches = PackedStringArray("games")
+
+[sub_resource type="Resource" id="Resource_6k3xh"]
+script = ExtResource("1_8r4v8")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_1w8yq"]
+script = ExtResource("1_8r4v8")
+text = "Some plants"
+kind = 1
+matches = PackedStringArray("Plants")
+count = 4
+
+[resource]
+script = ExtResource("2_dbj03")
+id = &"client_47"
+order = 47
+display_name = "Pia, the nurse"
+emoji_color = Color(0.4182064, 0.85, 0.3825, 1)
+story = "Friends are always over, so it has to work for company.
+I'd love to try the fountain."
+budget = 98900
+needs = Array[ExtResource("1_8r4v8")]([SubResource("Resource_8r4v8"), SubResource("Resource_dbj03"), SubResource("Resource_qfedk"), SubResource("Resource_a706d"), SubResource("Resource_vgqj2"), SubResource("Resource_ny4dw"), SubResource("Resource_pasga"), SubResource("Resource_v52ph"), SubResource("Resource_6k3xh")])
+wishes = Array[ExtResource("1_8r4v8")]([SubResource("Resource_1w8yq")])
+reactions = PackedStringArray("It will do. Thank you.", "This is lovely, thank you!", "Better than I imagined!")
+unlocks = Array[StringName]([&"fountain"])
+min_plots = 6

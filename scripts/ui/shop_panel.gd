@@ -1,0 +1,178 @@
+# The shop, opened from the main menu: everything that is not a basic starts locked, and client
+# money buys it. Filter by category or search by name.
+class_name ShopPanel
+extends PanelContainer
+
+@export var client: ClientMode
+
+var _category := ""
+var _search := LineEdit.new()
+var _wallet := Label.new()
+var _chips := HFlowContainer.new()
+var _list := VBoxContainer.new()
+var _count := Label.new()
+
+
+func _ready() -> void:
+	visible = false
+	custom_minimum_size = Vector2(760, 0)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override(&"separation", 12)
+	add_child(column)
+	var heading := HBoxContainer.new()
+	column.add_child(heading)
+	var title := Label.new()
+	title.text = "Shop"
+	title.theme_type_variation = &"Title"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_child(title)
+	_wallet.theme_type_variation = &"MoneyChip"
+	heading.add_child(_wallet)
+	_search.placeholder_text = "Search the shop…"
+	_search.clear_button_enabled = true
+	_search.text_changed.connect(func(_text: String) -> void: _fill())
+	column.add_child(_search)
+	_chips.add_theme_constant_override(&"h_separation", 6)
+	_chips.add_theme_constant_override(&"v_separation", 6)
+	column.add_child(_chips)
+	_count.theme_type_variation = &"Caption"
+	column.add_child(_count)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size.y = 420
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(scroll)
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list.add_theme_constant_override(&"separation", 6)
+	scroll.add_child(_list)
+	var done := Button.new()
+	done.text = "Done"
+	done.theme_type_variation = &"Primary"
+	done.focus_mode = Control.FOCUS_NONE
+	done.pressed.connect(hide)
+	column.add_child(done)
+	client.wallet_changed.connect(func(_money: int) -> void: _fill())
+	client.xp_gained.connect(func(_amount: int, _level: int, _up: bool) -> void: _fill())
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed(&"cancel"):
+		hide()
+		get_viewport().set_input_as_handled()
+
+
+func open() -> void:
+	_search.text = ""
+	_category = ""
+	show()
+	_fill()
+
+
+## Everything still waiting to be bought, cheapest first.
+func for_sale() -> Array[ItemDef]:
+	var items: Array[ItemDef] = []
+	for category in _categories():
+		items.append_array(Catalog.get_by_category(category).filter(client.is_for_sale))
+	items.sort_custom(func(a: ItemDef, b: ItemDef) -> bool:
+			return client.unlock_cost(a) < client.unlock_cost(b))
+	return items
+
+
+func _categories() -> Array[String]:
+	var found: Array[String] = []
+	for item: ItemDef in Catalog.all_items():
+		if not found.has(item.category):
+			found.append(item.category)
+	return found
+
+
+func _fill() -> void:
+	_wallet.text = "%s   ·   Level %d" % [MoneyText.of(client.money()), client.level()]
+	for child in _list.get_children():
+		_list.remove_child(child)
+		child.queue_free()
+	for chip in _chips.get_children():
+		_chips.remove_child(chip)
+		chip.queue_free()
+	var all := for_sale()
+	var present: Array[String] = []
+	for item in all:
+		if not present.has(item.category):
+			present.append(item.category)
+	_add_chip("All", "")
+	for category in present:
+		_add_chip(category, category)
+	var wanted := _search.text.strip_edges().to_lower()
+	var shown := 0
+	var by_tag: Array[ItemDef] = []
+	for item in all:
+		if not _category.is_empty() and item.category != _category:
+			continue
+		if wanted.is_empty() or item.display_name.to_lower().contains(wanted):
+			_add_row(item)
+			shown += 1
+		elif Catalog.has_tag(item, wanted):
+			by_tag.append(item)
+	# Items only a hidden tag finds come after those found by name.
+	for item in by_tag:
+		_add_row(item)
+		shown += 1
+	var open_seconds := client.progress.unlock_seconds_left()
+	_count.text = "%d items for sale. Basics are free from the start. Level up to open more." % shown
+	if open_seconds > 0:
+		_count.text = "Everything is unlocked: %d:%02d left." % [open_seconds / 60, open_seconds % 60]
+	if shown == 0:
+		var none := Label.new()
+		none.text = "Nothing left to buy here." if all.is_empty() else "Nothing matches."
+		_list.add_child(none)
+
+
+func _add_chip(text: String, category: String) -> void:
+	var chip := Button.new()
+	chip.text = text
+	chip.theme_type_variation = &"Chip"
+	chip.toggle_mode = true
+	chip.focus_mode = Control.FOCUS_NONE
+	chip.button_pressed = category == _category
+	chip.pressed.connect(func() -> void:
+			_category = category
+			_fill())
+	_chips.add_child(chip)
+
+
+func _add_row(item: ItemDef) -> void:
+	var card := PanelContainer.new()
+	card.theme_type_variation = &"Card"
+	_list.add_child(card)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 14)
+	card.add_child(row)
+	var picture := TextureRect.new()
+	picture.texture = item.thumbnail
+	picture.custom_minimum_size = Vector2(56, 56)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(picture)
+	var names := VBoxContainer.new()
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(names)
+	var name_label := Label.new()
+	name_label.text = item.display_name
+	name_label.theme_type_variation = &"Heading"
+	names.add_child(name_label)
+	var kind := Label.new()
+	kind.text = "%s  ·  worth %s" % [item.category, MoneyText.of(item.price)]
+	kind.theme_type_variation = &"Caption"
+	names.add_child(kind)
+	var cost := client.unlock_cost(item)
+	var needed := client.item_level(item)
+	var level_ok := client.level() >= needed
+	var buy := Button.new()
+	buy.text = "Buy  %s" % MoneyText.of(cost) if level_ok else "Level %d" % needed
+	buy.focus_mode = Control.FOCUS_NONE
+	buy.custom_minimum_size.x = 150
+	buy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	buy.disabled = client.money() < cost or not level_ok
+	buy.theme_type_variation = &"Primary"
+	buy.pressed.connect(client.buy.bind(item))
+	row.add_child(buy)

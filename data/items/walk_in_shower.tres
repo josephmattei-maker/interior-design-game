@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/walk_in_shower.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/walk_in_shower.png" id="3_thumb"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"walk_in_shower"
+display_name = "Rain shower"
+category = "Bathroom"
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
+footprint = Vector2i(4, 4)
+size = Vector3(1.505, 2.160, 1.515)
+placement_type = 0
+price = 3500
+material_sound = 3
+room_type_tags = Array[StringName]([&"bathroom"])
+premium = 1700

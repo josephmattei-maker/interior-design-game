@@ -12,3 +12,13 @@ extends Resource
 ## Lot width (x) and depth (y) in meters. The lot is centered on the world origin.
 func size_m() -> Vector2:
 	return Vector2(lot_tiles) * tile_size
+
+
+## How many small snapping cells fit along one side of a building tile.
+func cells_per_tile() -> int:
+	return roundi(tile_size / cell_size)
+
+
+## Lot width and depth in cells. The house is stored on this grid.
+func lot_cells() -> Vector2i:
+	return lot_tiles * cells_per_tile()

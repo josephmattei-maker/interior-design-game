@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/bed_double.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/bed_double.png" id="3_thumb"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"bed_double"
+display_name = "Double bed"
+category = "Furniture"
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
+footprint = Vector2i(5, 6)
+size = Vector3(1.750, 1.020, 2.255)
+placement_type = 0
+price = 620
+material_sound = 1
+room_type_tags = Array[StringName]([&"bedroom"])
+surfaces = Array[AABB]([AABB(-0.750, 0.520, -0.450, 1.500, 0.000, 1.300)])

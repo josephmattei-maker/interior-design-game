@@ -21,19 +21,24 @@ How the code fits together, and how to change things by hand. Claude updates thi
 
 ```
 Main (Node)
-  WorldEnvironment        uses data/environment.tres (shows the 2D background behind the 3D world)
-  Background (CanvasLayer, layer -1)
-    Gradient (TextureRect) fills the screen with data/background_gradient.tres
+  WorldEnvironment        sky light, reflections and camera effects, data/environment.tres
   Sun (DirectionalLight3D)  simple light and shadows until ticket 601, scripts/lighting/sun.gd
   LotGround               flat ground with grid and highlight, scripts/lot/lot_ground.gd
   Grid                    finds the tile under the mouse, scripts/lot/grid_service.gd
   House                   draws the house data in 3D, scripts/house/house_view.gd
-  HouseDemo               temporary, adds and removes rooms until ticket 202
+  Scenery                 grass, stone edge, trees and bushes around the lot, scripts/lot/scenery.gd
+  Feedback                sounds and dust when the house changes, scripts/house/build_feedback.gd
+  Ghost                   preview of what the tool will do, scripts/house/house_ghost.gd
+  Objects                 shows placed things, scripts/items/object_view.gd
+  BuildController         runs the building tools, scripts/tools/build_controller.gd
   CameraRig               pivot on the ground, scripts/camera/camera_rig.gd
     Camera3D              narrow-lens camera on an arm
   UI (CanvasLayer)        on-screen controls
     RotationBar           the bottom slider, scenes/ui/rotation_slider.tscn
-  TestMarkers             a sofa and a table to look at; temporary, removed once items can be placed
+    SidePanel             tabs, search and tiles, scenes/ui/side_panel.tscn
+    ShortcutsPanel        every key, F1, scenes/ui/shortcuts_panel.tscn
+    HintBar               one line of help, scenes/ui/hint_bar.tscn
+    StatsBar              floor area, rooms and wall length, scenes/ui/stats_bar.tscn
 ```
 
 ## 4. Autoloads
@@ -99,24 +104,40 @@ The ground is drawn by `assets/shaders/lot_grid.gdshader` (a shader is a small p
 
 | Dictionary | Key | Value |
 |------------|-----|-------|
-| `tiles` | `Vector2i` tile | `HouseTile`: `room_id`, `floor_style` |
-| `walls` | `Vector3i(x, y, axis)` edge | `HouseWall`: `style_inside`, `style_outside`, `openings` |
+| `tiles` | `Vector2i` cell (0.4 m) | `HouseTile`: `room_id`, `floor_style` |
+| `walls` | `Vector3i(x, y, axis)` edge | `HouseWall`: `kind`, `style_inside`, `style_outside`, `openings` |
 
-A wall exists exactly when its edge has an entry. An edge starts at grid corner (x, y) and runs one tile along x (`Axis.X`) or z (`Axis.Z`). `WallEdge` finds the edge on a side of a tile, and the outline of a group of tiles.
+A wall exists exactly when its edge has an entry. An edge starts at grid corner (x, y) and runs one cell along x (`Axis.X`) or z (`Axis.Z`). `WallEdge` finds the edges of a tile or a group of tiles.
 
-Change the house only through these, which send the signals: `add_room` (returns 0, `NO_ROOM`, if a tile is taken), `remove_room`, `set_walls`, `remove_walls`. Rooms and walls are separate, so the caller handles both. Lot limits are checked by the placing tool, not here.
+Only `change_tiles` and `change_walls` write to the house (a `null` value removes), and they send the signals. `HouseView` (the `House` node) listens and rebuilds only what changed: one floor object per room, and walls joined into straight runs with a post at each end. The house is kept on the small 0.4 m grid; the large 4 m squares are only what Small and Big rooms line up with.
 
-`HouseView` (the `House` node) listens and rebuilds only the changed floor tiles, walls and corner posts. Walls are shortened by their thickness so they don't overlap the posts. Story height is wall height plus floor thickness.
-
+### Building (spec 4.2)
 ```
-var room := data.add_room(0, [Vector2i(3, 3)])
-data.set_walls(0, {WallEdge.of_tile(Vector2i(3, 3), SIDE_TOP): HouseWall.new()})
+mouse -> BuildController -> current BuildTool -> HouseEdit -> HouseHistory -> HouseData -> HouseView
+                                     \-> GhostShape -> HouseGhost (preview)
 ```
+- `BuildController` owns the current tool. Esc or a right click without dragging cancels.
+- A `BuildTool` (`scripts/tools/`) turns mouse input into a preview and an edit.
+- `RoomPlanner` (`scripts/house/room_planner.gd`) holds the rules for what a room action changes.
+- `HouseEdit` is one reversible change. `HouseHistory` applies it and can undo it.
+- With no building tool in hand, `SelectTool` selects, moves and deletes rooms.
+- Wall pieces are `WallItemDef` files in `data/items/` (shape, height, color, price). A room wall has an empty `kind`.
 
-Undo and redo: editing tools (starting with 202) wrap these calls in commands.
+### Wall views (spec 4.3)
+`WallViewRules` picks a height for every wall. Exterior shows all walls in full. Interior cuts outer walls that face the camera, and walls with rooms on both sides or on neither, to `low_wall_height`. `HouseView` builds only the part below that height, so arches and glass are cut off, not squashed.
+
+### Placing and editing objects (spec 4.4, 4.5, 4.7)
+- A placed thing is a `PlacedObject` in `FloorData.objects`: item id, position, rotation, height, and for wall items the wall edge and side, for small props the parent object.
+- `Placer` (`scripts/items/placer.gd`) turns the mouse ray into a spot on the floor, a wall face, a table top or the ceiling, and says whether it is allowed. `PlacementRules` has the footprint overlap math; `ObjectRules` moves or removes things that depend on a removed wall or a moved table.
+- Tools: `PlaceTool` (click and drag to paint copies), `SelectTool` (select, box select, move, turn, wheel, delete), `PaintTool` (floor and wall finishes). All changes are `HouseEdit`s, so they undo.
+- `ObjectView` (`scripts/items/object_view.gd`) shows the models, drops new ones in, hides wall items with their wall, lights lamps and tints the selection.
+- Doors and windows: `HouseView` reads the door and window objects and leaves holes in the walls for them.
+- Finishes are `StyleItemDef` files; `assets/shaders/style.gdshaderinc` draws the patterns.
+- Models, thumbnails and most item files are generated by `assets/blender/make_models.py` (run Blender with `--background --python`). Editing a generated `.tres` by hand is lost on the next run.
+- `SidePanel` (`scripts/ui/side_panel.gd`) lists the catalog; `ShortcutsPanel` lists keys from the Input Map.
 
 ### Input actions (spec 4.10)
-Defined in Project > Project Settings > Input Map. So far only `zoom_in`, `zoom_out`, `camera_pan_drag`, `camera_rotate_left`, `camera_rotate_right` `snap_rotation`, the four `pan_` actions, `focus_selected` and `toggle_grid` do anything.
+Defined in Project > Project Settings > Input Map. In use so far: zoom, camera rotate and pan, `snap_rotation`, `focus_selected`, `toggle_grid`, `select_place`, `cancel`, `keep_wall`, `delete_selected`, `undo`, `redo`, `toggle_view`, `toggle_help`, `rotate_left`, `rotate_right`, `rotation_wheel`, `free_place`, `toggle_snap`, `multi_select`, `duplicate` and `eyedropper`.
 
 | Action | Keys |
 |--------|------|
@@ -132,13 +153,13 @@ Defined in Project > Project Settings > Input Map. So far only `zoom_in`, `zoom_
 | `undo` / `redo` | Ctrl+Z / Ctrl+Y |
 | `save` | Ctrl+S |
 | `eyedropper` | I |
+| `toggle_snap` | N |
 | `zoom_in` / `zoom_out` | Scroll up / down |
 | `camera_rotate_left` / `camera_rotate_right` | `,` / `.`, or Ctrl+scroll up / down |
 | `camera_pan_drag` | Right or middle mouse (pan; add Ctrl to tilt) |
 | `pan_up` / `pan_down` / `pan_left` / `pan_right` | W S A D, arrows |
 | `focus_selected` | F |
 | `toggle_view` | Tab |
-| `toggle_half_walls` | H |
 | `toggle_grid` | G |
 | `floor_up` / `floor_down` | Page Up / Page Down |
 | `toggle_help` | F1 |
@@ -150,24 +171,32 @@ Note for later tickets: some keys overlap (Ctrl+scroll and scroll, Ctrl+D and D,
 | Signal | Emitted by | Listened to by | Meaning |
 |--------|-----------|----------------|---------|
 | `hovered_tile_changed(tile)` | Grid | LotGround | The mouse is over another tile |
-| `camera_rotated(yaw)` | CameraRig | nothing yet (walls, ticket 205) | The view turned; yaw is 0 to 360 |
+| `camera_rotated(yaw)` | CameraRig | HouseView | The view turned; yaw is 0 to 360. Decides which walls face you |
+| `tool_cleared` | BuildController | SidePanel | Esc or right click put the tool away |
+| `hint_changed(text)` | BuildController | HintBar | Another line of help is needed |
+| `building_changed(on)` | BuildController | HouseView, LotGround | Show or hide the small grid |
 | `yaw_target_changed(yaw)` | CameraRig | Slider | Keys chose a new angle; move the handle |
 | `yaw_requested(yaw)` | Slider | CameraRig | The player moved the slider |
 | `view_depth_changed(far_distance)` | CameraRig | Sun | Zoom or tilt changed; sets how far shadows are drawn |
 | `room_added(floor, room_id, tiles)` | HouseData | HouseView | Floor tiles were added |
 | `room_removed(floor, room_id, tiles)` | HouseData | HouseView | Floor tiles were removed |
 | `walls_changed(floor, edges)` | HouseData | HouseView | Walls were added, restyled or removed |
-| `object_placed(floor, object_id)` / `object_removed` | HouseData | nothing yet (E3) | Declared, not sent yet |
+| `objects_changed(floor, ids)` | HouseData | ObjectView, HouseView | Things were added, changed or removed |
+| `walls_rebuilt` | HouseView | ObjectView | Wall heights may have changed |
+| `object_dropped(item)` | ObjectView | Feedback | A new thing landed; plays its sound |
+| `item_picked(id)` / `snapping_changed(on)` | BuildController | SidePanel | Eyedropper used, or snapping switched |
+| `focus_changed(node)` | SelectTool | CameraRig | What F should look at |
 
 ## 7. Tunable values
 | Value | Where | Default | Effect |
 |-------|-------|---------|--------|
-| Background colors | `data/background_gradient.tres` | light blue-grey at top, darker at bottom | Color behind the lot |
+| Sky, sun warmth, shadow softness, glow | `data/environment.tres` and the Sun node | | Overall lighting |
+| Antialiasing and shadow detail | Project Settings > Rendering | MSAA 4x, 4096 | Smooth edges and shadows; lower them on a slow PC |
 | Base resolution | Project Settings > Display > Window | 1920 x 1080 | Size the screen layout is designed for |
 | Window mode | same place | Maximized | How the game window opens |
 | `min_size` | CameraRig node, Inspector | 8 | Closest zoom (meters of height on screen) |
 | `max_size` | CameraRig | 90 | Farthest zoom |
-| `start_size` | CameraRig | 78 | Zoom when the game starts |
+| `start_size` | CameraRig | 46 | Zoom when the game starts |
 | `zoom_step` | CameraRig | 1.15 | Zoom change per wheel notch (the zoom speed) |
 | `zoom_smoothing` | CameraRig | 12 | Higher is snappier |
 | `start_pitch_degrees` | CameraRig | 35 | How far the camera looks down at the start |
@@ -184,14 +213,26 @@ Note for later tickets: some keys overlap (Ctrl+scroll and scroll, Ctrl+D and D,
 | `cell_size` | `data/lot_settings.tres` | 0.4 m | Furniture snapping cell |
 | `line_color`, `line_width` | `data/lot_ground_material.tres` | faint blue-grey, 1.5 px | Grid lines |
 | `highlight_color` | same file | soft blue | Hovered tile |
-| `ground_color` | same file | off-white | Ground |
+| `ground_color` | `assets/shaders/lot_grid.gdshader` | grass green | Ground |
 | `subdivisions`, `sub_line_color`, `sub_line_width` | same file | 10, very faint, 1 px | Small lines inside each tile |
 | `depth_margin` | CameraRig | 10 | Extra depth so tall things are not cut off |
 | `start_yaw_degrees` | CameraRig | 45 | Starting turn |
 | `lot_tiles`, `tile_size` | `data/lot_settings.tres` | 20 x 20, 4 m | Lot size |
-| `wall_height`, `wall_thickness`, `floor_thickness` | `data/house_look.tres` | 2.8, 0.25, 0.1 m | Wall and floor sizes |
+| `wall_height`, `wall_thickness`, `floor_thickness` | `data/house_look.tres` | 2.8, 0.18, 0.1 m | Wall and floor sizes |
 | `wall_color`, `floor_color` | same file | warm grey, wood brown | Plain colors until styles exist |
-| `seconds_per_step` | HouseDemo node | 1.5 | Demo speed (temporary) |
+| `cap_height`, `cap_color` | `data/house_look.tres` | 0.1 m, white | Strip on top of walls |
+| `valid_color`, `invalid_color`, `selected_color` | same file | green, red, blue | Preview colors |
+| `low_wall_height` | `data/house_look.tres` | 1 m | Height of cut walls in interior view |
+| `drop_height`, `drop_seconds` | same file | 0.5 m, 0.28 s | How a new room drops into place |
+| Panel and button colors | `data/ui_theme.tres` | off-white, blue | Look of the build panel and help line |
+| `arch_width`, `arch_spring_height`, `arch_slices` | same file | 2.2 m, 1.2 m, 20 | Arch opening |
+| `siding_color`, `baseboard_color`, `baseboard_height` | `data/house_look.tres` | sage, white, 0.14 m | Outside walls and inside trim |
+| `tree_count`, `bush_count`, `planting_seed` | Scenery node | 130, 160, 7 | The garden around the lot |
+| `volume_db`, `dust_amount` | Feedback node | -8, 36 | Building sounds and dust |
+| `drop_height`, `drop_seconds`, `squash`, `turn_seconds`, `light_range`, `light_limit`, `shadow_limit` | Objects node | 0.1 m, 0.12 s, 0.96, 0.12 s, 5 m, 24, 2 | How things land and how lamps light |
+| `hover_lift`, `hover_scale`, `hover_seconds`, `drag_fade_seconds` | SidePanel node | 4, 1.05, 0.12 s, 0.15 s | Tile animation |
+| `grow_seconds` | Ghost node | 0.15 s | Preview growing in |
+| `history_limit`, `click_slop_pixels` | BuildController | 200, 6 | Undo depth; how far a right click may move |
 
 ## 8. Ticket journal (plain language, newest first)
 Written for Joseph to read. One entry per completed ticket, added in the same commit as the work. Keep it short and avoid jargon; explain any term you must use.
@@ -208,6 +249,213 @@ Entry template:
 - **How to change it by hand:** which value or file to edit for the most likely tweaks.
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
+
+### [Extra] Stairs of every kind, stairwell railings and click-to-buy plots: 2026-12-17
+
+- **What I did:** Plots are now bought by clicking them. A buyable plot glows, a click opens a small prompt "Buy this plot for $X?" with Buy and Not now, and the old toggle button is gone. The lot starts with a 3x3 block of plots. There are now ten kinds of stairs in their own "Stairs" tab: straight, compact, loft ladder, wide glass, L-shaped, U-shaped, spiral, curved marble, floating and marble. Every stair model is stretched to the real height of its story, so taller or lower walls still meet the floor above. The hole in the upper floor gets a railing on every side except the side people step off on, and that open side turns with the stairs.
+- **Why:** The one straight staircase was the only way up, its hole had no railing so people could fall in, and it ignored wall height.
+- **How it works:** `Stairs` (scripts/house/stairs.gd) lists the openings: the hole cells and the exit direction of each stair on the story below. `StairRails` builds the railing for those openings with a few MultiMeshes, and `HouseView` rebuilds it only when the hole or the story height changes. `ObjectView` stretches stairs vertically. Each stair item has a `stairs_exit` direction in its .tres file. The models come from assets/blender/set_stairs.py.
+- **How to test:** Build a big room, add a second floor room over it, and put each stair from the Stairs tab in the lower room. Switch to Floor 2: the floor is open over the stairs and a white railing surrounds the hole except the exit side. Rotate the stairs with R and the open side follows. Change the wall height and the stairs still reach the floor above. Click a glowing plot and answer the prompt.
+- **Also:** Q now turns things to the left and E to the right (they were swapped), and a cheap wall-mounted Wall sink ($45, free from the start) sits in the Bathroom tab.
+- **Also:** Every checklist line on a client sheet has a ? button that shows what to build (for a room type, the items it needs). Every item has hidden search tags (data/item_tags.tres, written by tools/make_tags.gd, for example a cactus is found by "plant"); name matches show first, tag matches after, in both the build search and the shop.
+- **Also:** Plots that are not yours and not next to your land get trees as sparse as the ones outside the lot (scripts/lot/plot_trees.gd). Half walls are 0.8 m instead of 1.0 m. Tiles for items you do not own, greyed or not, can be clicked and ask "Buy?" with a green check and a red cross right on the tile.
+- **Also:** Land is now a mode: the main menu has a Land button, and only while it is on do buyable plots glow yellow and clicks open the buy prompt. A "Done" button or Esc ends it.
+- **Watch out for:** Stairs are not yet required for a client to count a second floor reachable. The stairwell railing is plain white for every stair type.
+
+### [Extra] Land, experience, fifty clients and a random client: 2026-12-17
+
+- **Land:** the lot still has 20 by 20 tiles, but you only own a 2 by 2 block in the middle at first (`Plots`). Everything else is dimmed, and the edge of your land has a gold line. The "Buy land" button (top, left of the view bar, `LandBuyer`) makes the plots next to yours glow, and a click buys one. The first costs $500 and each one after costs $40 more (`ProgressionRules.plot_price`). Building outside owned land is refused: the pointer sees nothing there, and `HouseHistory.commit` turns down any edit that reaches it (`HouseEdit.leaves`). The land is saved with the account, and the account reset gives it back.
+- **Experience:** a finished job gives experience, budget / 50 times stars / 5, and a repeat without a better rating gives a fifth of that. Levels need 40 times (level − 1) squared in total, up to level 30. Everything is in `ProgressionRules`. The result screen shows "+54 XP" and announces a new level. A "Lv" chip sits beside the money in the side panel.
+- **Shop by level:** an item opens at a level that grows with its price (`level_for_cost`). The shop shows too-high items with a "Level N" button. The build panel hides anything for sale that you cannot yet afford, by money or by level.
+- **Fifty clients:** the first five are by hand. Clients 6 to 50 are made by `tools/make_clients.gd` from `ClientFactory`: each asks for more rooms and pays more than the one before, with a budget that swings up or down, and gives one item, always dearer than the last. A client's item is yours the first time they are happy, and is locked until then, in free build too. It is never sold in the shop. The scene lists the first five, and every other file in `data/clients/` joins them (`ClientMode._load_clients`).
+- **Client work:** the menu page is now called "Client work", scrolls, and shows how many plots each client roughly needs. The "Random client" card beside it rolls a made-up client who only asks for rooms you can build with your items and land. They give no item and are not kept, but they pay and give experience.
+- **Complaints:** while building, the job sheet no longer says it is dark or rooms are too small. The client says it after you hand in the house, under the stars: "What I didn't like:", then what they liked (`ClientMode.submit`).
+- **How to test it:** open Client work and take Nia. Press "Buy land" and click a glowing plot. Hand in the house, and see the XP. Open the shop and see the level buttons. Press "Find a client" for a random one. Tests: `land` (new), `client`, `quality` and `settings` were updated.
+- **Watch out for:** old saves keep working, but houses built outside the 2 by 2 block are still there. Only new building is limited. The example house ignores the land limit.
+
+### [Extra] Turning rooms, small rooms, porch and garage, reset buttons: 2026-12-17
+
+- **Turning rooms:** select a room and press Q or E to turn it a quarter turn about its middle, with its walls, doors, windows and furniture (`RoomTransform` works out where everything lands; `RoomPlanner.move` now takes one). It does not turn if it would hit something or has a room above it.
+- **Room sizes** (`HouseQuality`): a room of 36 small squares (40 cm each) or fewer is small, anything bigger is normal (`small_cells`). The biggest normal room may be at most 3 times the smallest. A small room with no type is labelled "Small room", and one is allowed for every 3 normal rooms; more costs a star. Rooms with a type, like a bathroom, are judged on their own minimum size.
+- **Room types:** porch (a seat plus a lamp or plant) and garage (a car or motorbike) in `data/room_rules.tres`.
+- **Clients:** Vale and Rosa now ask for a two-storey home (a new wish kind, `STOREYS`).
+- **Items:** the hedge line is gone. Concrete floor now has slabs with joints and cracks, gravel now looks like pebbles.
+- **Settings:** each card has a Reset button, each graphics page has "Reset this page", and Sound and Keys have their own reset.
+- **Frame rate and looks:** an "Unlimited frame rate" switch next to Target frame rate (no limit, V-Sync off). Motion blur now spans a gentle range, 100% is only a twentieth of the old strength (`MOTION_SCALE` in `GraphicsApplier`). The code `horror` in Misc sets a dark, grainy, low-contrast look (`CheatCodes.LOOKS`); Reset graphics undoes it.
+- **Hedges and camera:** the hedge model is now square-ended and slightly longer than its place, so hedges set end to end grow into one long hedge. Misc has a Camera card with a Stiffness slider (`CameraRig.stiffness` scales all three smoothings; default 1.5, a little snappier than before but still glides). It is kept in settings.cfg.
+- **How to test it:** select a room and press Q. Build four big rooms and one small one. Open Settings, change a slider, press the card's Reset.
+- **Watch out for:** 36 squares is 5.8 m², so a 6 by 6 room is still small.
+
+### [Extra] Selection, wall items, rotation wheel and roof height fixes: 2026-12-17
+
+- **What I did:** fixed the rough edges Joseph found after the roof work.
+- **Rotation wheel:** R now shows the wheel for every floor object. Things with a square footprint turn in 90 degree steps only, so they still fit the grid; everything else turns every 15 degrees, or freely with Shift. The ring is now drawn at the right height upstairs.
+- **Doors and windows on walls:** when you grab one it keeps the spot you grabbed instead of jumping to its middle, and a small move along or up the wall now counts (before, it was ignored if the mouse had barely moved on the ground).
+- **Selecting:** Shift+click, or Ctrl+click, adds things to the selection. Shift+click on a floor adds a room, and several rooms can be moved or deleted together (`RoomPlanner` now takes a list of rooms).
+- **Roof height:** a slider from 50% to 200% in the Roof tab, saved with the house as the fourth roof value (older saves count as 100%).
+- **Small windows:** 2x3, 2x4, 3x4 and 1x3 cell windows (`set_build.py`).
+- **How to test it:** press R on a chair, a sofa and a lamp. Drag a window by its corner a little way along the wall. Shift+click two rooms and drag. Move the roof height slider and undo.
+- **Watch out for:** I could not reproduce the report that snap to grid is not working. In tests objects land on the grid.
+
+### [Extra] Real roofs, wall height, windows at any height and stone fences: 2026-12-17
+
+- **What I did:** rebuilt the roofs from scratch (gable, hip, Dutch gable, gambrel, pyramid, saltbox, shed, flat) with the real slope of each type, so a roof is no longer a block that stops growing. Walls can be taller or shorter per floor, windows can sit at any height on a wall, and there are new full-height windows, glass walls, French doors, stone fences, wall styles and terrace steps.
+- **Roofs** (`RoofProfile`, `HouseRoof`): `RoofProfile` works out the height of the roof at every grid corner from a table of slopes (`PITCH`). `HouseRoof` builds the sheets, a white board along every low edge, and a rim around a flat roof. There is a new Green roof covering. Chimneys still sit on top because they ask the roof for its height.
+- **Wall height** (`HouseData.wall_heights`): one number per floor, 0 means the standard 2.8 m. A slider per floor is under the wall pieces in the Walls tab. Changing it is one undo step, is saved with the house, and lifts everything on the floors above.
+- **Windows at any height** (`Placer`): while placing or moving, the middle of the window follows the mouse height in 10 cm steps (snapping off or Alt for free). The `]` and `[` keys raise and lower a selected window or picture by 10 cm. Doors and arches stay on the floor.
+- **New models** (`assets/blender/set_build.py`): picture, slim, clerestory and porthole windows, floor-to-ceiling window, two glass walls, French doors and terrace steps. `make_new.py` builds only these in two minutes, so the big `make_models.py` rebuild is not needed.
+- **Stone fences** (`WallItemDef.Shape.STONE`): low and tall dry-stone walls with a capping slab and thicker, taller pillars wherever walls end, turn or meet. Also a glass balustrade and five wall styles (wood slats, stone cladding, poured concrete, black brick, cedar boards).
+- **How to test it:** Roof tab: try each shape from Outside view. Walls tab: drag a floor slider and undo. Place a window and move the mouse up and down the wall, then press `]`. Outdoor: draw a tall stone fence in a square.
+- **How to change it by hand:** slopes in `RoofProfile.PITCH`, fascia and rim sizes in the `HouseRoof` exports, stone sizes in `data/house_look.tres`.
+- **Watch out for:** the interior stairs and terrace steps are a fixed 2.9 m high, so very tall or short floors will not match them. Roof shapes on L-shaped or very irregular plans use the same rules and can look odd.
+
+### [Extra] Fairer ratings, bigger pay and the shop: 2026-12-17
+
+- **What the client notices** (`HouseQuality`): every room needs a minimum size for its type (`min_area` on each room rule), the rooms must be within 2.5 times each other's area, half of every floor must be free of furniture, and each room needs a window or a lamp. Each kind of problem costs one star, and a house with any problem cannot get five. The client says what they saw in the review and the job sheet lists it while you build.
+- **What helps:** windows, fine wood floors, walls and furniture, and working appliances and electronics add points, ten points make a bonus star (at most two). Gold items give a chance of one more star when you hand in, more gold means better odds.
+- **Pay:** one star pays 2% of the budget, five stars pay 24% (`star_pay` in `ClientRating`). A better rating later pays the difference.
+- **Shop:** only basics start unlocked (`data/shop_rules.tres`: free categories, items under $120 and a short list of essentials). Everything else costs three times its price and is bought in the new Shop screen in the main menu, or with a second click on its tile.
+- **How to test it:** hand in a house with no windows or lamps and read the review. Open Menu then Shop and buy something.
+- **Watch out for:** the lists of wood, functional and gold items are plain id lists in `HouseQuality`; add new items there.
+
+### [Extra] UI revamp: 2026-12-17
+
+Asked for off the ticket list. The aim: one consistent look, less clutter, the most-used controls close at hand.
+
+- **Design system.** `data/ui_theme.tres` holds the colours (cream surfaces, navy text, one blue accent, green for money), the type scale (12 to 24) and the shapes of every control. Variations: `Chip`, `Segment`, `Primary`, `Heading`, `Title`, `Body`, `Caption`, `MoneyChip`, `Bar`. Screens pick a look by name instead of styling themselves.
+- **Side panel.** Three groups (Build, Furnish, Outside) show only their own labelled category chips instead of 21 small icons. The money sits beside the title, search is under it, display switches are chips at the bottom.
+- **Top bar.** New `ViewBar`: undo and redo, inside or outside, floor, and time of day. Tab still switches inside and outside.
+- **Other.** Hints sit bottom-left and hide when empty, the turn slider is light and slim, menu and client sheet use the same look, room names are smaller and show at most three types.
+- **How to change it by hand:** colours and sizes are the tokens at the top of the theme; the .tres was written from them, so edit values there.
+
+### [Extra] Money, roofs, room types and 31 new items: 2026-12-17
+
+Asked for off the ticket list, so it is not on the board.
+
+- **Money.** Finishing a client job now closes it: the house is kept, the free house comes back and you are paid 8% of the budget for each star. Beating an old rating pays the difference, repeating one pays 15%. Cash starts at $1,000 and lives in `progress.cfg` next to the stars (`ClientProgress`, `ClientMode.payout`).
+- **Shop.** Every tile shows its price. 18 premium items (`premium = N` in the item file) show "Buy $N" until bought with a second click. Prices are made by `make_models.py` from `set_extra.py`.
+- **Room types.** `RoomRule.needs` lists alternatives per need, so a kitchen needs a stove, a fridge and a sink. One room can be several types and the label shows all of them. B toggles names: off means a name only appears briefly when first made, then fades.
+- **Roofs.** The Roof tab sets shape (hip, gable, flat, shed), covering (8) and chimney (5). It is part of the house, saved and undoable (`HouseData.roof`).
+- **Outdoors.** New patterns 17-22 in `style.gdshaderinc` (asphalt, pavers, flagstone, slab, pebbles, cobbles) with new floor styles. The driveway is concrete slabs, the patio grey pavers. The garage room is gone; the garage door stays. 650 far trees fill the land to the grass edge.
+- **Other.** Glass door, rename box reworked (Enter/click away keeps, Esc cancels), Ctrl+F focuses search.
+- **How to test it:** finish Nia's job, see "You earned $...", open Kitchen and click a "Buy" tile twice. Open the Roof tab, switch to Exterior and click shapes.
+- **Watch out for:** spec.md not updated yet; nothing committed.
+
+### [Extra] Later tickets built ahead: 2026-12-17
+
+At Joseph's request the work went off the ticket list, so tickets 402-404, 501-502, 701-703 and 801-806 were built in one go. How to try each: **Alternative rooms** tab (drag a driveway, patio, porch or garage; fences and hedges are in Outdoor, the garage door in Doors and windows). **Floor 2** button or Page Up. **Menu** button or Esc twice for the main menu, with Clients, My houses and Settings. In a client job the left sheet shows the brief, the budget bar and the checklist, and Hand it in turns on when everything required is met. Objects with a square footprint never get the R rotation ring; they turn in quarter turns with Q and E. The Colours tab dyes the main material of any object (swatches, a picker for any colour, an eyedropper on I, and Original colour to undo; it saves with the house). Stars: 3 for a valid job, +1 when every wish is met, +1 when at least 15% of the budget is left, and the checklist now shows that last line. New cheap items: mini fridge, microwave, coffee maker, desk fan, trash bin, stool and bean bag. Doors, windows and arches can be placed in walls the view has cut low, and the Half walls inside switch (V) keeps inner walls full height while outer camera-facing walls stay cut. Wall caps can be switched to dark trim with the panel switch (ticket 401; it is part of the house and saves with it). Saved houses can be renamed and deleted from My houses. Known gaps: the stairs are one straight shape, and exterior wall styles still use the normal paint tool.
+
+### [Extra] Visual and feel pass: 2026-12-16
+
+Asked for off the ticket list, so it is not on the board and is kept apart from the ticket work.
+
+- **Textures.** `assets/blender/make_textures.py` makes tileable wood, fabric, leather, stone, metal and other surfaces. `data/surface_looks.tres` says which material name wears which, and `Surfaces.dress` puts them on each model as it appears.
+- **Models.** 232 items. The catalog is split into `set_home.py`, `set_decor.py` and `set_outdoor.py`, with the shared shape helpers in `kit.py`.
+- **Time of day.** `DayCycle` eases between `data/time_day.tres`, `time_golden.tres` and `time_night.tres` (T, or the three panel buttons). Lamps shine harder in the evening.
+- **Atmosphere.** A miniature lens blur and vignette (L), butterflies and birds by day, fireflies at night, and music, birdsong and crickets made in code (M mutes).
+- **Feel.** New things spring into place with sparkles, deleted things shrink away, and many things arriving at once ripple in.
+- **Interface.** Picture tabs, a category title with a count, H hides the panels, P saves a photo to Pictures/House Builder.
+- **Roof.** Exterior view now puts a tiled hip roof over any floor plan (`house_roof.gd`). The spec leaves flat or pitched open; pitched was picked and can be changed.
+- **Patterns.** 23 more floor and wall finishes: chevron, parquet, hex, checks, terrazzo, stripes, dots, florals, diamonds, subway tile and more.
+- **Saving.** Ctrl+S or Save keeps the house as JSON with a picture in the user data folder; My houses lists them and opens one as an undoable edit (`house_file.gd`, `saves_panel.gd`). This covers part of spec 4.9 ahead of ticket 701.
+- **Outdoor areas (ticket 402).** Driveway, patio, porch and garage drag out from Alternative rooms (`room_item_def.gd`). The first three are "open" tiles: no roof, no shared walls taken, outside for siding and view cuts.
+- **Fences and hedges (ticket 403).** Line pieces drawn with the wall tool; gates and the garage door cut into them like doors.
+- **Client mode (801 to 806), menus and settings (702, 703).** `scripts/client/` holds the briefs, room rules, costs and rating (data in `data/clients/`, `data/room_rules.tres`); `main_menu.gd` and `settings_panel.gd` are the menu, pause menu and settings.
+- **Second floor (tickets 501, 502).** Page Up and Page Down (or the Floor buttons) change story. Upstairs rooms need house underneath, stairs cut the floor above (`stairs.gd`), and roofs and saves cover both stories.
+- **Chimneys and totals.** Every fireplace gets a smoking chimney in exterior view, and the corner totals count the things placed and their cost.
+- **Moving things.** Water ripples, flames sway and firelight flickers.
+- **Older models.** Doors, wardrobe, tables, desk, fridge, arch, mirror, plates and picture frames were rebuilt in more detail.
+- **Example house.** On an empty lot the Rooms tab offers a furnished house (`data/example_house.tres`), added as one edit so one undo removes it.
+
+### [301-315] Side panel, furniture and editing: 2026-12-16
+- **What I did:** Added a panel on the right with tabs and search, 67 furniture, fixture, door, window and plant models made in Blender, floor and wall finishes, and the tools to place, turn, move, copy, delete and paint them.
+- **Why I did it this way:** Everything placed is plain data with undo, so saving (ticket 701) and second floors can build on it. All models and patterns are made by code here, so nothing was downloaded. This covers parts of the E6 model tickets early.
+- **How it works:** The panel picks a tool, the tool shows a green or red preview, and a click writes one undoable change that the 3D view then draws.
+- **Files added or changed:** `scripts/items/` (placing rules and the object view), `scripts/tools/`, `scripts/ui/side_panel.gd`, `item_tile.gd`, `shortcuts_panel.gd`, `assets/blender/`, `assets/models/`, `assets/thumbnails/`, `data/items/`, `scripts/house/house_view.gd`. The old bottom build buttons are gone.
+- **How to test it:** Reload the project, press F5, make a room, then try each tab. F1 lists every key. Ticket notes in `docs/tickets/E3-panel-placement.md` give one check per ticket.
+- **How to change it by hand:** Sizes and prices are in the Blender script; drop, hover and light values are in the Inspector on Objects and SidePanel.
+- **Watch out for:** Only two lamps cast shadows, to keep the frame rate. Openings are worked out from door and window objects, not stored on the wall. Paint colors are presets. Sounds and real mouse use still need your ears and hands.
+
+### [202-208] Realism pass: 2026-12-16
+- **What I did:** Real-looking surfaces (grained oiled wood, textured plaster, lapped siding, clearer glass, patchy grass), warmer sunlight with softer shadows and reflections, trees and bushes made of thousands of leaves that sway, grass tufts, flowers and paving stones around the lot.
+- **Why I did it this way:** All textures are made by code inside the project, so nothing was downloaded. This covers part of tickets 601 and 610 early.
+- **Files added or changed:** `assets/shaders/`, `scripts/lot/scenery.gd`, `foliage.gd`, `data/environment.tres`, `project.godot`, `scenes/main.tscn`. The old flat background is gone.
+- **How to test it:** Reload the project, press F5, zoom in and out. On this PC it ran at about 70 to 90 frames per second at full screen size.
+
+### [202-208] Second polish pass: 2026-12-16
+- **What I did:** The lot is now a lawn with trees and bushes around it, and the camera starts closer. Outside walls have sage siding and rooms have white baseboards. The panel has icons and number keys 1 to 8. The top-right shows floor area, rooms and wall length. Building makes a sound and kicks up a little dust.
+- **Why I did it this way:** You asked for it to feel much better. Sounds and icons are made inside the project, so nothing was downloaded.
+- **Files added or changed:** `scripts/lot/scenery.gd`, `scripts/house/build_feedback.gd`, `scripts/ui/stats_bar.gd`, `scenes/ui/stats_bar.tscn`, `assets/icons/`, `assets/shaders/lot_grid.gdshader`, `scripts/house/house_view.gd`, `scripts/ui/build_bar.gd`.
+- **How to test it:** Reload the project, press F5 with sound on. Press 1 and click. Press 8 to erase. Zoom out to see the garden.
+
+### [202-208] Feedback pass: 2026-12-16
+- **What I did:** Custom rooms and walls now work on the small 0.4 m squares. Interior view cuts walls off at 1 m instead of squashing or hiding them, and the Half walls switch is gone: just Interior and Exterior (Tab). The eraser turns the wall red before you click. Holding Ctrl+Z keeps undoing. The test sofa and table are removed. New wood floor, softer lighting, rounded panel with Undo and Redo buttons, and a help line in the top-left corner.
+- **Why I did it this way:** The house now remembers floor and walls square by small square, which lets rooms be any shape and size. Straight walls are drawn as one piece so this stays fast.
+- **Files added or changed:** `scripts/data/`, `scripts/house/house_view.gd`, `house_ghost.gd`, `wall_view_rules.gd`, `scripts/tools/`, `scripts/ui/`, `assets/shaders/wood_floor.gdshader`, `data/ui_theme.tres`, `data/environment.tres`, `scenes/main.tscn`. `wall_piece.gd` is gone.
+- **How to test it:** Reload the project and press F5. Drag a Custom room. Press Tab. Pick Erase walls, point at a wall and click. Hold Ctrl+Z.
+
+### [208] Move and delete rooms: 2026-12-16
+- **What I did:** With no build button pressed, click a room's floor to select it (blue), drag to move it, or press Delete.
+- **Why I did it this way:** Moving is a delete plus a place in one step, so walls close up at the old spot, merge at the new one, and one Ctrl+Z reverses it.
+- **How it works:** `RoomPlanner.move` and `.remove` work out the walls. Walls drawn inside a room move with it.
+- **Files added or changed:** `scripts/tools/select_tool.gd`, `build_controller.gd`, `build_tool.gd`, `scripts/house/room_planner.gd`, `house_edit.gd`.
+- **How to test it:** F5, place two rooms side by side, press the pressed button again (or Esc), drag one away, then drag it back. Select one and press Delete.
+- **How to change it by hand:** The preview colors are in `data/house_look.tres`.
+- **Watch out for:** A wall kept with Ctrl stays when one of its rooms leaves. Furniture will move with rooms once furniture exists (E3).
+
+### [207] Placeable walls: 2026-12-16
+- **What I did:** Added four wall pieces (full, half, glass, arch) you draw by dragging along tile edges, an "Erase walls" button (or Shift), and Ctrl+Z / Ctrl+Y.
+- **Why I did it this way:** Drawn walls are stored exactly like room walls, so later doors, windows and painting work on them too.
+- **How it works:** The tool finds the edge nearest the mouse. `HouseData.get_spaces` can tell which floor areas are now separate.
+- **Files added or changed:** `scripts/tools/wall_tool.gd`, `scripts/data/wall_item_def.gd`, four files in `data/items/`, `house_wall.gd`, `house_view.gd`, `house_data.gd`, `wall_edge.gd`, `build_controller.gd`, `build_bar.gd`.
+- **How to test it:** F5, make a big room, pick Glass partition and drag across its middle. Try Erase walls, then Ctrl+Z.
+- **How to change it by hand:** Each piece's color, height and price are in its `.tres` file. Arch shape is in `data/house_look.tres`.
+- **Watch out for:** Walls drawn on empty ground have no floor. The arch curve is made of thin slices until the E6 models. A run is straight; draw corners as two drags.
+
+### [206] Half-height walls toggle: 2026-12-16
+- **What I did:** Added a "Half walls" switch, also on H. Front walls show about 1 m high instead of disappearing. Back walls stay full.
+- **Why I did it this way:** It is one more choice inside the same view rules.
+- **How it works:** Walls shrink and grow smoothly to the chosen height.
+- **Files added or changed:** `scripts/house/house_view.gd`, `scripts/ui/build_bar.gd`.
+- **How to test it:** F5, build rooms, press H, turn the view.
+- **How to change it by hand:** `low_wall_height` in `data/house_look.tres`.
+- **Watch out for:** It does nothing in exterior view.
+
+### [205] Interior / exterior view switch: 2026-12-16
+- **What I did:** Added an "Exterior" switch on the right, also on Tab. In interior view the walls facing you fade away, and they update as you turn the camera.
+- **Why I did it this way:** A wall kept between two rooms (Ctrl) is drawn low and not hidden, so you can still tell it is there. At straight-on angles I still hide two walls per room, as the ticket asks.
+- **How it works:** `WallViewRules` looks at which side of each wall has a room and which way the camera faces.
+- **Files added or changed:** `scripts/house/wall_view_rules.gd`, `wall_piece.gd`, `house_view.gd`, `scripts/ui/build_bar.gd`, `scripts/data/house_look.gd`, `scenes/ui/rotation_slider.tscn` (no keyboard focus, so Tab works).
+- **How to test it:** F5, build a room, turn the view, press Tab.
+- **How to change it by hand:** `fade_seconds` and `low_wall_height` in `data/house_look.tres`.
+- **Watch out for:** The preview always shows full walls.
+
+### [204] Custom room size drag: 2026-12-16
+- **What I did:** Added a "Custom room" button. Press on a tile, drag, and release to fill the rectangle. A label shows the size while you drag.
+- **Why I did it this way:** It reuses the normal room rules, so merging and Ctrl work the same.
+- **How it works:** The tool remembers where you pressed and previews the rectangle up to the mouse.
+- **Files added or changed:** `scripts/tools/custom_room_tool.gd`, `scripts/ui/build_bar.gd`.
+- **How to test it:** F5, press Custom room and drag. Press Esc or right click mid-drag to cancel.
+- **How to change it by hand:** The label text is in `custom_room_tool.gd`.
+- **Watch out for:** A rectangle that overlaps a room or leaves the lot is refused whole.
+
+### [203] Auto wall merge and Ctrl to keep wall: 2026-12-16
+- **What I did:** Rooms placed side by side now open into one space. Holding Ctrl while placing keeps the wall between them.
+- **Why I did it this way:** Each wall belongs to one tile edge, so merging just removes the touching edges, and a partly touching side only opens where it touches.
+- **How it works:** `RoomPlanner.place` decides edge by edge, and the preview shows the result before you click.
+- **Files added or changed:** `scripts/house/room_planner.gd`, `scripts/tools/room_tool.gd`, `scripts/data/wall_edge.gd`.
+- **How to test it:** F5. Place two rooms touching. Then hold Ctrl and place another: its wall stays.
+- **How to change it by hand:** The merge rule is in `room_planner.gd`.
+- **Watch out for:** The floor grid lines are hidden under room floors.
+
+### [202] Place small and big rooms: 2026-12-16
+- **What I did:** Added temporary "Small room" and "Big room" buttons on the right. A green or red preview follows the mouse, and a click builds the floor and walls, with white caps on the walls. The demo from 201 is gone.
+- **Why I did it this way:** Every building action now makes one "edit" that can be reversed, so undo later works for all of them the same way.
+- **How it works:** A tool watches the mouse and describes the change; the house data applies it; the view redraws it.
+- **Files added or changed:** `scripts/tools/` (controller, tools, preview shape), `scripts/house/room_planner.gd`, `house_history.gd`, `house_ghost.gd`, `wall_piece.gd`, `scripts/data/house_edit.gd`, `scripts/ui/build_bar.gd`, `scenes/ui/build_bar.tscn`.
+- **How to test it:** F5. Press Small room or Big room and click the lot. Try to overlap a room or go off the edge: the preview turns red and nothing happens.
+- **How to change it by hand:** Colors in `data/house_look.tres`; room sizes on the BuildBar node.
+- **Watch out for:** The buttons are replaced by the side panel in 301.
 
 ### [105] Lighter 10 x 10 grid: 2026-12-16
 - **What I did:** Split every tile into 10 by 10 smaller squares with lighter lines.

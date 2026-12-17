@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_6snjj"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_53stw"]
+
+[sub_resource type="Resource" id="Resource_6snjj"]
+script = ExtResource("1_6snjj")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_53stw"]
+script = ExtResource("1_6snjj")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_8xdm3"]
+script = ExtResource("1_6snjj")
+text = "A porch"
+kind = 4
+matches = PackedStringArray("porch")
+
+[sub_resource type="Resource" id="Resource_nmlrp"]
+script = ExtResource("1_6snjj")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_dl5x5"]
+script = ExtResource("1_6snjj")
+text = "Some decor"
+kind = 1
+matches = PackedStringArray("Decor")
+count = 4
+
+[sub_resource type="Resource" id="Resource_om4sk"]
+script = ExtResource("1_6snjj")
+text = "Some lighting"
+kind = 1
+matches = PackedStringArray("Lighting")
+count = 3
+
+[resource]
+script = ExtResource("2_53stw")
+id = &"client_10"
+order = 10
+display_name = "Elio, the chemist"
+emoji_color = Color(0.3825, 0.8290873, 0.85, 1)
+story = "Make it feel like mine, please. I trust you.
+I'd love to try the wine rack."
+budget = 8200
+max_floor_m2 = 30
+needs = Array[ExtResource("1_6snjj")]([SubResource("Resource_6snjj"), SubResource("Resource_53stw"), SubResource("Resource_8xdm3"), SubResource("Resource_nmlrp")])
+wishes = Array[ExtResource("1_6snjj")]([SubResource("Resource_dl5x5"), SubResource("Resource_om4sk")])
+reactions = PackedStringArray("Fine work.", "I\'m happy with this.", "Wow. Just wow.")
+unlocks = Array[StringName]([&"wine_rack"])
+min_plots = 2

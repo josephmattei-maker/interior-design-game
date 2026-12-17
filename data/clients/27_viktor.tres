@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_rjhv6"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_i4ajh"]
+
+[sub_resource type="Resource" id="Resource_rjhv6"]
+script = ExtResource("1_rjhv6")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_i4ajh"]
+script = ExtResource("1_rjhv6")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_6v5n1"]
+script = ExtResource("1_rjhv6")
+text = "A games room"
+kind = 4
+matches = PackedStringArray("games")
+
+[sub_resource type="Resource" id="Resource_1eeq1"]
+script = ExtResource("1_rjhv6")
+text = "A porch"
+kind = 4
+matches = PackedStringArray("porch")
+
+[sub_resource type="Resource" id="Resource_xf5y2"]
+script = ExtResource("1_rjhv6")
+text = "A study"
+kind = 4
+matches = PackedStringArray("study")
+
+[sub_resource type="Resource" id="Resource_w7x0y"]
+script = ExtResource("1_rjhv6")
+text = "A dining room"
+kind = 4
+matches = PackedStringArray("dining")
+
+[sub_resource type="Resource" id="Resource_6bt7j"]
+script = ExtResource("1_rjhv6")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_tu23x"]
+script = ExtResource("1_rjhv6")
+text = "Some decor"
+kind = 1
+matches = PackedStringArray("Decor")
+count = 4
+
+[sub_resource type="Resource" id="Resource_qmd4w"]
+script = ExtResource("1_rjhv6")
+text = "Some garden"
+kind = 1
+matches = PackedStringArray("Garden")
+count = 3
+
+[resource]
+script = ExtResource("2_i4ajh")
+id = &"client_27"
+order = 27
+display_name = "Viktor, the librarian"
+emoji_color = Color(0.53486925, 0.85, 0.3825, 1)
+story = "Make it feel like mine, please. I trust you.
+I'd love to try the sink vanity."
+budget = 34700
+needs = Array[ExtResource("1_rjhv6")]([SubResource("Resource_rjhv6"), SubResource("Resource_i4ajh"), SubResource("Resource_6v5n1"), SubResource("Resource_1eeq1"), SubResource("Resource_xf5y2"), SubResource("Resource_w7x0y"), SubResource("Resource_6bt7j")])
+wishes = Array[ExtResource("1_rjhv6")]([SubResource("Resource_tu23x"), SubResource("Resource_qmd4w")])
+reactions = PackedStringArray("Fine work.", "I\'m happy with this.", "Wow. Just wow.")
+unlocks = Array[StringName]([&"vanity"])
+min_plots = 4

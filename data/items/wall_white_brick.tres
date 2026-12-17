@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StyleItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/style_item_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"wall_white_brick"
+display_name = "Painted brick"
+category = "Wall styles"
+placement_type = 5
+color = Color(0.93, 0.91, 0.86, 1)
+pattern = 5
+piece_size = Vector2(0.34, 0.11)
+roughness = 0.85
+price = 8

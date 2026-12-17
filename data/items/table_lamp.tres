@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/table_lamp.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/table_lamp.png" id="3_thumb"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"table_lamp"
+display_name = "Table lamp"
+category = "Lighting"
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
+footprint = Vector2i(1, 1)
+size = Vector3(0.296, 0.480, 0.296)
+placement_type = 8
+price = 60
+material_sound = 3
+light_energy = 0.90
+light_offset = Vector3(0.00, 0.38, 0.00)

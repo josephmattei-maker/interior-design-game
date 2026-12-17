@@ -34,9 +34,9 @@ func _notification(what: int) -> void:
 
 
 ## Where the view ray through a screen point meets the ground, or null if it never does.
-static func screen_to_ground(camera: Camera3D, screen_point: Vector2) -> Variant:
+static func screen_to_ground(camera: Camera3D, screen_point: Vector2, height := 0.0) -> Variant:
 	var origin := camera.project_ray_origin(screen_point)
-	return Plane(Vector3.UP).intersects_ray(origin, camera.project_ray_normal(screen_point))
+	return Plane(Vector3.UP, height).intersects_ray(origin, camera.project_ray_normal(screen_point))
 
 
 ## The tile under a screen point, or NO_TILE outside the lot.

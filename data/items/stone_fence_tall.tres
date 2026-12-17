@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WallItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wall_item_def.gd" id="1_def"]
+[ext_resource type="Texture2D" path="res://assets/icons/stone_fence_tall.svg" id="2_thumb"]
+
+[resource]
+script = ExtResource("1_def")
+shape = 4
+height = 1.8
+color = Color(0.5, 0.47, 0.43, 1)
+id = &"stone_fence_tall"
+thumbnail = ExtResource("2_thumb")
+display_name = "Tall stone wall"
+category = "Outdoor"
+placement_type = 7
+price = 90
+material_sound = 4

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/pool_table.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/pool_table.png" id="3_thumb"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"pool_table"
+display_name = "Pool table"
+category = "Hobbies"
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
+footprint = Vector2i(6, 4)
+size = Vector3(2.210, 0.866, 1.250)
+placement_type = 0
+price = 1500
+material_sound = 0

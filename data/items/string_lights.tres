@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/string_lights.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/string_lights.png" id="3_thumb"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"string_lights"
+display_name = "String lights"
+category = "Lighting"
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
+footprint = Vector2i(5, 1)
+size = Vector3(1.902, 0.258, 0.053)
+placement_type = 1
+price = 40
+material_sound = 0
+mount_height = 2.00
+light_energy = 0.70
+light_offset = Vector3(0.00, 0.10, 0.20)

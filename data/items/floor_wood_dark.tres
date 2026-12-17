@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StyleItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/style_item_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"floor_wood_dark"
+display_name = "Dark wood"
+category = "Floors"
+placement_type = 4
+color = Color(0.3, 0.17, 0.09, 1)
+pattern = 1
+piece_size = Vector2(1.8, 0.22)
+roughness = 0.3
+price = 9

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/drum_kit.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/drum_kit.png" id="3_thumb"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"drum_kit"
+display_name = "Drum kit"
+category = "Hobbies"
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
+footprint = Vector2i(4, 3)
+size = Vector3(1.500, 1.165, 1.070)
+placement_type = 0
+price = 780
+material_sound = 2

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StyleItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/style_item_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"floor_slate"
+display_name = "Slate tile"
+category = "Floors"
+placement_type = 4
+color = Color(0.3, 0.33, 0.36, 1)
+pattern = 2
+piece_size = Vector2(0.6, 0.3)
+roughness = 0.5
+price = 11

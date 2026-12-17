@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/view_bar.gd" id="1_bar"]
+[ext_resource type="Theme" path="res://data/ui_theme.tres" id="2_theme"]
+
+[node name="ViewBar" type="PanelContainer"]
+anchors_preset = 1
+anchor_left = 0.755
+anchor_right = 0.755
+offset_left = -16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 16.0
+grow_horizontal = 0
+theme = ExtResource("2_theme")
+theme_type_variation = &"Bar"
+script = ExtResource("1_bar")

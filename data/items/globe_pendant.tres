@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/globe_pendant.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/globe_pendant.png" id="3_thumb"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"globe_pendant"
+display_name = "Globe pendant"
+category = "Lighting"
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
+footprint = Vector2i(1, 1)
+size = Vector3(0.320, 0.800, 0.320)
+placement_type = 9
+price = 120
+material_sound = 3
+mount_height = 1.70
+light_energy = 1.80
+light_offset = Vector3(0.00, 0.14, 0.00)

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/flower_vase.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/flower_vase.png" id="3_thumb"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"flower_vase"
+display_name = "Flower arrangement"
+category = "Small props"
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
+footprint = Vector2i(1, 1)
+size = Vector3(0.385, 0.657, 0.394)
+placement_type = 8
+price = 45
+material_sound = 3

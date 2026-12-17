@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/suit_of_armor.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/suit_of_armor.png" id="3_thumb"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"suit_of_armor"
+display_name = "Suit of armour"
+category = "Decor"
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
+footprint = Vector2i(1, 1)
+size = Vector3(0.519, 1.220, 0.360)
+placement_type = 0
+price = 1500
+material_sound = 2
+premium = 750

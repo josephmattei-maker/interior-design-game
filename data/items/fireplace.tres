@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/fireplace.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/fireplace.png" id="3_thumb"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"fireplace"
+display_name = "Fireplace"
+category = "Furniture"
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
+footprint = Vector2i(5, 2)
+size = Vector3(1.700, 2.750, 0.629)
+placement_type = 0
+price = 1200
+material_sound = 4
+room_type_tags = Array[StringName]([&"living_room"])
+light_energy = 1.80
+light_offset = Vector3(0.00, 0.40, 0.35)

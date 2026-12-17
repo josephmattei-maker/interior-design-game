@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/hot_tub.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/hot_tub.png" id="3_thumb"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"hot_tub"
+display_name = "Hot tub"
+category = "Outdoor"
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
+footprint = Vector2i(5, 5)
+size = Vector3(1.960, 0.790, 1.960)
+placement_type = 0
+price = 2400
+material_sound = 3
+outdoor = true
+light_energy = 0.50
+light_offset = Vector3(0.00, 0.95, 0.00)

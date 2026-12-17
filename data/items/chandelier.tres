@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/chandelier.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/chandelier.png" id="3_thumb"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"chandelier"
+display_name = "Chandelier"
+category = "Lighting"
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
+footprint = Vector2i(2, 2)
+size = Vector3(0.830, 0.685, 0.827)
+placement_type = 9
+price = 680
+material_sound = 2
+mount_height = 1.72
+light_energy = 2.20
+light_offset = Vector3(0.00, 0.30, 0.00)

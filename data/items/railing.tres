@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WallItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wall_item_def.gd" id="1_def"]
+[ext_resource type="Texture2D" path="res://assets/icons/railing.svg" id="2_thumb"]
+
+[resource]
+script = ExtResource("1_def")
+shape = 3
+height = 0.95
+color = Color(0.93, 0.91, 0.87, 1)
+id = &"railing"
+thumbnail = ExtResource("2_thumb")
+display_name = "Railing"
+category = "Outdoor"
+placement_type = 7
+price = 45
+material_sound = 0

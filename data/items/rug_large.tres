@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/rug_large.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/rug_large.png" id="3_thumb"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"rug_large"
+display_name = "Large rug"
+category = "Decor"
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
+footprint = Vector2i(7, 5)
+size = Vector3(2.700, 0.024, 1.900)
+placement_type = 0
+price = 180
+material_sound = 1
+flat = true

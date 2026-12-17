@@ -1,11 +1,13 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/icons/small_room.svg" id="9_thumb"]
 [ext_resource type="PackedScene" path="res://scenes/items/small_room.tscn" id="1_brlh1"]
 [ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_452n6"]
 
 [resource]
 script = ExtResource("2_452n6")
 id = &"small_room"
+thumbnail = ExtResource("9_thumb")
 display_name = "Small room"
 category = "Rooms"
 scene = ExtResource("1_brlh1")

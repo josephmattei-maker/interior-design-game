@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/wall_art.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/wall_art.png" id="3_thumb"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"wall_art"
+display_name = "Wall art"
+category = "Decor"
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
+footprint = Vector2i(2, 1)
+size = Vector3(0.720, 0.920, 0.055)
+placement_type = 1
+price = 70
+material_sound = 0
+mount_height = 1.15

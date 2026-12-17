@@ -1,0 +1,197 @@
+# The menu over the game: choose free build or a client, open a saved house, settings, or quit.
+# Escape with nothing in hand brings it back as the pause menu.
+class_name MainMenu
+extends Control
+
+@export var client: ClientMode
+@export var saves: SavesPanel
+@export var settings: SettingsPanel
+@export var shop: ShopPanel
+@export var land: LandBuyer
+@export var shortcuts: ShortcutsPanel
+@export var show_on_start := true
+@export var shade_color := Color(0.09, 0.11, 0.17, 0.55)
+
+var _column := VBoxContainer.new()
+var _started := false
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var shade := ColorRect.new()
+	shade.color = shade_color
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(shade)
+	var middle := CenterContainer.new()
+	middle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(middle)
+	var card := PanelContainer.new()
+	middle.add_child(card)
+	_column.custom_minimum_size.x = 420
+	_column.add_theme_constant_override(&"separation", 8)
+	card.add_child(_column)
+	# The panels opened from here must draw over the shade.
+	visible = show_on_start
+	if visible:
+		_show_home()
+
+
+func open() -> void:
+	show()
+	_show_home()
+
+
+func close() -> void:
+	_started = true
+	hide()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if event.is_action_pressed(&"cancel") and _started:
+		close()
+	# Nothing reaches the game while the menu is up.
+	if event is InputEventKey or event is InputEventMouseButton:
+		get_viewport().set_input_as_handled()
+
+
+func _show_home() -> void:
+	_clear("House Builder", "Build a home you love.")
+	if _started:
+		_button("Back to building", true).pressed.connect(close)
+	_button("Free build", not _started).pressed.connect(func() -> void:
+			client.leave()
+			close())
+	_button("Client work").pressed.connect(_show_clients)
+	_button("Land").pressed.connect(func() -> void:
+			close()
+			land.begin())
+	_button("Shop").pressed.connect(func() -> void:
+			close()
+			shop.open())
+	_button("My houses").pressed.connect(func() -> void:
+			client.leave()
+			close()
+			saves.toggle())
+	_button("Settings").pressed.connect(func() -> void:
+			close()
+			settings.show())
+	_button("Keys").pressed.connect(func() -> void:
+			close()
+			shortcuts.toggle())
+	_button("Quit").pressed.connect(func() -> void:
+			client.keep()
+			get_tree().quit())
+
+
+func _show_clients() -> void:
+	_clear("Client work", "Make one happy to meet the next.")
+	_column.custom_minimum_size.x = 780
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 16)
+	_column.add_child(row)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(470, 420)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	row.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override(&"separation", 6)
+	scroll.add_child(list)
+	for brief in client.clients:
+		var stars := client.progress.stars(brief)
+		var open_to_you := client.is_open(brief)
+		var text := "%s    %s" % [brief.display_name, MoneyText.of(brief.budget)]
+		if brief.min_plots > 0:
+			text += "    %d plots" % brief.min_plots
+		if stars > 0:
+			text += "    " + "★".repeat(stars) + "☆".repeat(5 - stars)
+		elif not open_to_you:
+			text += "    (locked)"
+		var button := _button(text, false, list)
+		button.disabled = not open_to_you
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.pressed.connect(func() -> void:
+				close()
+				client.start(brief))
+	var side := VBoxContainer.new()
+	side.custom_minimum_size.x = 260
+	side.add_theme_constant_override(&"separation", 8)
+	row.add_child(side)
+	_random_card(side)
+	_button("Back").pressed.connect(_show_home)
+
+
+## The card beside the list: a made-up client who only asks for what can be done.
+func _random_card(side: VBoxContainer) -> void:
+	var title := Label.new()
+	title.text = "Random client"
+	title.theme_type_variation = &"Heading"
+	side.add_child(title)
+	var about := Label.new()
+	about.text = "Someone new, asking only for what your land and items can do. No item to win, but they pay and give experience."
+	about.theme_type_variation = &"Caption"
+	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	about.custom_minimum_size.x = 250
+	side.add_child(about)
+	var shown := VBoxContainer.new()
+	shown.add_theme_constant_override(&"separation", 6)
+	side.add_child(shown)
+	var roll := _button("Find a client", true, side)
+	roll.pressed.connect(func() -> void:
+			_show_rolled(shown, client.roll_random())
+			roll.text = "Find someone else")
+
+
+func _show_rolled(shown: VBoxContainer, brief: ClientBrief) -> void:
+	for child in shown.get_children():
+		shown.remove_child(child)
+		child.queue_free()
+	var name_label := Label.new()
+	name_label.text = brief.display_name
+	name_label.theme_type_variation = &"Heading"
+	name_label.add_theme_color_override(&"font_color", brief.emoji_color.darkened(0.25))
+	shown.add_child(name_label)
+	var lines := PackedStringArray([brief.story, "Budget %s, about %d plots." % [
+			MoneyText.of(brief.budget), brief.min_plots]])
+	for need in brief.needs:
+		lines.append("•  " + need.text)
+	var text := Label.new()
+	text.text = "\n".join(lines)
+	text.theme_type_variation = &"Body"
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.custom_minimum_size.x = 250
+	shown.add_child(text)
+	var take := _button("Take this job", false, shown)
+	take.pressed.connect(func() -> void:
+			close()
+			client.start(brief))
+
+
+func _clear(title: String, subtitle: String) -> void:
+	_column.custom_minimum_size.x = 420
+	for child in _column.get_children():
+		_column.remove_child(child)
+		child.queue_free()
+	for entry: Array in [[title, &"Title"], [subtitle, &"Body"]]:
+		var label := Label.new()
+		label.text = entry[0]
+		label.theme_type_variation = entry[1]
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_column.add_child(label)
+	# A little air between the heading and the choices.
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 6
+	_column.add_child(gap)
+
+
+func _button(text: String, main := false, parent: Control = null) -> Button:
+	var button := Button.new()
+	button.text = text
+	if main:
+		button.theme_type_variation = &"Primary"
+	button.focus_mode = Control.FOCUS_NONE
+	button.custom_minimum_size.y = 48
+	(parent if parent != null else _column).add_child(button)
+	return button

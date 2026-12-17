@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="10 14 80 80">
+<defs>
+<linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfaf7"/><stop offset="1" stop-color="#e3ded4"/></linearGradient>
+<linearGradient id="end" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9b3a8"/><stop offset="1" stop-color="#8f897f"/></linearGradient>
+<linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1ece3"/><stop offset="1" stop-color="#d6cfc2"/></linearGradient>
+<clipPath id="clip"><rect width="60" height="28"/></clipPath>
+
+</defs>
+<ellipse cx="48" cy="86" rx="40" ry="7" fill="#1f2a37" opacity="0.12"/>
+<g transform="matrix(1 0.5 0 1 16 28)" clip-path="url(#clip)">
+<rect width="60" height="28" fill="url(#face)"/>
+<rect y="19" width="60" height="9" fill="#b5654a"/>
+<g stroke="#8f4a37" stroke-width="0.8"><path d="M0 22h60M0 25h60"/><path d="M6 19v3M18 19v3M30 19v3M42 19v3M54 19v3M12 22v3M24 22v3M36 22v3M48 22v3M0 25v3M10 25v3M20 25v3M30 25v3M40 25v3M50 25v3"/></g>
+<rect y="17.5" width="60" height="1.8" fill="#efe9de"/><rect y="0" width="60" height="2" fill="#ffffff" opacity="0.6"/>
+</g>
+<path d="M76 58l12-6v28l-12 6z" fill="url(#end)"/>
+<path d="M16 28l12-6 60 30-12 6z" fill="url(#top)"/>
+<path d="M16 28l60 30" stroke="#ffffff" stroke-width="1.2" opacity="0.8"/>
+</svg>
