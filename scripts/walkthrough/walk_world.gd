@@ -1,0 +1,274 @@
+# What the walker bumps into and where the floor is: the house seen from above as a list of boxes
+# (walls, furniture, stairwell railings, closed doors), plus the stairs that carry you up and down.
+# Built once when the walkthrough starts, because nothing changes while you walk.
+class_name WalkWorld
+extends RefCounted
+
+## Where a wall piece is solid: a box on the ground plan, turned by `turn` radians.
+class Box extends RefCounted:
+	var centre := Vector2.ZERO
+	var half := Vector2.ONE
+	var turn := 0.0
+	## The door that fills this box when closed, or 0 if it is always solid.
+	var door := 0
+
+## A staircase: the lower story, the ground area it covers and the way up.
+class Ramp extends RefCounted:
+	var low := 0
+	var area := Rect2()
+	## Unit direction on the ground that leads to the top.
+	var up := Vector2.DOWN
+
+## Walls of fences are thinner than house walls.
+const FENCE_THICKNESS := 0.12
+## Furniture lower than this is stepped over.
+const STEP_OVER := 0.3
+## Doors this high or higher off the floor are windows and never open.
+const WINDOW_SILL := 0.5
+## The railing round a stairwell upstairs.
+const RAIL_THICKNESS := 0.1
+
+var _data: HouseData
+var _house: HouseView
+var _look: HouseLook
+var _boxes: Array[Array] = []
+var _ramps: Array[Ramp] = []
+
+
+func _init(data: HouseData, house: HouseView, look: HouseLook) -> void:
+	_data = data
+	_house = house
+	_look = look
+	rebuild()
+
+
+## Reads the whole house again.
+func rebuild() -> void:
+	_boxes.clear()
+	_ramps.clear()
+	for floor_index in HouseData.MAX_FLOORS:
+		_boxes.append([])
+	for floor_index in HouseData.MAX_FLOORS - 1:
+		_add_ramps(floor_index)
+	for floor_index in HouseData.MAX_FLOORS:
+		_add_walls(floor_index)
+		_add_furniture(floor_index)
+		_add_rails(floor_index)
+
+
+## The story and feet height a walker at this spot stands on. Walking onto stairs from below
+## starts the climb, walking into the stairwell from upstairs starts going down, and walking off
+## either end lands on that end's story. `ramp` is the stairs the walker was on, or null.
+func stand(position: Vector2, floor_index: int, ramp: Ramp) -> Dictionary:
+	for candidate in _ramps:
+		if (candidate.low == floor_index or candidate.low == floor_index - 1) \
+				and candidate.area.has_point(position):
+			return {"floor": candidate.low, "y": _climb_height(candidate, position), "ramp": candidate}
+	if ramp != null:
+		floor_index = ramp.low + (1 if _progress(ramp, position) > 0.5 else 0)
+	return {"floor": floor_index, "y": _house.floor_top(floor_index), "ramp": null}
+
+
+## True if there is floor to stand on: lawn on the ground story, a tile above it.
+func has_floor(position: Vector2, floor_index: int) -> bool:
+	if floor_index == 0:
+		return absf(position.x) < HouseSpace.half_lot.x - 0.3 \
+				and absf(position.y) < HouseSpace.half_lot.y - 0.3
+	return _data.get_floor(floor_index).tiles.has(HouseSpace.cell_at(position))
+
+
+## Pushes a circle out of everything solid on a story. Doors in `open` count as air.
+func push_out(position: Vector2, radius: float, floor_index: int,
+		open: Dictionary[int, bool]) -> Vector2:
+	# A few passes, because getting out of one box can push you into the next.
+	for _pass in 3:
+		for box: Box in _boxes[floor_index]:
+			if box.door != 0 and open.get(box.door, false):
+				continue
+			position += _push(box, position, radius)
+	return position
+
+
+## True if the circle touches the box of a door, so the door must not close on it.
+func touches_door(door: int, position: Vector2, radius: float, floor_index: int) -> bool:
+	for box: Box in _boxes[floor_index]:
+		if box.door == door and _push(box, position, radius) != Vector2.ZERO:
+			return true
+	return false
+
+
+## How far up a set of stairs a spot is, 0 at the bottom and 1 at the top.
+func _progress(ramp: Ramp, position: Vector2) -> float:
+	var length := absf(ramp.area.size.dot(ramp.up))
+	var start := ramp.area.get_center() - ramp.up * length / 2.0
+	return clampf((position - start).dot(ramp.up) / length, 0.0, 1.0)
+
+
+func _climb_height(ramp: Ramp, position: Vector2) -> float:
+	return lerpf(_house.floor_top(ramp.low), _house.floor_top(ramp.low + 1),
+			_progress(ramp, position))
+
+
+# How far a circle has to move to leave a box, or zero if it does not touch it.
+func _push(box: Box, position: Vector2, radius: float) -> Vector2:
+	var local := (position - box.centre).rotated(-box.turn)
+	var nearest := local.clamp(-box.half, box.half)
+	var away := local - nearest
+	var distance := away.length()
+	if distance >= radius:
+		return Vector2.ZERO
+	var out: Vector2
+	if distance > 0.0001:
+		out = away / distance * (radius - distance)
+	else:
+		# The middle is inside the box, so leave by the nearest side.
+		var depth := box.half - local.abs()
+		if depth.x < depth.y:
+			out = Vector2((1.0 if local.x >= 0.0 else -1.0) * (depth.x + radius), 0.0)
+		else:
+			out = Vector2(0.0, (1.0 if local.y >= 0.0 else -1.0) * (depth.y + radius))
+	return out.rotated(box.turn)
+
+
+func _add_ramps(floor_index: int) -> void:
+	for opening in Stairs.openings(_data, floor_index + 1):
+		var cells: Array[Vector2i] = []
+		cells.assign(opening.cells)
+		var low := cells[0]
+		var high := cells[0]
+		for cell in cells:
+			low = Vector2i(mini(low.x, cell.x), mini(low.y, cell.y))
+			high = Vector2i(maxi(high.x, cell.x), maxi(high.y, cell.y))
+		var ramp := Ramp.new()
+		ramp.low = floor_index
+		ramp.area = Rect2(HouseSpace.corner(low), Vector2(high - low + Vector2i.ONE) * HouseSpace.cell)
+		ramp.up = Vector2(opening.exit).normalized()
+		_ramps.append(ramp)
+
+
+func _add_walls(floor_index: int) -> void:
+	var story := _data.get_floor(floor_index)
+	var doorways := _doorways(story)
+	var arches := _arch_gaps(story)
+	# Edges that are solid in the same way (same thickness, same door) join into one long box.
+	# Separate boxes per edge would leave seams that push you sideways along a wall.
+	var groups: Dictionary[Vector2, Array] = {}
+	for edge: Vector3i in story.walls:
+		var door: Array = doorways.get(edge, [])
+		if (not door.is_empty() and door[1]) or arches.has(edge):
+			continue
+		var wall: HouseWall = story.walls[edge]
+		var item := Catalog.get_item(wall.kind) as WallItemDef
+		var thick := _look.wall_thickness
+		if item != null and item.shape == WallItemDef.Shape.FENCE:
+			thick = FENCE_THICKNESS
+		elif item != null and item.shape == WallItemDef.Shape.STONE:
+			thick = _look.stone_thickness
+		var key := Vector2(thick, door[0] if not door.is_empty() else 0)
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(edge)
+	for key in groups:
+		var edges: Array[Vector3i] = []
+		edges.assign(groups[key])
+		for run in WallEdge.runs(edges):
+			_add_run_box(floor_index, run[0], run[1], key.x, int(key.y))
+
+
+# One box along a straight run of edges, long enough to close the corners.
+func _add_run_box(floor_index: int, first: Vector3i, length: int, thick: float, door: int) -> void:
+	var box := Box.new()
+	var along := Vector2(1, 0) if first.z == WallEdge.Axis.X else Vector2(0, 1)
+	box.centre = HouseSpace.corner(Vector2i(first.x, first.y)) + along * length * HouseSpace.cell / 2.0
+	var long := length * HouseSpace.cell / 2.0 + thick / 2.0
+	box.half = Vector2(long, thick / 2.0) if first.z == WallEdge.Axis.X else Vector2(thick / 2.0, long)
+	box.door = door
+	_boxes[floor_index].append(box)
+
+
+## For every wall edge that has a door, window or archway in it: [object id, never solid].
+## Windows stay solid; doors are solid until they open, and the box keeps the door's id so the
+## walker can tell.
+func _doorways(story: FloorData) -> Dictionary[Vector3i, Array]:
+	var found: Dictionary[Vector3i, Array] = {}
+	for object: PlacedObject in story.objects.values():
+		var item := Catalog.get_item(object.item_id)
+		if item == null or item.placement_type != ItemDef.PlacementType.IN_WALL:
+			continue
+		var is_door := item.arched or (WalkDoors.KINDS.has(item.id) and object.height < WINDOW_SILL)
+		for i in item.footprint.x:
+			var edge := object.edge + WallEdge.step(object.edge) * i
+			# An archway never closes, a window never opens, and a door closes until it is opened.
+			found[edge] = [0 if item.arched else (object.id if is_door else 0), item.arched]
+	return found
+
+
+## Edges an arch wall opens in the middle of its run.
+func _arch_gaps(story: FloorData) -> Dictionary[Vector3i, bool]:
+	var gaps: Dictionary[Vector3i, bool] = {}
+	var arch_edges: Array[Vector3i] = []
+	for edge: Vector3i in story.walls:
+		var item := Catalog.get_item(story.walls[edge].kind) as WallItemDef
+		if item != null and item.shape == WallItemDef.Shape.ARCH:
+			arch_edges.append(edge)
+	for run in WallEdge.runs(arch_edges):
+		var first: Vector3i = run[0]
+		var length: int = run[1]
+		var span := length * HouseSpace.cell
+		if span - _look.wall_thickness < _look.arch_min_span:
+			continue
+		var gap := minf(_look.arch_width, span - 2.0 * _look.arch_side_width)
+		for i in length:
+			var middle := (i + 0.5) * HouseSpace.cell
+			if absf(middle - span / 2.0) < gap / 2.0:
+				gaps[first + WallEdge.step(first) * i] = true
+	return gaps
+
+
+func _add_furniture(floor_index: int) -> void:
+	for object: PlacedObject in _data.get_floor(floor_index).objects.values():
+		var item := Catalog.get_item(object.item_id)
+		if item == null or item.placement_type != ItemDef.PlacementType.FLOOR \
+				or object.parent_id != 0 or item.flat or item.stairs or item.size.y < STEP_OVER:
+			continue
+		var box := Box.new()
+		box.centre = object.position
+		box.half = PlacementRules.half_size(item) - Vector2.ONE * PlacementRules.SLACK
+		box.turn = deg_to_rad(-object.rotation)
+		_boxes[floor_index].append(box)
+
+
+# Upstairs a stairwell has a railing on every side but the one you step off on. Downstairs the
+# climb has a rail on each long side, so nobody steps off the middle of the stairs.
+func _add_rails(floor_index: int) -> void:
+	for ramp in _ramps:
+		if ramp.low == floor_index:
+			_add_rail_sides(floor_index, ramp, false)
+		elif ramp.low == floor_index - 1:
+			_add_rail_sides(floor_index, ramp, true)
+
+
+func _add_rail_sides(floor_index: int, ramp: Ramp, with_far_end: bool) -> void:
+	var area := ramp.area
+	var half := RAIL_THICKNESS / 2.0
+	var centre := area.get_center()
+	# The long sides run along the climb, the ends across it.
+	var along := ramp.up
+	var across := Vector2(-along.y, along.x)
+	var length := absf(area.size.dot(along))
+	var width := absf(area.size.dot(across))
+	var sides: Array[Array] = []
+	for side in [-1.0, 1.0]:
+		sides.append([centre + across * (width / 2.0 + half) * side, length / 2.0, true])
+	if with_far_end:
+		sides.append([centre - along * (length / 2.0 + half), width / 2.0 + RAIL_THICKNESS, false])
+	for entry in sides:
+		var box := Box.new()
+		box.centre = entry[0]
+		var long_half: float = entry[1]
+		var runs_along: bool = entry[2]
+		var local := Vector2(half, long_half) if runs_along else Vector2(long_half, half)
+		# Boxes turn with the climb direction: the local y axis points along `up`.
+		box.half = local
+		box.turn = along.angle() - PI / 2.0
+		_boxes[floor_index].append(box)

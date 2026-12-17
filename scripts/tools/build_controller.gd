@@ -88,6 +88,12 @@ func use_tool(tool: BuildTool) -> void:
 	ghost.show_shape(null)
 
 
+## Puts the tool away and deselects everything, for example before a walk through the house.
+func put_tools_away() -> void:
+	_select.clear()
+	use_tool(null)
+
+
 ## Picks up whatever tool an item is used with.
 func choose(item: ItemDef) -> void:
 	use_tool(_tool_for(item))

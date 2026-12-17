@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/shortcuts_panel.tscn" id="23_keys"]
 [ext_resource type="Script" path="res://scripts/items/object_view.gd" id="24_objects"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hint_bar.tscn" id="19_hint"]
+[ext_resource type="Script" path="res://scripts/walkthrough/walkthrough.gd" id="95_walk"]
 [ext_resource type="Script" path="res://scripts/ui/land_buyer.gd" id="80_land"]
 [ext_resource type="PackedScene" path="res://scenes/ui/stats_bar.tscn" id="20_stats"]
 [ext_resource type="Script" path="res://scripts/lot/scenery.gd" id="21_scenery"]
@@ -240,10 +241,11 @@ client = NodePath("../../ClientMode")
 menu = NodePath("../MainMenu")
 labels = NodePath("../../RoomLabels")
 
-[node name="ViewBar" parent="UI" node_paths=PackedStringArray("controller", "house", "day") instance=ExtResource("70_view")]
+[node name="ViewBar" parent="UI" node_paths=PackedStringArray("controller", "house", "day", "walkthrough") instance=ExtResource("70_view")]
 controller = NodePath("../../BuildController")
 house = NodePath("../../House")
 day = NodePath("../../DayCycle")
+walkthrough = NodePath("../../Walkthrough")
 
 [node name="HintBar" parent="UI" instance=ExtResource("19_hint")]
 
@@ -326,6 +328,19 @@ script = ExtResource("43_saves")
 data = SubResource("house")
 controller = NodePath("../../BuildController")
 
+[node name="Walkthrough" type="Node3D" parent="." node_paths=PackedStringArray("house", "things", "rig", "rig_camera", "controller", "interface", "lens", "sun")]
+script = ExtResource("95_walk")
+data = SubResource("house")
+house = NodePath("../House")
+things = NodePath("../Objects")
+look = ExtResource("14_look")
+rig = NodePath("../CameraRig")
+rig_camera = NodePath("../CameraRig/Camera3D")
+controller = NodePath("../BuildController")
+interface = NodePath("../UI")
+lens = NodePath("../CameraExtras/Lens")
+sun = NodePath("../Sun")
+
 [connection signal="object_dropped" from="Objects" to="Feedback" method="play_drop"]
 
 [connection signal="menu_asked" from="BuildController" to="UI/MainMenu" method="open"]
@@ -340,3 +355,4 @@ controller = NodePath("../../BuildController")
 [connection signal="camera_rotated" from="CameraRig" to="House" method="set_camera_yaw"]
 [connection signal="yaw_target_changed" from="CameraRig" to="UI/RotationBar/Slider" method="show_yaw"]
 [connection signal="yaw_requested" from="UI/RotationBar/Slider" to="CameraRig" method="turn_to"]
+[connection signal="message" from="Walkthrough" to="UI/HintBar" method="show_hint"]

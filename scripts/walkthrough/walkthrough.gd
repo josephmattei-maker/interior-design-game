@@ -1,0 +1,388 @@
+# Walkthrough mode: a first-person stroll through the finished house. You start just inside the
+# front door, walk with W A S D and the mouse, climb stairs, and open and close doors with E or a
+# click. WalkWorld works out what you bump into, WalkDoors moves the doors, and this script is the
+# person: it reads the keys, steers the camera and puts the editor away while you walk.
+class_name Walkthrough
+extends Node3D
+
+## Walkthrough mode began or ended.
+signal active_changed(on: bool)
+## Something to tell the player, such as why a walk could not start.
+signal message(text: String)
+
+## Keys that keep working while walking: photo, time of day and sound.
+const PASS_THROUGH: Array[StringName] = [&"take_photo", &"time_of_day", &"toggle_sound"]
+const THEME: Theme = preload("res://data/ui_theme.tres")
+
+@export var data: HouseData
+@export var house: HouseView
+@export var things: ObjectView
+@export var look: HouseLook
+@export var rig: CameraRig
+@export var rig_camera: Camera3D
+@export var controller: BuildController
+## The panels, hidden while walking.
+@export var interface: CanvasLayer
+## The miniature lens blur, which is made for the dollhouse view, so it is off while walking.
+@export var lens: CanvasItem
+@export var sun: DirectionalLight3D
+@export_group("Body")
+@export var eye_height: float = 1.62
+## How close to a wall the middle of you can get.
+@export var radius: float = 0.26
+@export var walk_speed: float = 2.0
+@export var run_speed: float = 4.2
+## Higher values start and stop faster.
+@export var acceleration: float = 12.0
+## How much the view bobs while walking, in meters, and how fast.
+@export var bob_height: float = 0.018
+@export var bob_cycles_per_meter: float = 0.55
+@export_group("View")
+@export var fov_degrees: float = 78.0
+@export var mouse_sensitivity: float = 0.0022
+@export var max_pitch_degrees: float = 85.0
+## How far away a door can be to open it, in meters.
+@export var reach: float = 2.2
+## Shadows are drawn this far, which is plenty inside a house.
+@export var shadow_distance: float = 45.0
+@export var fade_seconds: float = 0.3
+## How long a note such as "step back first" stays on screen.
+@export var notice_seconds: float = 2.0
+
+var _active := false
+var _busy := false
+var _world: WalkWorld
+var _doors: WalkDoors
+var _ceiling := WalkCeiling.new()
+var _position := Vector2.ZERO
+var _floor := 0
+var _ground := 0.0
+var _ramp: WalkWorld.Ramp
+var _velocity := Vector2.ZERO
+var _yaw := 0.0
+var _pitch := 0.0
+var _bob := 0.0
+var _aimed := 0
+var _notice := ""
+var _notice_until := 0.0
+# How things were before the walk, so leaving puts them back.
+var _was_exterior := false
+var _was_interface := true
+var _was_lens := true
+var _was_shadow := 0.0
+
+var _camera := Camera3D.new()
+var _overlay := CanvasLayer.new()
+var _prompt := Label.new()
+var _story := Label.new()
+var _fade := ColorRect.new()
+
+
+func _ready() -> void:
+	_doors = WalkDoors.new()
+	_doors.data = data
+	_doors.things = things
+	add_child(_doors)
+	add_child(_ceiling)
+	_camera.fov = fov_degrees
+	_camera.near = 0.05
+	_camera.far = 400.0
+	add_child(_camera)
+	_build_overlay()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"toggle_walkthrough", false, true):
+		start()
+
+
+## Leaves the editor and steps into the house, just inside its front door.
+func start() -> void:
+	if _active or _busy:
+		return
+	var spawn := _find_spawn()
+	if spawn.is_empty():
+		message.emit("Build a room first, then take a walk through it.")
+		await get_tree().create_timer(notice_seconds + 1.0).timeout
+		message.emit("")
+		return
+	_busy = true
+	await _fade_to(1.0)
+	_enter(spawn)
+	await _fade_to(0.0)
+	_busy = false
+
+
+## Goes back to the editor.
+func stop() -> void:
+	if not _active or _busy:
+		return
+	_busy = true
+	await _fade_to(1.0)
+	_leave()
+	await _fade_to(0.0)
+	_busy = false
+
+
+func _input(event: InputEvent) -> void:
+	if not _active:
+		return
+	for action in PASS_THROUGH:
+		if event.is_action(action):
+			return
+	get_viewport().set_input_as_handled()
+	if event is InputEventMouseMotion and not _busy:
+		_look_around((event as InputEventMouseMotion).relative)
+	elif event is InputEventKey and event.is_pressed() and not event.is_echo() \
+			and (event.is_action(&"cancel") or event.is_action(&"toggle_walkthrough")):
+		stop()
+	elif event.is_action_pressed(&"interact", false, true) \
+			or (event is InputEventMouseButton and event.is_action_pressed(&"select_place")):
+		_use_door()
+
+
+func _process(delta: float) -> void:
+	if not _active:
+		return
+	delta = minf(delta, 0.05)
+	_walk(delta)
+	_place_camera()
+	_show_prompt()
+
+
+func _look_around(relative: Vector2) -> void:
+	_yaw = fposmod(_yaw - relative.x * mouse_sensitivity, TAU)
+	var limit := deg_to_rad(max_pitch_degrees)
+	_pitch = clampf(_pitch - relative.y * mouse_sensitivity, -limit, limit)
+
+
+func _walk(delta: float) -> void:
+	var input := Input.get_vector(&"pan_left", &"pan_right", &"pan_down", &"pan_up")
+	var speed := run_speed if Input.is_physical_key_pressed(KEY_SHIFT) else walk_speed
+	var forward := Vector2(-sin(_yaw), -cos(_yaw))
+	var right := Vector2(cos(_yaw), -sin(_yaw))
+	var wish := (right * input.x + forward * input.y).limit_length(1.0) * speed
+	_velocity = _velocity.lerp(wish, 1.0 - exp(-acceleration * delta))
+	var before := _position
+	_move(_velocity * delta)
+	_bob += _position.distance_to(before) * bob_cycles_per_meter * TAU
+
+
+# Takes a step if the way is clear: slides along walls, climbs stairs, and stops at the edge of
+# the floor upstairs.
+func _move(step: Vector2) -> void:
+	var target := _world.push_out(_position + step, radius, _floor, _doors.open)
+	var spot := _world.stand(target, _floor, _ramp)
+	var story: int = spot["floor"]
+	if story != _floor:
+		target = _world.push_out(target, radius, story, _doors.open)
+	var ramp: WalkWorld.Ramp = spot["ramp"]
+	if ramp == null and not _world.has_floor(target, story):
+		_velocity = Vector2.ZERO
+		return
+	_position = target
+	_floor = story
+	_ramp = ramp
+	_ground = spot["y"]
+	_story.text = "Floor %d" % (_floor + 1)
+
+
+func _place_camera() -> void:
+	var bob := sin(_bob) * bob_height * clampf(_velocity.length() / walk_speed, 0.0, 1.5)
+	_camera.position = Vector3(_position.x, _ground + eye_height + bob, _position.y)
+	_camera.rotation = Vector3(_pitch, _yaw, 0.0)
+
+
+# The door in the middle of the screen, or 0.
+func _aim() -> int:
+	var origin := _camera.global_position
+	var direction := -_camera.global_basis.z
+	var id := things.pick(_floor, origin, direction)
+	if id == 0 or not _doors.is_door(id):
+		return 0
+	var object: PlacedObject = data.get_floor(_floor).objects[id]
+	var middle := Vector3(object.position.x, origin.y, object.position.y)
+	var item := Catalog.get_item(object.item_id)
+	var far := origin.distance_to(middle)
+	if far > reach + item.size.x / 2.0:
+		return 0
+	# A wall in between hides it.
+	var wall := house.pick_face(_floor, origin, direction)
+	if not wall.is_empty() and origin.distance_to(wall["point"]) < far - 0.5:
+		return 0
+	return id
+
+
+func _show_prompt() -> void:
+	_aimed = _aim()
+	if Time.get_ticks_msec() / 1000.0 < _notice_until:
+		_prompt.text = _notice
+		return
+	if _aimed == 0:
+		_prompt.text = ""
+		return
+	var verb := "close" if _doors.open.get(_aimed, false) else "open"
+	_prompt.text = "%s to %s the %s" % [_key_of(&"interact"), verb, _doors.name_of(_aimed)]
+
+
+func _use_door() -> void:
+	if _aimed == 0 or _busy:
+		return
+	if _doors.open.get(_aimed, false) \
+			and _world.touches_door(_aimed, _position, radius + 0.2, _floor):
+		_notice = "Step back first, you are in the way."
+		_notice_until = Time.get_ticks_msec() / 1000.0 + notice_seconds
+		return
+	_doors.toggle(_aimed, _camera.global_position)
+
+
+func _enter(spawn: Dictionary) -> void:
+	_was_exterior = house.is_exterior()
+	_was_interface = interface.visible
+	_was_lens = lens.visible
+	_was_shadow = sun.directional_shadow_max_distance
+	# Full walls, every story and the roof, so rooms are closed in.
+	house.set_exterior(true)
+	interface.visible = false
+	lens.visible = false
+	sun.directional_shadow_max_distance = shadow_distance
+	controller.put_tools_away()
+	controller.process_mode = Node.PROCESS_MODE_DISABLED
+	rig.process_mode = Node.PROCESS_MODE_DISABLED
+	_world = WalkWorld.new(data, house, look)
+	_doors.build()
+	_ceiling.build(data, house)
+	_floor = 0
+	_ramp = null
+	_ground = house.floor_top(0)
+	_position = _world.push_out(spawn["position"], radius, 0, _doors.open)
+	_yaw = spawn["yaw"]
+	_pitch = 0.0
+	_velocity = Vector2.ZERO
+	_bob = 0.0
+	_prompt.text = ""
+	_notice_until = 0.0
+	_story.text = "Floor 1"
+	_story.visible = HouseData.MAX_FLOORS > 1 and not data.get_floor(1).tiles.is_empty()
+	_place_camera()
+	_camera.make_current()
+	_overlay.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_active = true
+	active_changed.emit(true)
+
+
+func _leave() -> void:
+	_active = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_overlay.visible = false
+	_doors.clear()
+	_ceiling.clear()
+	house.set_exterior(_was_exterior)
+	interface.visible = _was_interface
+	lens.visible = _was_lens
+	sun.directional_shadow_max_distance = _was_shadow
+	controller.process_mode = Node.PROCESS_MODE_INHERIT
+	rig.process_mode = Node.PROCESS_MODE_INHERIT
+	rig_camera.make_current()
+	active_changed.emit(false)
+
+
+# Where the walk begins: just inside a door that leads outside, looking into the house. Without
+# such a door, the middle of the biggest room.
+func _find_spawn() -> Dictionary:
+	var story := data.get_floor(0)
+	if story.tiles.is_empty():
+		return {}
+	for object: PlacedObject in story.objects.values():
+		if not WalkDoors.KINDS.has(object.item_id):
+			continue
+		var beside := WallEdge.tiles_beside(object.edge)
+		var low_inside := data.indoor(0, beside[0])
+		if low_inside == data.indoor(0, beside[1]):
+			continue
+		var across := Vector2(0, 1) if object.edge.z == WallEdge.Axis.X else Vector2(1, 0)
+		var inward := -across if low_inside else across
+		return {"position": object.position + inward, "yaw": atan2(-inward.x, -inward.y)}
+	var biggest: Array[Vector2i] = []
+	for space in data.get_spaces(0):
+		if space.size() > biggest.size():
+			biggest.assign(space)
+	var middle := Vector2.ZERO
+	for cell in biggest:
+		middle += HouseSpace.corner(cell) + Vector2.ONE * HouseSpace.cell / 2.0
+	middle /= biggest.size()
+	return {"position": middle, "yaw": 0.0}
+
+
+func _fade_to(alpha: float) -> void:
+	var tween := create_tween()
+	tween.tween_property(_fade, ^"color:a", alpha, fade_seconds)
+	await tween.finished
+
+
+func _key_of(action: StringName) -> String:
+	var events := InputMap.action_get_events(action)
+	return ShortcutsPanel.key_name(events[0]) if not events.is_empty() else "?"
+
+
+func _build_overlay() -> void:
+	_overlay.layer = 5
+	_overlay.visible = false
+	add_child(_overlay)
+	var dot := Panel.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(1.0, 1.0, 1.0, 0.8)
+	style.set_corner_radius_all(4)
+	style.set_border_width_all(1)
+	style.border_color = Color(0.0, 0.0, 0.0, 0.5)
+	dot.add_theme_stylebox_override(&"panel", style)
+	dot.set_anchors_preset(Control.PRESET_CENTER)
+	dot.custom_minimum_size = Vector2(8, 8)
+	dot.offset_left = -4.0
+	dot.offset_right = 4.0
+	dot.offset_top = -4.0
+	dot.offset_bottom = 4.0
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overlay.add_child(dot)
+	_prompt.set_anchors_preset(Control.PRESET_CENTER)
+	_prompt.offset_left = -300.0
+	_prompt.offset_right = 300.0
+	_prompt.offset_top = 28.0
+	_prompt.offset_bottom = 64.0
+	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_style_text(_prompt, 22)
+	_overlay.add_child(_prompt)
+	_story.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_story.offset_left = 24.0
+	_story.offset_top = 18.0
+	_style_text(_story, 22)
+	_overlay.add_child(_story)
+	var bar := PanelContainer.new()
+	bar.theme = THEME
+	bar.theme_type_variation = &"Bar"
+	bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bar.offset_bottom = -18.0
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var help := Label.new()
+	help.text = "W A S D walk   ·   Shift run   ·   Mouse look   ·   E or click: open a door   ·   %s or Esc: leave" \
+			% _key_of(&"toggle_walkthrough")
+	bar.add_child(help)
+	_overlay.add_child(bar)
+	var fade_layer := CanvasLayer.new()
+	fade_layer.layer = 50
+	add_child(fade_layer)
+	_fade.color = Color(0.0, 0.0, 0.0, 0.0)
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade_layer.add_child(_fade)
+
+
+func _style_text(label: Label, size: int) -> void:
+	label.add_theme_font_size_override(&"font_size", size)
+	label.add_theme_color_override(&"font_color", Color.WHITE)
+	label.add_theme_color_override(&"font_outline_color", Color(0.0, 0.0, 0.0, 0.85))
+	label.add_theme_constant_override(&"outline_size", 6)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE

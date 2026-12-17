@@ -73,6 +73,11 @@ func set_exterior(on: bool) -> void:
 	exterior_changed.emit(on)
 
 
+## True while the outside view (full walls, every story, the roof) is on.
+func is_exterior() -> bool:
+	return _rules.exterior
+
+
 ## The colour of the strip on top of walls.
 func _cap_color() -> Color:
 	return look.dark_cap_color if data.dark_trim else look.cap_color

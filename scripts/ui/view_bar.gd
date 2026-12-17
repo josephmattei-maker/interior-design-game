@@ -1,11 +1,12 @@
 # The bar along the top of the screen: how the house is looked at. Inside or outside, which
-# floor, the time of day, and undo and redo.
+# floor, the time of day, undo and redo, and the button that starts a walk through the house.
 class_name ViewBar
 extends PanelContainer
 
 @export var controller: BuildController
 @export var house: HouseView
 @export var day: DayCycle
+@export var walkthrough: Walkthrough
 
 var _interior := Button.new()
 var _exterior := Button.new()
@@ -22,6 +23,7 @@ func _ready() -> void:
 	_add_views(_group(row))
 	_add_floors(_group(row))
 	_add_times(_group(row))
+	_button(_group(row), "Walk", "Chip", false).pressed.connect(walkthrough.start)
 
 
 ## Switches between the inside and the outside of the house.

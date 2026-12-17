@@ -13,14 +13,14 @@ const MIX_RATE := 22050
 @export var spark_amount: int = 16
 
 var _player := AudioStreamPlayer.new()
-var _thud := _tone(150.0, 55.0, 0.22, 0.35)
-var _knock := _tone(420.0, 250.0, 0.09, 0.2)
-var _pop := _tone(520.0, 160.0, 0.12, 0.05)
-var _tick := _tone(1300.0, 900.0, 0.03, 0.02)
+var _thud := tone(150.0, 55.0, 0.22, 0.35)
+var _knock := tone(420.0, 250.0, 0.09, 0.2)
+var _pop := tone(520.0, 160.0, 0.12, 0.05)
+var _tick := tone(1300.0, 900.0, 0.03, 0.02)
 # One drop sound for each ItemDef.MaterialSound: wood, fabric, metal, ceramic, stone.
-var _drops: Array[AudioStreamWAV] = [_tone(260.0, 140.0, 0.12, 0.25), _tone(130.0, 70.0, 0.14, 0.6),
-		_tone(760.0, 690.0, 0.22, 0.04), _tone(1150.0, 940.0, 0.12, 0.05),
-		_tone(190.0, 90.0, 0.16, 0.55)]
+var _drops: Array[AudioStreamWAV] = [tone(260.0, 140.0, 0.12, 0.25), tone(130.0, 70.0, 0.14, 0.6),
+		tone(760.0, 690.0, 0.22, 0.04), tone(1150.0, 940.0, 0.12, 0.05),
+		tone(190.0, 90.0, 0.16, 0.55)]
 var _taps := AudioStreamPlayer.new()
 # What changed this frame, so one edit makes one sound.
 var _added_cells: Array[Vector2i] = []
@@ -192,7 +192,7 @@ func _puff(cells: Array[Vector2i]) -> void:
 
 
 ## A short falling tone with some noise in it, made here so no sound files are needed.
-static func _tone(from_hz: float, to_hz: float, seconds: float, noise: float) -> AudioStreamWAV:
+static func tone(from_hz: float, to_hz: float, seconds: float, noise: float) -> AudioStreamWAV:
 	var count := int(MIX_RATE * seconds)
 	var bytes := PackedByteArray()
 	bytes.resize(count * 2)
