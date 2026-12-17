@@ -7,6 +7,7 @@ extends PanelContainer
 @export var costs: CostRules
 
 var _queued := false
+var _sets := FurnitureSets.new()
 
 @onready var _label: Label = $Text
 
@@ -45,3 +46,6 @@ func _update() -> void:
 	if things > 0:
 		_label.text += "   ·   %d %s   ·   %s" % [things, "thing" if things == 1 else "things",
 				MoneyText.of(costs.total(data, lot))]
+	var matched := _sets.tally(data, lot)
+	if not matched.is_empty():
+		_label.text += "   ·   " + FurnitureSets.label(matched[0])

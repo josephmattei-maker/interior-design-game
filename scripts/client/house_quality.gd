@@ -39,6 +39,8 @@ extends Resource
 ## Points that make one bonus star, and the most bonus stars points can give.
 @export var points_per_star: int = 10
 @export var max_bonus_stars: int = 2
+## Matching furniture earns style points.
+@export var furniture_sets: FurnitureSets = FurnitureSets.new()
 ## Each gold item adds this much chance of a bonus star at hand in, up to the cap.
 @export var gold_chance: float = 0.12
 @export var max_gold_chance: float = 0.85
@@ -96,9 +98,13 @@ func assess(data: HouseData, lot: LotSettings, rooms: Array[Dictionary]) -> Dict
 			if on_floor and home >= 0:
 				spaces[home].furniture += item.footprint.x * item.footprint.y
 	_check_rooms(spaces, sq, problems)
+	var matched := furniture_sets.tally(data, lot)
 	var points := mini(windows_total * points_per_window, max_window_points) + wood \
-			+ functional_seen.size() * points_per_functional
+			+ functional_seen.size() * points_per_functional + furniture_sets.points_of(matched)
 	var praise: Array[String] = []
+	for entry in matched:
+		praise.append("%s. It all matches." % FurnitureSets.label(entry) if entry.have >= entry.total
+				else "%s. Nice matching pieces." % FurnitureSets.label(entry))
 	if windows_total >= 3:
 		praise.append("Lovely windows, so much light.")
 	if wood >= 4:

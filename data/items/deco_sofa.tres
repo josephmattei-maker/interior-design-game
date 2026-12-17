@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/deco_sofa.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/deco_sofa.png" id="3_thumb"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"deco_sofa"
+display_name = "Deco sofa"
+category = "Furniture"
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
+footprint = Vector2i(5, 3)
+size = Vector3(2.005, 0.989, 0.973)
+placement_type = 0
+price = 1150
+material_sound = 1
+room_type_tags = Array[StringName]([&"living_room"])
