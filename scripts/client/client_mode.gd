@@ -12,6 +12,8 @@ signal wallet_changed(money: int)
 signal xp_gained(amount: int, level: int, leveled_up: bool)
 ## A plot of land was bought, or the land was reset.
 signal land_changed
+## The player asked to watch the build of the job they just handed in.
+signal timelapse_requested(title: String, base: String, edits: Array[HouseEdit])
 
 @export var data: HouseData
 @export var lot: LotSettings
@@ -35,6 +37,9 @@ var _queued := false
 var _unlock_timer := Timer.new()
 # The free build house, waiting while a job is on the lot.
 var _free_house := ""
+# The house the job began with, and the film of the last job handed in: {title, base, edits}.
+var _base_text := ""
+var _film := {}
 
 
 func _ready() -> void:
@@ -198,8 +203,20 @@ func start(client: ClientBrief) -> void:
 	leave()
 	_free_house = HouseFile.to_text(data)
 	controller.swap_house(progress.house_of(client))
+	_base_text = HouseFile.to_text(data)
 	brief = client
 	_evaluate()
+
+
+## Opens the timelapse of the job that was just handed in, if there was building to replay.
+func watch_timelapse() -> void:
+	if not _film.is_empty() and not _film.edits.is_empty():
+		timelapse_requested.emit(_film.title, _film.base, _film.edits)
+
+
+## True when the job just handed in has building to replay.
+func has_timelapse() -> bool:
+	return not _film.is_empty() and not _film.edits.is_empty()
 
 
 ## The free build house as text, even while a job is on the lot.
@@ -260,6 +277,8 @@ func submit() -> void:
 		stars = mini(stars + 1, 5)
 		notes.append("The gold touches are fabulous! Have a bonus star.")
 	var handed_in := brief
+	_film = {"title": handed_in.display_name, "base": _base_text,
+			"edits": controller.history.timeline()}
 	var best := 0 if handed_in.random else progress.stars(handed_in)
 	var pay := rating.payout(handed_in, stars, best)
 	progress.add_money(pay)

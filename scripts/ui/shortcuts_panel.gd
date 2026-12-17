@@ -25,6 +25,7 @@ const ACTIONS := [
 const MOUSE_LINES := [
 	["Ctrl + right drag", "Tilt the view"], ["Shift + click a wall (painting)", "Paint the whole room"],
 	["W A S D + mouse, Shift", "While walking: move, look around, run"],
+	["Space, ← →, slider", "In a build timelapse (after handing a house in): play or pause, step back and forth, scrub"],
 	["1 to 9", "Pick the first nine tiles in the panel"], ["Drag a tile into the house", "Place it"],
 ]
 

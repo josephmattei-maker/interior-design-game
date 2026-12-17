@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/hint_bar.tscn" id="19_hint"]
 [ext_resource type="Script" path="res://scripts/walkthrough/walkthrough.gd" id="95_walk"]
 [ext_resource type="Script" path="res://scripts/neighborhood/neighborhood.gd" id="96_street"]
+[ext_resource type="Script" path="res://scripts/timelapse/timelapse.gd" id="97_film"]
 [ext_resource type="Script" path="res://scripts/ui/land_buyer.gd" id="80_land"]
 [ext_resource type="PackedScene" path="res://scenes/ui/stats_bar.tscn" id="20_stats"]
 [ext_resource type="Script" path="res://scripts/lot/scenery.gd" id="21_scenery"]
@@ -363,6 +364,17 @@ sun = NodePath("../Sun")
 
 [connection signal="building_changed" from="BuildController" to="LotGround" method="set_building"]
 [connection signal="hint_changed" from="BuildController" to="UI/HintBar" method="show_hint"]
+[node name="Timelapse" type="Node3D" parent="." node_paths=PackedStringArray("client", "rig", "rig_camera", "controller", "interface", "sun")]
+script = ExtResource("97_film")
+client = NodePath("../ClientMode")
+lot = ExtResource("3_lot")
+look = ExtResource("14_look")
+rig = NodePath("../CameraRig")
+rig_camera = NodePath("../CameraRig/Camera3D")
+controller = NodePath("../BuildController")
+interface = NodePath("../UI")
+sun = NodePath("../Sun")
+
 [connection signal="hovered_tile_changed" from="Grid" to="LotGround" method="show_hovered_tile"]
 [connection signal="view_depth_changed" from="CameraRig" to="Sun" method="_on_view_depth_changed"]
 [connection signal="camera_rotated" from="CameraRig" to="House" method="set_camera_yaw"]

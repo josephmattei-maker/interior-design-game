@@ -19,6 +19,7 @@ var _lines := VBoxContainer.new()
 var _submit := Button.new()
 var _why := Label.new()
 var _result := PanelContainer.new()
+var _film := Button.new()
 var _stars := Label.new()
 var _reaction := Label.new()
 var _pay := Label.new()
@@ -107,6 +108,11 @@ func _build_result() -> void:
 	_xp.theme_type_variation = &"Heading"
 	_xp.add_theme_color_override(&"font_color", Color(0.38, 0.36, 0.85))
 	column.add_child(_xp)
+	_film.text = "Watch the build as a timelapse"
+	_film.pressed.connect(func() -> void:
+			_result.hide()
+			client.watch_timelapse())
+	column.add_child(_film)
 	var close := Button.new()
 	close.text = "Back to my house"
 	close.theme_type_variation = &"Primary"
@@ -192,6 +198,7 @@ func _on_rated(_brief: ClientBrief, stars: int, reaction: String, pay: int,
 	_notes.visible = not notes.is_empty()
 	_pay.text = "You earned %s" % MoneyText.of(pay) if pay > 0 else "Nothing more to earn from this one."
 	_xp.text = _xp_text
+	_film.visible = client.has_timelapse()
 	_result.show()
 	_result.pivot_offset = _result.size / 2.0
 	_result.scale = Vector2.ONE * 0.6
