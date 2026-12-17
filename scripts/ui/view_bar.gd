@@ -7,6 +7,7 @@ extends PanelContainer
 @export var house: HouseView
 @export var day: DayCycle
 @export var walkthrough: Walkthrough
+@export var neighborhood: Neighborhood
 
 var _interior := Button.new()
 var _exterior := Button.new()
@@ -23,7 +24,9 @@ func _ready() -> void:
 	_add_views(_group(row))
 	_add_floors(_group(row))
 	_add_times(_group(row))
-	_button(_group(row), "Walk", "Chip", false).pressed.connect(walkthrough.start)
+	var visits := _group(row)
+	_button(visits, "Walk", "Chip", false).pressed.connect(walkthrough.start)
+	_button(visits, "Street", "Chip", false).pressed.connect(neighborhood.start)
 
 
 ## Switches between the inside and the outside of the house.

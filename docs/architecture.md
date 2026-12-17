@@ -250,6 +250,15 @@ Entry template:
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
 
+### [Extra] Neighborhood: 2026-12-17
+
+- **What I did:** A Street button in the top bar (or F3) zooms out to a street with a road, pavements and lamp posts. Your own home stands on the first plot and every client house you finished (at least one star) follows on the plots after it, so the street grows as you work. Each house has a name label, and the next free plot says "Empty plot". Fly with W A S D or drag, zoom with the wheel, Esc or F3 goes back.
+- **Why:** To give finished jobs a place to live and show progress at a glance. Houses are rebuilt from their saved text each time, so nothing extra is stored.
+- **How it works:** `Neighborhood` (scripts/neighborhood/neighborhood.gd) puts the editor away, builds a `Street`, and makes one `NeighborHouse` per saved house (its own copy of the house drawing code with the roof on, turned so the front door faces the road and scaled down if bigger than a plot). `StreetLayout` holds the spacing numbers. The street is built 700 m away from the lot so the two never overlap. `ClientMode` gained `home_text()` and `finished_houses()`.
+- **How to test:** Finish a client job (or give a client a star), press Street. Your home and that house are on the road.
+- **How to change by hand:** spacing and plot size are in the StreetLayout resource on the Neighborhood node; camera limits and speed are exports on the same node.
+- **Watch out for:** Random clients are not shown (their houses aren't kept). Labels overlap when zoomed far out. Houses drawn here have no interior lamps.
+
 ### [Extra] Walkthrough mode: 2026-12-17
 
 - **What I did:** A Walk button in the top bar (or F2) puts you inside your finished house in first person, just inside the front door. W A S D walks, Shift runs, the mouse looks around, stairs can be climbed, and E or a click opens and closes the door you are looking at. Esc or F2 takes you back to the editor exactly as it was.

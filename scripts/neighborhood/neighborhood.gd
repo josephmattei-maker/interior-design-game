@@ -1,0 +1,242 @@
+# Neighborhood mode: zoom out from the lot to a street. Your own home stands first, and every
+# client house you finished stands beside it, so the street grows as you work. Fly over it with
+# WASD, drag and scroll; Esc or F3 goes back to the editor.
+class_name Neighborhood
+extends Node3D
+
+signal active_changed(on: bool)
+## Keys that keep working here: photo, time of day and sound.
+const PASS_THROUGH: Array[StringName] = [&"take_photo", &"time_of_day", &"toggle_sound"]
+
+@export var client: ClientMode
+@export var lot: LotSettings
+@export var look: HouseLook
+@export var rig: CameraRig
+@export var rig_camera: Camera3D
+@export var controller: BuildController
+@export var interface: CanvasLayer
+@export var sun: DirectionalLight3D
+@export var layout := StreetLayout.new()
+@export_group("Place")
+## The street is built this far from the lot, so the two never overlap.
+@export var street_origin := Vector3(0.0, 0.0, 700.0)
+@export_group("View")
+@export var fov_degrees: float = 38.0
+@export var pitch_degrees: float = 48.0
+@export var min_distance: float = 25.0
+@export var max_distance: float = 420.0
+@export var start_distance: float = 80.0
+@export var zoom_step: float = 1.15
+@export var zoom_smoothing: float = 10.0
+## Pan speed in screen heights per second.
+@export var key_pan_speed: float = 0.8
+@export var fade_seconds: float = 0.3
+
+var _active := false
+var _busy := false
+var _street := Street.new()
+var _houses := Node3D.new()
+var _camera := Camera3D.new()
+var _focus := Vector3.ZERO
+var _distance := 80.0
+var _target_distance := 80.0
+# How far the view may drift: x along the street, y across it.
+var _from := Vector2.ZERO
+var _to := Vector2.ZERO
+var _was_interface := true
+var _was_shadow := 0.0
+var _overlay := CanvasLayer.new()
+var _help := Label.new()
+var _fade := ColorRect.new()
+
+
+func _ready() -> void:
+	position = street_origin
+	add_child(_street)
+	add_child(_houses)
+	_camera.fov = fov_degrees
+	_camera.near = 0.5
+	_camera.far = 3000.0
+	add_child(_camera)
+	_build_overlay()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"toggle_neighborhood", false, true):
+		start()
+
+
+## Opens the street.
+func start() -> void:
+	if _active or _busy:
+		return
+	_busy = true
+	await _fade_to(1.0)
+	_enter()
+	await _fade_to(0.0)
+	_busy = false
+
+
+## Goes back to the editor.
+func stop() -> void:
+	if not _active or _busy:
+		return
+	_busy = true
+	await _fade_to(1.0)
+	_leave()
+	await _fade_to(0.0)
+	_busy = false
+
+
+func _input(event: InputEvent) -> void:
+	if not _active:
+		return
+	for action in PASS_THROUGH:
+		if event.is_action(action):
+			return
+	get_viewport().set_input_as_handled()
+	if _busy:
+		return
+	if event is InputEventKey and event.is_pressed() and not event.is_echo() \
+			and (event.is_action(&"cancel") or event.is_action(&"toggle_neighborhood")):
+		stop()
+	elif event.is_action_pressed(&"zoom_in", false, true):
+		_target_distance = clampf(_target_distance / zoom_step, min_distance, max_distance)
+	elif event.is_action_pressed(&"zoom_out", false, true):
+		_target_distance = clampf(_target_distance * zoom_step, min_distance, max_distance)
+	elif event is InputEventMouseMotion and (Input.is_action_pressed(&"camera_pan_drag") \
+			or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
+		_pan_by_mouse((event as InputEventMouseMotion).relative)
+
+
+func _process(delta: float) -> void:
+	if not _active:
+		return
+	var keys := Input.get_vector(&"pan_left", &"pan_right", &"pan_up", &"pan_down")
+	_move_focus(Vector3(keys.x, 0.0, keys.y) * _distance * key_pan_speed * delta)
+	_distance = lerpf(_distance, _target_distance, 1.0 - exp(-zoom_smoothing * delta))
+	_place_camera()
+
+
+func _pan_by_mouse(relative: Vector2) -> void:
+	# One screen height is about this many meters on the ground.
+	var per_pixel := 2.0 * _distance * tan(deg_to_rad(fov_degrees) / 2.0) \
+			/ get_viewport().get_visible_rect().size.y
+	_move_focus(Vector3(-relative.x, 0.0, -relative.y / sin(deg_to_rad(pitch_degrees))) * per_pixel)
+
+
+func _move_focus(step: Vector3) -> void:
+	_focus += step
+	_focus.x = clampf(_focus.x, _from.x, _to.x)
+	_focus.z = clampf(_focus.z, _from.y, _to.y)
+
+
+func _place_camera() -> void:
+	var pitch := deg_to_rad(pitch_degrees)
+	var from := _focus + Vector3(0.0, sin(pitch), cos(pitch)) * _distance
+	_camera.global_position = global_position + from
+	_camera.look_at(global_position + _focus, Vector3.UP)
+	sun.directional_shadow_max_distance = clampf(_distance * 2.5, 120.0, 900.0)
+
+
+func _enter() -> void:
+	_was_shadow = sun.directional_shadow_max_distance
+	controller.put_tools_away()
+	controller.process_mode = Node.PROCESS_MODE_DISABLED
+	rig.process_mode = Node.PROCESS_MODE_DISABLED
+	_was_interface = interface.visible
+	interface.visible = false
+	_build_street()
+	_distance = start_distance
+	_target_distance = start_distance
+	_focus = Vector3(clampf(_to.x / 2.0, _from.x, _to.x), 0.0, 0.0)
+	_place_camera()
+	_camera.make_current()
+	_overlay.visible = true
+	_active = true
+	active_changed.emit(true)
+
+
+func _leave() -> void:
+	_active = false
+	_overlay.visible = false
+	for child in _houses.get_children():
+		child.queue_free()
+	interface.visible = _was_interface
+	sun.directional_shadow_max_distance = _was_shadow
+	controller.process_mode = Node.PROCESS_MODE_INHERIT
+	rig.process_mode = Node.PROCESS_MODE_INHERIT
+	rig_camera.make_current()
+	active_changed.emit(false)
+
+
+# Your home first, then every finished client house, each on its own plot.
+func _build_street() -> void:
+	for child in _houses.get_children():
+		child.queue_free()
+	var entries: Array[Dictionary] = [{"title": "Your home", "text": client.home_text()}]
+	entries.append_array(client.finished_houses())
+	for slot in entries.size():
+		_add_house(slot, entries[slot])
+	var plots := layout.plots_for(entries.size())
+	_street.build(layout, layout.street_length(plots))
+	_from = Vector2(-layout.plot_width / 2.0, -layout.plot_depth)
+	_to = Vector2(layout.street_length(plots) - layout.plot_width / 2.0, layout.plot_depth)
+	for slot in range(entries.size(), plots):
+		_add_label(layout.plot_centre(slot) + Vector3(0.0, 1.0, 0.0),
+				"Empty plot" if slot == entries.size() else "")
+
+
+func _add_house(slot: int, entry: Dictionary) -> void:
+	var house := NeighborHouse.new()
+	_houses.add_child(house)
+	var title: String = entry.title
+	if house.build(entry.text, lot, look):
+		house.place(layout.plot_centre(slot), layout.facing(slot), layout.largest_house)
+		_add_label(house.position + Vector3(0.0, house.top(), 0.0), title)
+	else:
+		house.queue_free()
+		_add_label(layout.plot_centre(slot) + Vector3(0.0, 1.0, 0.0), title + " (nothing built yet)")
+
+
+func _add_label(at: Vector3, text: String) -> void:
+	if text.is_empty():
+		return
+	var label := Label3D.new()
+	label.text = text
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.fixed_size = true
+	label.no_depth_test = true
+	label.pixel_size = 0.0005
+	label.font_size = 48
+	label.outline_size = 10
+	label.position = at
+	_houses.add_child(label)
+
+
+func _fade_to(alpha: float) -> void:
+	var tween := create_tween()
+	tween.tween_property(_fade, ^"color:a", alpha, fade_seconds)
+	await tween.finished
+
+
+func _build_overlay() -> void:
+	_overlay.layer = 5
+	_overlay.visible = false
+	add_child(_overlay)
+	_help.text = "Drag or W A S D: fly   ·   Scroll: zoom   ·   F3 or Esc: back to building"
+	_help.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_help.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_help.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_help.offset_bottom = -18.0
+	_help.add_theme_font_size_override(&"font_size", 20)
+	_help.add_theme_color_override(&"font_outline_color", Color(0.0, 0.0, 0.0, 0.85))
+	_help.add_theme_constant_override(&"outline_size", 6)
+	_overlay.add_child(_help)
+	var fade_layer := CanvasLayer.new()
+	fade_layer.layer = 50
+	add_child(fade_layer)
+	_fade.color = Color(0.0, 0.0, 0.0, 0.0)
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade_layer.add_child(_fade)

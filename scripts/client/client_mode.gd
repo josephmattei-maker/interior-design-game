@@ -202,6 +202,23 @@ func start(client: ClientBrief) -> void:
 	_evaluate()
 
 
+## The free build house as text, even while a job is on the lot.
+func home_text() -> String:
+	return HouseFile.to_text(data) if brief == null else _free_house
+
+
+## Every client whose house was finished: [{title, text}], in client order, for the neighborhood.
+func finished_houses() -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for client in clients:
+		if client.random or progress.stars(client) == 0:
+			continue
+		var text := progress.house_of(client)
+		if not text.is_empty():
+			found.append({"title": "%s  %s" % [client.display_name, "★".repeat(progress.stars(client))], "text": text})
+	return found
+
+
 ## Keeps the job's house on disk, if a job is on.
 func keep() -> void:
 	if brief != null and not brief.random:

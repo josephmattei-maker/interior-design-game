@@ -1,0 +1,91 @@
+# One house of the neighborhood, built from a saved house text and drawn from outside with its
+# roof. It is turned to face the road and scaled down if it is bigger than a plot.
+class_name NeighborHouse
+extends Node3D
+
+var _data := HouseData.new()
+var _holder := Node3D.new()
+var _footprint := Rect2()
+var _view := HouseView.new()
+
+
+## Builds the house from its saved text. Returns false if there is nothing to show.
+func build(text: String, lot: LotSettings, look: HouseLook) -> bool:
+	var edit := HouseFile.to_edit(_data, text)
+	if edit == null:
+		return false
+	edit.apply(_data)
+	_footprint = _bounds()
+	if _footprint.size == Vector2.ZERO:
+		return false
+	add_child(_holder)
+	_view.data = _data
+	_view.lot = lot
+	_view.look = look
+	_holder.add_child(_view)
+	var roof := HouseRoof.new()
+	roof.data = _data
+	roof.house = _view
+	roof.lot = lot
+	roof.look = look
+	_holder.add_child(roof)
+	var chimneys := HouseChimneys.new()
+	chimneys.data = _data
+	chimneys.roof = roof
+	_holder.add_child(chimneys)
+	var things := ObjectView.new()
+	things.data = _data
+	things.house = _view
+	# Lamps of a whole street would cost too much, and nobody sees inside from here.
+	things.light_limit = 0
+	things.shadow_limit = 0
+	_holder.add_child(things)
+	_view.set_exterior(true)
+	var middle := _footprint.get_center()
+	_holder.position = Vector3(-middle.x, 0.0, -middle.y)
+	return true
+
+
+## Stands the house on its plot: turned so its front door faces `towards`, shrunk to fit.
+func place(centre: Vector3, towards: Vector2, largest: float) -> void:
+	var front := _front()
+	var turn := roundf((front.angle() - towards.angle()) / (PI / 2.0)) * (PI / 2.0)
+	rotation.y = turn
+	var shrink := minf(1.0, largest / maxf(_footprint.size.x, _footprint.size.y))
+	scale = Vector3.ONE * shrink
+	position = centre
+
+
+## The height of the tallest part, for putting a name above the house.
+func top() -> float:
+	return (_view.floor_top(1) + _view.wall_height(1) + 5.0) * scale.y
+
+
+# The ground the house covers, from its floor tiles.
+func _bounds() -> Rect2:
+	var low := Vector2i(100000, 100000)
+	var high := Vector2i(-100000, -100000)
+	var any := false
+	for floor_index in HouseData.MAX_FLOORS:
+		for cell: Vector2i in _data.get_floor(floor_index).tiles:
+			any = true
+			low = Vector2i(mini(low.x, cell.x), mini(low.y, cell.y))
+			high = Vector2i(maxi(high.x, cell.x), maxi(high.y, cell.y))
+	if not any:
+		return Rect2()
+	var start := HouseSpace.corner(low)
+	return Rect2(start, HouseSpace.corner(high + Vector2i.ONE) - start)
+
+
+# The way the front door looks out of the house, or south if there is no door to the outside.
+func _front() -> Vector2:
+	for object: PlacedObject in _data.get_floor(0).objects.values():
+		if not WalkDoors.KINDS.has(object.item_id):
+			continue
+		var beside := WallEdge.tiles_beside(object.edge)
+		var low_inside := _data.indoor(0, beside[0])
+		if low_inside == _data.indoor(0, beside[1]):
+			continue
+		var across := Vector2(0, 1) if object.edge.z == WallEdge.Axis.X else Vector2(1, 0)
+		return across if low_inside else -across
+	return Vector2(0, 1)

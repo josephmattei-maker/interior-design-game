@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://scripts/items/object_view.gd" id="24_objects"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hint_bar.tscn" id="19_hint"]
 [ext_resource type="Script" path="res://scripts/walkthrough/walkthrough.gd" id="95_walk"]
+[ext_resource type="Script" path="res://scripts/neighborhood/neighborhood.gd" id="96_street"]
 [ext_resource type="Script" path="res://scripts/ui/land_buyer.gd" id="80_land"]
 [ext_resource type="PackedScene" path="res://scenes/ui/stats_bar.tscn" id="20_stats"]
 [ext_resource type="Script" path="res://scripts/lot/scenery.gd" id="21_scenery"]
@@ -241,11 +242,12 @@ client = NodePath("../../ClientMode")
 menu = NodePath("../MainMenu")
 labels = NodePath("../../RoomLabels")
 
-[node name="ViewBar" parent="UI" node_paths=PackedStringArray("controller", "house", "day", "walkthrough") instance=ExtResource("70_view")]
+[node name="ViewBar" parent="UI" node_paths=PackedStringArray("controller", "house", "day", "walkthrough", "neighborhood") instance=ExtResource("70_view")]
 controller = NodePath("../../BuildController")
 house = NodePath("../../House")
 day = NodePath("../../DayCycle")
 walkthrough = NodePath("../../Walkthrough")
+neighborhood = NodePath("../../Neighborhood")
 
 [node name="HintBar" parent="UI" instance=ExtResource("19_hint")]
 
@@ -339,6 +341,17 @@ rig_camera = NodePath("../CameraRig/Camera3D")
 controller = NodePath("../BuildController")
 interface = NodePath("../UI")
 lens = NodePath("../CameraExtras/Lens")
+sun = NodePath("../Sun")
+
+[node name="Neighborhood" type="Node3D" parent="." node_paths=PackedStringArray("client", "rig", "rig_camera", "controller", "interface", "sun")]
+script = ExtResource("96_street")
+client = NodePath("../ClientMode")
+lot = ExtResource("3_lot")
+look = ExtResource("14_look")
+rig = NodePath("../CameraRig")
+rig_camera = NodePath("../CameraRig/Camera3D")
+controller = NodePath("../BuildController")
+interface = NodePath("../UI")
 sun = NodePath("../Sun")
 
 [connection signal="object_dropped" from="Objects" to="Feedback" method="play_drop"]
