@@ -1,5 +1,5 @@
-# Floats the name of each room over it. With names on they stay. With names off, a name shows for
-# a moment when a room is first named or renamed, then fades away.
+# Floats the name of each room over it, in the inside view only. With names on they stay.
+# With names off, a name shows for a moment when a room is first named or renamed, then fades away.
 class_name RoomLabels
 extends Node3D
 
@@ -19,6 +19,7 @@ var always := true
 
 var _labels: Dictionary[String, Label3D] = {}
 var _queued := false
+var _exterior := false
 
 
 func _ready() -> void:
@@ -28,6 +29,7 @@ func _ready() -> void:
 	data.walls_changed.connect(_queue.unbind(2))
 	data.objects_changed.connect(_queue.unbind(2))
 	house.floors_shown.connect(_update_visibility)
+	house.exterior_changed.connect(_on_exterior_changed)
 	_queue()
 
 
@@ -130,6 +132,11 @@ func _stop_fade(label: Label3D) -> void:
 		label.remove_meta(&"fade")
 
 
+func _on_exterior_changed(on: bool) -> void:
+	_exterior = on
+	_update_visibility()
+
+
 func _update_visibility() -> void:
 	for label in _labels.values():
-		label.visible = house.is_floor_shown(label.get_meta(&"floor", 0))
+		label.visible = not _exterior and house.is_floor_shown(label.get_meta(&"floor", 0))
