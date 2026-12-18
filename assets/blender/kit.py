@@ -266,7 +266,7 @@ def mesh_part(mat, verts, faces, smooth=True):
     return part
 
 
-def lathe(mat, x, y, z, profile, sides=28, smooth=True):
+def lathe(mat, x, y, z, profile, sides=28, smooth=True, caps=True):
     """Spins a side view, a list of (radius, height) from bottom to top, round an upright axis.
     Good for vases, pots, turned legs, bowls and lamp bases."""
     verts, faces = [], []
@@ -278,8 +278,9 @@ def lathe(mat, x, y, z, profile, sides=28, smooth=True):
         for i in range(sides):
             a, b = ring * sides + i, ring * sides + (i + 1) % sides
             faces.append((a, b, b + sides, a + sides))
-    faces.append(tuple(reversed(range(sides))))
-    faces.append(tuple(range(len(verts) - sides, len(verts))))
+    if caps:
+        faces.append(tuple(reversed(range(sides))))
+        faces.append(tuple(range(len(verts) - sides, len(verts))))
     return mesh_part(mat, verts, faces, smooth)
 
 

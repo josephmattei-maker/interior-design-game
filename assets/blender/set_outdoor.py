@@ -252,12 +252,17 @@ def pool():
 
 
 def hot_tub():
-    lathe("walnut", 0, 0, 0, [(0.92, 0), (0.95, 0.72)], 8, False)
-    lathe("white", 0, 0, 0.72, [(0.98, 0), (0.96, 0.07), (0.78, 0.07), (0.72, -0.14)], 40)
-    lathe("water", 0, 0, 0.66, [(0.76, 0), (0.76, 0.06)], 40)
-    for i in range(130):
-        a, r = i * 2.4, 0.68 * math.sqrt(random.random())
-        ball("white", math.cos(a) * r, math.sin(a) * r, 0.722, random.uniform(0.012, 0.045), None, 0.012)
+    # The wall and rim are open rings: a lid across either would fight with the water for the
+    # same spot and show through it in patches.
+    lathe("walnut", 0, 0, 0, [(0.92, 0), (0.95, 0.72)], 8, False, False)
+    lathe("white", 0, 0, 0.72, [(0.98, 0), (0.96, 0.07), (0.78, 0.07), (0.72, -0.14), (0.98, 0)], 40, True, False)
+    lathe("water", 0, 0, 0.66, [(0.76, 0), (0.76, 0.05)], 40)
+    # A few small bubbles round each of the four jets.
+    for jet in range(4):
+        x, y = math.cos(jet * math.pi / 2 + 0.8) * 0.48, math.sin(jet * math.pi / 2 + 0.8) * 0.48
+        for i in range(9):
+            a, r = i * 2.4, 0.13 * math.sqrt(i / 9)
+            ball("white", x + math.cos(a) * r, y + math.sin(a) * r, 0.71, 0.026 - i * 0.0018, None, 0.008)
 
 
 def swing():

@@ -1,4 +1,4 @@
-# The see-through preview of what a tool is about to do.
+# The preview of what a tool is about to do: see-through shapes, and models washed in a colour.
 class_name HouseGhost
 extends Node3D
 
@@ -61,11 +61,15 @@ func _add_model(object: PlacedObject, allowed: bool, alone: bool) -> void:
 	Surfaces.dress(node)
 	node.transform = things.transform_of(object, house.shown_floor)
 	node.position.y -= position.y
+	things.fit_stairs(node, item, house.shown_floor)
 	add_child(node)
 	var tint := _material(look.valid_color if allowed else look.invalid_color)
+	# The wall is not cut until a door or window is down, so its wash shows through the wall.
+	if item.placement_type == ItemDef.PlacementType.IN_WALL:
+		tint.no_depth_test = true
+		tint.render_priority = 1
 	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		mesh.material_overlay = tint
-		mesh.transparency = 0.25
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if not alone:
 		return

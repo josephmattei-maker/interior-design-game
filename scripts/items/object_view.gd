@@ -142,7 +142,7 @@ func _on_objects_changed(floor_index: int, ids: Array[int]) -> void:
 		if _nodes.has(id):
 			var node := _nodes[id]
 			node.position = target.origin
-			_fit_stairs(node, Catalog.get_item(object.item_id), floor_index)
+			fit_stairs(node, Catalog.get_item(object.item_id), floor_index)
 			if node.get_meta(&"tint") != object.tint:
 				Tinting.apply(node, object.tint)
 				node.set_meta(&"tint", object.tint)
@@ -156,7 +156,7 @@ func _on_objects_changed(floor_index: int, ids: Array[int]) -> void:
 
 ## Stretches stairs to the height of the story they climb, so they meet the floor above even when
 ## the walls are made taller or lower.
-func _fit_stairs(node: Node3D, item: ItemDef, floor_index: int) -> void:
+func fit_stairs(node: Node3D, item: ItemDef, floor_index: int) -> void:
 	if not item.stairs:
 		return
 	var want := (house.wall_height(floor_index) + house.look.floor_thickness) / Stairs.MODEL_RISE
@@ -179,7 +179,7 @@ func _add(object: PlacedObject, floor_index: int, target: Transform3D, delay: fl
 	node.set_meta(&"tint", object.tint)
 	node.transform = target
 	node.set_meta(&"floor", floor_index)
-	_fit_stairs(node, item, floor_index)
+	fit_stairs(node, item, floor_index)
 	add_child(node)
 	_nodes[object.id] = node
 	if item.light_energy > 0.0 and _lights < light_limit:
