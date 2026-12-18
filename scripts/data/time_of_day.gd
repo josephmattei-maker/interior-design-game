@@ -11,6 +11,11 @@ extends Resource
 @export var ambient_energy: float = 0.9
 @export var sky_top := Color(0.33, 0.52, 0.78)
 @export var sky_horizon := Color(0.78, 0.82, 0.86)
+@export var cloud := Color(1.0, 0.95, 0.82)
+## The colour distance fades to.
+@export var haze := Color(0.62, 0.72, 0.66)
+## The nearest mountains.
+@export var mountain := Color(0.24, 0.36, 0.44)
 @export var exposure: float = 1.05
 @export var glow: float = 0.3
 ## How much stronger or weaker lamps are than by day.

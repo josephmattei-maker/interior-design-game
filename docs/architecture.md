@@ -212,6 +212,10 @@ Note for later tickets: some keys overlap (Ctrl+scroll and scroll, Ctrl+D and D,
 | `verge_width`, `pavement_width`, `road_width`, `places` | WorldLayout | 1.5, 2, 7 | The street and where neighbours stand |
 | `BUMP_HEIGHT`, `HILL_HEIGHT`, `BLEND` | `scripts/world/terrain.gd` | 0.55, 9, 4 | How bumpy the ground is |
 | `near_density`, `far_density`, `lawn_height`, `wild_height` | Grass | 3, 0.45, 0.075, 0.3 | How thick and tall the grass is |
+| `ranges`, `city_distance`, `city_angle` | `scripts/world/horizon.gd` | 520/800/1150 m, 470, 9 | Mountains and city |
+| `clear_air`, `haze_depth` | DayCycle | 45, 480 | Where the far haze starts and how deep it is |
+| `sky_top`, `sky_horizon`, `cloud`, `haze`, `mountain` | `data/time_*.tres` | | Painted colours for each time of day |
+| `tree_count`, `far_tree_count`, `bush_count`, `rock_count` | Scenery | 150, 2200, 220, 90 | How much countryside is planted |
 | `play_save_seconds` | ClientMode | 20 | How often play time is written down |
 | `IN_SECONDS` / `OUT_SECONDS` | `scripts/ui/ui_fade.gd` | 0.16 / 0.12 | Menu and panel fades |
 | `rise`, `in_seconds`, `base_seconds`, `height_share` | Toast | 18, 0.22, 1.6, 0.42 | How popup messages move, last and where they sit |
@@ -244,6 +248,13 @@ Note for later tickets: some keys overlap (Ctrl+scroll and scroll, Ctrl+D and D,
 
 ## 8. Ticket journal (plain language, newest first)
 Written for Joseph to read. One entry per completed ticket, added in the same commit as the work. Keep it short and avoid jargon; explain any term you must use.
+
+### [Extra] Painted look and the suburban street: 2026-12-18
+- **New sky, light and haze** for day, sunset and night, with painted clouds, three mountain ranges and a city down the road.
+- **New trees, bushes and rocks** with painted colours (pines, birches, broadleaf, autumn). They are modelled in code (`scripts/world/flora.gd`).
+- **Neighbour houses** with porches, garages and picket fences stand on plots you have not filled. Their windows light up in the evening.
+- **Golden grass.** The far haze now stays on at every graphics preset; the Haze option only thickens it.
+- Medium preset measured at about 12 ms a frame (over 60 fps) on your card.
 
 ### [Extra] The road, the neighbourhood and the ground: 2026-12-18
 - **Your land starts against a road** and can only grow away from it (`road_row` in `data/lot_settings.tres`). Plots already in that spot keep working.

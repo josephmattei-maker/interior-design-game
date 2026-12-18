@@ -128,9 +128,9 @@ func _light(v: Dictionary) -> void:
 	RenderingServer.directional_soft_shadow_filter_set_quality(softness)
 	RenderingServer.positional_soft_shadow_filter_set_quality(softness)
 	sun.shadow_blur = v.sun_softness
-	env.fog_enabled = v.fog == 1
-	env.fog_light_color = Color(0.78, 0.84, 0.94)
-	env.fog_density = v.fog_density * 0.004
+	# The far haze is part of the look, so it stays on. The Haze choice thickens it.
+	env.fog_enabled = true
+	env.fog_density = 0.8 + (v.fog_density * 0.2 if v.fog == 1 else 0.0)
 	env.volumetric_fog_enabled = v.fog == 2
 	env.volumetric_fog_density = v.fog_density * 0.0025
 	env.volumetric_fog_albedo = Color(0.9, 0.92, 0.96)
@@ -145,8 +145,8 @@ func _image(v: Dictionary) -> void:
 	env.tonemap_white = v.white_point
 	env.adjustment_enabled = true
 	env.adjustment_brightness = v.brightness
-	env.adjustment_contrast = v.contrast
-	env.adjustment_saturation = v.saturation
+	env.adjustment_contrast = v.contrast * 1.04
+	env.adjustment_saturation = v.saturation * 1.14
 	env.glow_enabled = v.bloom
 	env.glow_strength = v.bloom_strength
 	env.glow_hdr_threshold = v.bloom_threshold

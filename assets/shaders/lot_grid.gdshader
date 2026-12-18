@@ -4,9 +4,9 @@ shader_type spatial;
 
 #include "res://assets/shaders/noise.gdshaderinc"
 
-uniform vec4 ground_color : source_color = vec4(0.30, 0.45, 0.16, 1.0);
+uniform vec4 ground_color : source_color = vec4(0.34, 0.42, 0.11, 1.0);
 // Dry patches fade towards this.
-uniform vec4 dry_color : source_color = vec4(0.52, 0.50, 0.27, 1.0);
+uniform vec4 dry_color : source_color = vec4(0.68, 0.49, 0.16, 1.0);
 // How much lighter every other tile is, like mowing stripes.
 uniform float mow_contrast = 0.09;
 // Alpha sets how faint the lines and the highlight are.

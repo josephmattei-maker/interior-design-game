@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://scripts/world/grass.gd" id="101_grass"]
 [ext_resource type="Script" path="res://scripts/world/road.gd" id="102_road"]
 [ext_resource type="Script" path="res://scripts/world/neighbors.gd" id="103_neighbors"]
+[ext_resource type="Script" path="res://scripts/world/horizon.gd" id="104_horizon"]
 [ext_resource type="Script" path="res://scripts/timelapse/timelapse.gd" id="97_film"]
 [ext_resource type="PackedScene" path="res://scenes/ui/stats_bar.tscn" id="20_stats"]
 [ext_resource type="Script" uid="uid://4ekijcedlu2h" path="res://scripts/lot/scenery.gd" id="21_scenery"]
@@ -168,11 +169,15 @@ lot = ExtResource("3_lot")
 
 [node name="Camera3D" type="Camera3D" parent="CameraRig" unique_id=459649751]
 
-[node name="DayCycle" type="Node" parent="." unique_id=343880148 node_paths=PackedStringArray("sun", "world", "things")]
+[node name="Horizon" type="Node3D" parent="."]
+script = ExtResource("104_horizon")
+
+[node name="DayCycle" type="Node" parent="." unique_id=343880148 node_paths=PackedStringArray("sun", "world", "things", "horizon")]
 script = ExtResource("30_day")
 sun = NodePath("../Sun")
 world = NodePath("../WorldEnvironment")
 things = NodePath("../Objects")
+horizon = NodePath("../Horizon")
 times = Array[ExtResource("38_tod")]([ExtResource("35_day"), ExtResource("36_gold"), ExtResource("37_night")])
 
 [node name="GraphicsApplier" type="Node" parent="." unique_id=1840348060 node_paths=PackedStringArray("world", "camera", "sun", "lens")]
@@ -403,4 +408,5 @@ sun = NodePath("../Sun")
 [connection signal="time_changed" from="DayCycle" to="AmbientLife" method="_on_time_changed"]
 [connection signal="time_changed" from="DayCycle" to="Soundscape" method="_on_time_changed"]
 [connection signal="time_changed" from="DayCycle" to="Road" method="_on_time_changed"]
+[connection signal="time_changed" from="DayCycle" to="Neighbors" method="_on_time_changed"]
 

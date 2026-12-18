@@ -14,9 +14,9 @@ const SHADER := preload("res://assets/shaders/leaves.gdshader")
 @export var flower_count: int = 2600
 @export var lawn_height: float = 0.075
 @export var wild_height: float = 0.3
-@export var lawn_colors: Array[Color] = [Color(0.36, 0.52, 0.17), Color(0.45, 0.57, 0.2)]
-@export var wild_colors: Array[Color] = [Color(0.45, 0.55, 0.18), Color(0.72, 0.62, 0.24),
-		Color(0.6, 0.6, 0.22)]
+@export var lawn_colors: Array[Color] = [Color(0.4, 0.51, 0.13), Color(0.54, 0.57, 0.15)]
+@export var wild_colors: Array[Color] = [Color(0.52, 0.53, 0.13), Color(0.91, 0.66, 0.2),
+		Color(0.77, 0.6, 0.17)]
 @export var flower_colors: Array[Color] = [Color(0.96, 0.93, 0.84), Color(0.98, 0.72, 0.18),
 		Color(0.66, 0.46, 0.82), Color(0.9, 0.38, 0.24)]
 @export var chunk_size: float = 16.0
