@@ -117,9 +117,12 @@ func toggle() -> void:
 
 func _show_if_free() -> void:
 	var on := _wanted and client.brief == null
-	if on and not visible:
-		_fill()
-	visible = on
+	if on:
+		if not visible:
+			_fill()
+		UiFade.open(self)
+	else:
+		UiFade.close(self)
 	_tab.visible = not _wanted and client.brief == null
 
 

@@ -11,7 +11,6 @@ static func to_text(data: HouseData) -> String:
 	var saved := _floor_to_dictionary(data, 0)
 	saved.version = VERSION
 	saved.upper = _floor_to_dictionary(data, 1)
-	saved.dark_trim = data.dark_trim
 	saved.roof = Array(data.roof)
 	saved.wall_heights = Array(data.wall_heights)
 	return JSON.stringify(saved)
@@ -24,7 +23,6 @@ static func to_edit(data: HouseData, text: String) -> HouseEdit:
 	if not saved is Dictionary or saved.get("version") != VERSION:
 		return null
 	var edit := _floor_to_edit(data, 0, saved)
-	edit.set_trim(data, saved.get("dark_trim", false))
 	var roof := PackedStringArray(saved.get("roof", ["hip", "terracotta", "brick"]))
 	# Houses saved before roofs had a height are at normal height.
 	if roof.size() < 4:

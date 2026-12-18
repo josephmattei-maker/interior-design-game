@@ -18,7 +18,6 @@ signal fov_changed(value: float)
 @export var confirm_seconds: float = 4.0
 
 var _code := LineEdit.new()
-var _answer := Label.new()
 var _timer_label := Label.new()
 var _reset := Button.new()
 # True while the answer under the code box says items are unlocked.
@@ -43,9 +42,6 @@ func _ready() -> void:
 	redeem.focus_mode = Control.FOCUS_NONE
 	redeem.pressed.connect(_redeem)
 	line.add_child(redeem)
-	_answer.theme_type_variation = &"Caption"
-	_answer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	codes.add_child(_answer)
 	_timer_label.theme_type_variation = &"MoneyChip"
 	_timer_label.visible = false
 	codes.add_child(_timer_label)
@@ -139,7 +135,7 @@ func _process(delta: float) -> void:
 	# The message under the code box must not go on saying items are open once the time is up.
 	if _unlock_shown and left <= 0:
 		_unlock_shown = false
-		_answer.text = "The unlock ran out. Items are locked again."
+		Toast.say("The unlock ran out. Items are locked again.")
 	if _armed:
 		_elapsed += delta
 		if _elapsed > confirm_seconds:
@@ -150,10 +146,10 @@ func _redeem() -> void:
 	var look := CheatCodes.look_for(_code.text)
 	if not look.is_empty():
 		look_requested.emit(look)
-		_answer.text = "The look changed. To go back, use Reset all graphics under My presets."
+		Toast.say("The look changed. To go back, use Reset all graphics under My presets.")
 		_code.clear()
 		return
-	_answer.text = CheatCodes.redeem(_code.text, client)
+	Toast.say(CheatCodes.redeem(_code.text, client))
 	_unlock_shown = client.progress.unlock_seconds_left() > 0
 	_code.clear()
 
@@ -167,7 +163,7 @@ func _on_reset() -> void:
 	_disarm()
 	client.reset_account()
 	_unlock_shown = false
-	_answer.text = "Account reset. You start again with %s." % MoneyText.of(client.money())
+	Toast.say("Account reset. You start again with %s." % MoneyText.of(client.money()))
 
 
 func _disarm() -> void:

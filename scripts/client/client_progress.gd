@@ -46,6 +46,26 @@ func add_xp(amount: int) -> void:
 	_save()
 
 
+## Seconds the game has been played, counted since the career page arrived.
+func play_seconds() -> float:
+	return _stars.get_value("career", "play_seconds", 0.0)
+
+
+func add_play_seconds(seconds: float) -> void:
+	_stars.set_value("career", "play_seconds", play_seconds() + seconds)
+	_save()
+
+
+## Random clients finished. They are never met twice, so they are only counted.
+func random_jobs() -> int:
+	return _stars.get_value("career", "random_jobs", 0)
+
+
+func count_random_job() -> void:
+	_stars.set_value("career", "random_jobs", random_jobs() + 1)
+	_save()
+
+
 ## The plots bought so far, or an empty list on a first game.
 func plot_tiles() -> Array[Vector2i]:
 	var tiles: Array[Vector2i] = []

@@ -51,7 +51,6 @@ func _ready() -> void:
 		_layers.append(layer)
 	data.room_added.connect(_on_room_changed)
 	data.room_removed.connect(_on_room_changed)
-	data.trim_changed.connect(_on_trim_changed)
 	data.heights_changed.connect(_on_heights_changed)
 	data.walls_changed.connect(func(_floor: int, _edges: Array) -> void: _queue_update())
 	# Doors and windows cut holes.
@@ -80,18 +79,7 @@ func is_exterior() -> bool:
 
 ## The colour of the strip on top of walls.
 func _cap_color() -> Color:
-	return look.dark_cap_color if data.dark_trim else look.cap_color
-
-
-func _on_trim_changed(_dark: bool) -> void:
-	# Runs and posts are kept by their look, and the cap colour is part of it.
-	for run in _runs.values():
-		run.queue_free()
-	for post in _posts.values():
-		post.queue_free()
-	_runs.clear()
-	_posts.clear()
-	_queue_update()
+	return look.cap_color
 
 
 # Taller or shorter walls move everything above them, so floors are laid again.

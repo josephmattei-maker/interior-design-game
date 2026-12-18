@@ -151,13 +151,6 @@ func set_snapping(on: bool) -> void:
 		snapping_changed.emit(on)
 
 
-## Switches the wall caps between white and dark, as an edit that can be undone.
-func set_dark_trim(dark: bool) -> void:
-	var edit := HouseEdit.new(active_floor)
-	edit.set_trim(data, dark)
-	history.commit(edit)
-
-
 ## Changes the roof shape, covering and chimney, as an edit that can be undone.
 func set_roof(options: PackedStringArray) -> void:
 	var edit := HouseEdit.new(active_floor)

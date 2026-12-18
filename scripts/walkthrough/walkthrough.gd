@@ -7,8 +7,6 @@ extends Node3D
 
 ## Walkthrough mode began or ended.
 signal active_changed(on: bool)
-## Something to tell the player, such as why a walk could not start.
-signal message(text: String)
 ## A walk round the neighborhood ended at this spot on the street.
 signal street_left(spot: Vector2)
 
@@ -163,9 +161,8 @@ func start() -> void:
 		return
 	var spawn := _find_spawn()
 	if spawn.is_empty():
-		message.emit("Build a room first, then take a walk through it.")
+		Toast.say("Build a room first, then take a walk through it.")
 		await get_tree().create_timer(notice_seconds + 1.0).timeout
-		message.emit("")
 		return
 	_busy = true
 	await _fade_to(1.0)

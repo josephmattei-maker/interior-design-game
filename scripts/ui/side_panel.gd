@@ -3,12 +3,13 @@
 # the bottom.
 extends PanelContainer
 
-## The categories, gathered into three groups so only a few show at a time.
+## The categories, gathered into four tabs so only a few show at a time.
 const GROUPS: Dictionary[String, Array] = {
-	"Build": ["Rooms", "Walls", "Doors and windows", "Stairs", "Floors", "Wall styles", "Colours", "Roof"],
-	"Furnish": ["Furniture", "Bedroom", "Kitchen", "Bathroom", "Lighting", "Electronics",
-			"Small props", "Decor", "Hobbies", "Pets and kids"],
-	"Outside": ["Plants", "Garden", "Outdoor", "Alternative rooms"],
+	"Structure": ["Rooms", "Walls", "Doors and windows", "Stairs", "Floors", "Roof"],
+	"Furniture": ["Furniture", "Bedroom", "Kitchen", "Bathroom", "Lighting", "Electronics",
+			"Small props", "Decor", "Plants", "Hobbies", "Pets and kids"],
+	"Outdoor": ["Garden", "Outdoor", "Alternative rooms"],
+	"Colors": ["Wall styles", "Paint"],
 }
 const STYLE_SHADER := preload("res://assets/shaders/swatch.gdshader")
 const ERASER_ICON := preload("res://assets/icons/eraser.svg")
@@ -31,7 +32,7 @@ const ERASER_ICON := preload("res://assets/icons/eraser.svg")
 @export var hover_seconds: float = 0.12
 
 var _category := "Rooms"
-var _group := "Build"
+var _group := "Structure"
 var _selected: StringName
 var _tiles: Array[ItemTile] = []
 var _tabs: Dictionary[String, Button] = {}
@@ -47,13 +48,14 @@ var _palette := ColourPalette.new()
 var _roof_panel := RoofPanel.new()
 var _height_panel := HeightPanel.new()
 var _note := Label.new()
+var _list := VBoxContainer.new()
 var _wallet := Label.new()
 var _level := Label.new()
 # The premium item the player has clicked once and must click again to buy.
 var _title := Label.new()
 var _example := Button.new()
 var _snap := Button.new()
-var _trim := Button.new()
+
 var _half := Button.new()
 var _names := Button.new()
 
@@ -91,7 +93,7 @@ func _ready() -> void:
 	for side: StringName in [&"margin_top", &"margin_left"]:
 		margin.add_theme_constant_override(side, 6)
 	scroll.add_child(margin)
-	var list := VBoxContainer.new()
+	var list := _list
 	margin.add_child(list)
 	_grid.add_theme_constant_override(&"h_separation", 8)
 	_grid.add_theme_constant_override(&"v_separation", 8)
@@ -115,17 +117,24 @@ func _ready() -> void:
 	_add_footer(column)
 	resized.connect(_fit_columns)
 	_show_category(_category)
+	# The panel fades back in whenever the interface returns, from a walk or from the menu.
+	var layer := get_parent() as CanvasLayer
+	layer.visibility_changed.connect(func() -> void:
+			if layer.visible:
+				_fade_in(self))
 
 
-## The name of the panel, the money, and the search box.
+func _fade_in(control: Control) -> void:
+	control.visible = false
+	UiFade.open(control)
+
+
+## The money, the level and the search box. The tabs below say what the panel is for.
 func _add_header(column: VBoxContainer) -> void:
 	var heading := HBoxContainer.new()
+	heading.add_theme_constant_override(&"separation", 6)
+	heading.alignment = BoxContainer.ALIGNMENT_END
 	column.add_child(heading)
-	var name_label := Label.new()
-	name_label.text = "Build"
-	name_label.theme_type_variation = &"Title"
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	heading.add_child(name_label)
 	_wallet.theme_type_variation = &"MoneyChip"
 	_wallet.tooltip_text = "Money from finished client jobs. Spend it on premium items."
 	_wallet.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -268,7 +277,7 @@ func _add_footer(column: VBoxContainer) -> void:
 	grid.add_theme_constant_override(&"v_separation", 6)
 	column.add_child(grid)
 	for pair: Array in [[_half, "Half walls (V)"], [_names, "Room names (B)"],
-			[_trim, "Dark trim"], [_snap, "Snap to grid (N)"]]:
+			[_snap, "Snap to grid (N)"]]:
 		var toggle: Button = pair[0]
 		toggle.text = pair[1]
 		toggle.theme_type_variation = &"Chip"
@@ -280,8 +289,7 @@ func _add_footer(column: VBoxContainer) -> void:
 	_half.toggled.connect(house.set_inner_half_walls)
 	_names.button_pressed = labels.always
 	_names.toggled.connect(labels.set_always)
-	_trim.toggled.connect(controller.set_dark_trim)
-	controller.data.trim_changed.connect(_trim.set_pressed_no_signal)
+
 	_snap.button_pressed = controller.snapping
 	_snap.toggled.connect(controller.set_snapping)
 	var row := _row(column)
@@ -315,7 +323,9 @@ func _show_category(category: String) -> void:
 		if GROUPS[group].has(category):
 			_show_group(group)
 	_tabs[category].button_pressed = true
-	if category == "Colours":
+	if is_node_ready() and is_visible_in_tree():
+		_fade_in(_list)
+	if category == "Paint":
 		controller.use_colour(_palette.color)
 	else:
 		controller.stop_colouring()
@@ -332,11 +342,11 @@ func _fill() -> void:
 		tile.queue_free()
 	_tiles.clear()
 	var wanted := _search.text.strip_edges().to_lower()
-	var colours := _category == "Colours" and wanted.is_empty()
+	var colours := _category == "Paint" and wanted.is_empty()
 	var roofing := _category == "Roof" and wanted.is_empty()
 	colours = colours or roofing
 	_grid.visible = not colours
-	_palette.visible = colours and _category == "Colours"
+	_palette.visible = colours and _category == "Paint"
 	_roof_panel.visible = roofing
 	_height_panel.visible = _category == "Walls" and wanted.is_empty()
 	_show_heights()
@@ -449,16 +459,15 @@ func _choose(tile: ItemTile) -> void:
 func _try_to_buy(tile: ItemTile) -> void:
 	var item := tile.item
 	if client.level() < client.item_level(item):
-		_note.text = "%s opens at level %d." % [item.display_name, client.item_level(item)]
+		Toast.say("%s opens at level %d." % [item.display_name, client.item_level(item)])
 		return
 	if client.money() < client.unlock_cost(item):
-		_note.text = "%s costs %s and you have %s. Finish client jobs to earn more." % [
-				item.display_name, MoneyText.of(client.unlock_cost(item)), MoneyText.of(client.money())]
+		Toast.say("%s costs %s and you have %s. Finish client jobs to earn more." % [
+				item.display_name, MoneyText.of(client.unlock_cost(item)), MoneyText.of(client.money())])
 		return
-	_note.text = ""
 	tile.ask_to_buy(client.unlock_cost(item), func() -> void:
 			if client.buy(item):
-				_note.text = "Bought %s. It is yours now." % item.display_name)
+				Toast.say("Bought %s. It is yours now." % item.display_name))
 
 
 func _select(key: StringName) -> void:

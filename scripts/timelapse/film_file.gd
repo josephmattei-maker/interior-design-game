@@ -29,7 +29,6 @@ static func _pack(edit: HouseEdit) -> Dictionary:
 			"tiles": [_each(edit._tiles_before, _tile), _each(edit._tiles_after, _tile)],
 			"walls": [_each(edit._walls_before, _wall), _each(edit._walls_after, _wall)],
 			"objects": [_each(edit._objects_before, _object), _each(edit._objects_after, _object)],
-			"trim": [edit._trim_before, edit.trim],
 			"roof": [edit._roof_before, edit.roof],
 			"heights": [edit._heights_before, edit.wall_heights],
 			"upper": _pack(edit.upper) if edit.upper != null else {}}
@@ -46,8 +45,6 @@ static func _unpack(saved: Dictionary) -> HouseEdit:
 	for key: int in saved.objects[0]:
 		edit._objects_before[key] = _to_object(saved.objects[0][key])
 		edit._objects_after[key] = _to_object(saved.objects[1][key])
-	edit._trim_before = saved.trim[0]
-	edit.trim = saved.trim[1]
 	edit._roof_before = saved.roof[0]
 	edit.roof = saved.roof[1]
 	edit._heights_before = saved.heights[0]

@@ -19,7 +19,7 @@ const ACTIONS := [
 	["toggle_view", "Interior or exterior view"], ["toggle_half_walls", "Half walls inside the house on or off"], ["toggle_room_names", "Room names on or off"], ["toggle_grid", "Ground grid on or off"],
 	["toggle_help", "This list"], ["save", "Save the house"], ["floor_up", "Go upstairs"], ["floor_down", "Go downstairs"], ["time_of_day", "Day, sunset or night"],
 	["toggle_lens", "Miniature lens blur on or off"], ["toggle_interface", "Hide or show the panels"],
-	["take_photo", "Save a photo to your Pictures folder"], ["toggle_walkthrough", "Walk through the house, or the street from the neighborhood (again to leave)"], ["toggle_neighborhood", "Zoom out to the neighborhood street (again to leave)"], ["interact", "While walking: use what you look at, such as doors, a record player or the mailbox"], ["skateboard", "While walking: hop on or off the skateboard"], ["toggle_sound", "Sound on or off"], ["snap_rotation", "Hold on the slider: snap to the corners"],
+	["take_photo", "Save a photo to your Pictures folder"], ["toggle_walkthrough", "Walk through the house, or the street from the neighborhood (again to leave)"], ["toggle_neighborhood", "Zoom out to the neighborhood street (again to leave)"], ["interact", "While walking: use what you look at, such as doors, a record player or the mailbox"], ["skateboard", "While walking: hop on or off the skateboard"], ["toggle_sound", "Sound on or off"],
 ]
 ## Things the Input Map cannot say.
 const MOUSE_LINES := [
@@ -49,16 +49,18 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_help") \
-			or (visible and event.is_action_pressed(&"cancel")):
+			or (visible and not UiFade.is_closing(self) and event.is_action_pressed(&"cancel")):
 		toggle()
 		get_viewport().set_input_as_handled()
 
 
 func toggle() -> void:
-	visible = not visible
+	if visible and not UiFade.is_closing(self):
+		UiFade.close(self)
+		return
 	# Keys can be rebound in the settings, so the list is read again each time.
-	if visible:
-		_fill()
+	_fill()
+	UiFade.open(self)
 
 
 func _fill() -> void:

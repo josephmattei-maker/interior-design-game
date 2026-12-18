@@ -34,10 +34,9 @@ Main (Node)
   CameraRig               pivot on the ground, scripts/camera/camera_rig.gd
     Camera3D              narrow-lens camera on an arm
   UI (CanvasLayer)        on-screen controls
-    RotationBar           the bottom slider, scenes/ui/rotation_slider.tscn
     SidePanel             tabs, search and tiles, scenes/ui/side_panel.tscn
     ShortcutsPanel        every key, F1, scenes/ui/shortcuts_panel.tscn
-    HintBar               one line of help, scenes/ui/hint_bar.tscn
+    HintBar               one line of help about the tool in hand, scenes/ui/hint_bar.tscn
     StatsBar              floor area, rooms and wall length, scenes/ui/stats_bar.tscn
 ```
 
@@ -205,8 +204,9 @@ Note for later tickets: some keys overlap (Ctrl+scroll and scroll, Ctrl+D and D,
 | `fov_degrees` | CameraRig | 20 | Lens: smaller is flatter, larger has more perspective |
 | `rotate_step_degrees` | CameraRig | 45 | Turn per key press or Ctrl+scroll notch |
 | `rotate_smoothing` | CameraRig | 12 | Higher turns faster |
-| `first_corner_degrees` / `corner_step_degrees` | Slider in rotation_slider.tscn | 45 / 90 | Where Shift snaps |
-| Slider size and look | `scenes/ui/rotation_slider.tscn` | 600 wide, dark rounded bar | Appearance |
+| `play_save_seconds` | ClientMode | 20 | How often play time is written down |
+| `IN_SECONDS` / `OUT_SECONDS` | `scripts/ui/ui_fade.gd` | 0.16 / 0.12 | Menu and panel fades |
+| `rise`, `in_seconds`, `base_seconds`, `height_share` | Toast | 18, 0.22, 1.6, 0.42 | How popup messages move, last and where they sit |
 | `key_pan_speed` | CameraRig | 0.8 | WASD/arrow speed in screen heights per second |
 | `pan_margin` | CameraRig | 4 | How far past the lot edge you can pan, in meters |
 | `pan_smoothing` | CameraRig, Neighborhood | 10 | Higher follows drag, keys and F faster |
@@ -236,6 +236,13 @@ Note for later tickets: some keys overlap (Ctrl+scroll and scroll, Ctrl+D and D,
 
 ## 8. Ticket journal (plain language, newest first)
 Written for Joseph to read. One entry per completed ticket, added in the same commit as the work. Keep it short and avoid jargon; explain any term you must use.
+
+### [Extra] Interface rework: 2026-12-18
+- **Side panel:** no title; four tabs, Structure, Furniture, Outdoor and Colors (Wall styles and Paint). Plants moved to Furniture.
+- **Gone:** the bottom rotate slider (turn with Q and E or Ctrl+scroll), the Dark trim switch, the Arch wall item (old saves that use it still load) and the Street button in the top bar.
+- **Menu:** "Free build" is now "My home". A new Career page shows your level, clients completed and time played (counted from today).
+- **Messages** now rise into the middle of the screen (`scripts/ui/toast.gd`). Menus and panels fade in and out (`scripts/ui/ui_fade.gd`).
+- **Deleting a graphics preset** now asks: a Confirm delete button appears beside Delete.
 
 Entry template:
 

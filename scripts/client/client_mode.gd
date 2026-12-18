@@ -28,6 +28,8 @@ signal rewarded(items: Array[ItemDef])
 @export var progression: ProgressionRules = ProgressionRules.new()
 @export var client_folder := "res://data/clients/"
 @export var folder := "user://clients"
+## How often play time is written down.
+@export var play_save_seconds: float = 20.0
 
 var brief: ClientBrief
 var report: Dictionary
@@ -43,6 +45,8 @@ var _free_house := ""
 var _base_text := ""
 var _film := {}
 var _handed_in: Dictionary[StringName, bool] = {}
+# Play time not yet written to disk.
+var _unsaved_play := 0.0
 
 
 func _ready() -> void:
@@ -59,6 +63,32 @@ func _ready() -> void:
 	data.room_removed.connect(_queue.unbind(3))
 	data.walls_changed.connect(_queue.unbind(2))
 	data.objects_changed.connect(_queue.unbind(2))
+
+
+func _process(delta: float) -> void:
+	_unsaved_play += delta / maxf(Engine.time_scale, 0.001)
+	if _unsaved_play >= play_save_seconds:
+		_flush_play()
+
+
+func _exit_tree() -> void:
+	_flush_play()
+
+
+func _flush_play() -> void:
+	if progress != null and _unsaved_play > 0.0:
+		progress.add_play_seconds(_unsaved_play)
+		_unsaved_play = 0.0
+
+
+## Everything the career page shows.
+func play_seconds() -> float:
+	return progress.play_seconds() + _unsaved_play
+
+
+func jobs_completed() -> int:
+	return progress.random_jobs() + clients.filter(
+			func(client: ClientBrief) -> bool: return progress.stars(client) > 0).size()
 
 
 # The scene lists a few clients, and every other one in the folder joins them.
@@ -318,7 +348,9 @@ func submit() -> void:
 	var earned := progression.xp_for(handed_in, stars, best)
 	var level_before := level()
 	progress.add_xp(earned)
-	if not handed_in.random:
+	if handed_in.random:
+		progress.count_random_job()
+	else:
 		if not _film.edits.is_empty():
 			progress.keep_film(handed_in, _film.base, _film.edits)
 		progress.record(handed_in, stars)

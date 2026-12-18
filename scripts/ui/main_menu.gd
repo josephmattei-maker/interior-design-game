@@ -1,4 +1,4 @@
-# The menu over the game: choose free build or a client, the neighborhood, settings, or quit.
+# The menu over the game: choose your home or a client, your career, the neighborhood, settings, or quit.
 # Escape with nothing in hand brings it back as the pause menu, and so does Escape on a walk.
 class_name MainMenu
 extends Control
@@ -44,13 +44,13 @@ func _ready() -> void:
 
 
 func open() -> void:
-	show()
+	UiFade.open(self)
 	_show_home()
 
 
 func close() -> void:
 	_started = true
-	hide()
+	UiFade.close(self)
 
 
 ## Opens over a walk. The rest of the interface stays away; `leave` goes back to building.
@@ -96,7 +96,7 @@ func _on_settings_closed() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible:
+	if not visible or UiFade.is_closing(self):
 		return
 	if event.is_action_pressed(&"cancel") and _started:
 		close()
@@ -112,10 +112,11 @@ func _show_home() -> void:
 	_clear("House Builder", "Build a home you love.")
 	if _started:
 		_button("Back to building", true).pressed.connect(close)
-	_button("Free build", not _started).pressed.connect(func() -> void:
+	_button("My home", not _started).pressed.connect(func() -> void:
 			client.leave()
 			close())
 	_button("Client work").pressed.connect(_show_clients)
+	_button("Career").pressed.connect(_show_career)
 	_button("Shop").pressed.connect(func() -> void:
 			close()
 			shop.open())
@@ -124,7 +125,7 @@ func _show_home() -> void:
 			(get_node(neighborhood_path) as Neighborhood).start())
 	_button("Settings").pressed.connect(func() -> void:
 			close()
-			settings.show())
+			UiFade.open(settings))
 	_button("Quit").pressed.connect(func() -> void:
 			client.keep()
 			get_tree().quit())
@@ -138,11 +139,44 @@ func _show_pause() -> void:
 			_end_pause()
 			leave.call())
 	_button("Settings").pressed.connect(func() -> void:
-			hide()
-			settings.show())
+			UiFade.close(self)
+			UiFade.open(settings))
 	_button("Quit").pressed.connect(func() -> void:
 			client.keep()
 			get_tree().quit())
+
+
+## Time played, jobs done and the level reached.
+func _show_career() -> void:
+	_clear("Career", "Your work so far.")
+	var level := client.level()
+	var next := client.xp_for_next_level()
+	var minutes := int(client.play_seconds() / 60.0)
+	_stat("Current level", str(level))
+	_stat("Experience", "Top level reached" if next == 0 \
+			else "%d of %d to level %d" % [client.xp_in_level(), next, level + 1])
+	_stat("Clients completed", str(client.jobs_completed()))
+	_stat("Time played", "%d h %02d min" % [minutes / 60, minutes % 60] if minutes >= 60 \
+			else "%d min" % minutes)
+	_button("Back").pressed.connect(_show_home)
+
+
+func _stat(title: String, value: String) -> void:
+	var card := PanelContainer.new()
+	card.theme_type_variation = &"Card"
+	_column.add_child(card)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 16)
+	card.add_child(row)
+	var name_label := Label.new()
+	name_label.text = title
+	name_label.theme_type_variation = &"Body"
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(name_label)
+	var value_label := Label.new()
+	value_label.text = value
+	value_label.theme_type_variation = &"Heading"
+	row.add_child(value_label)
 
 
 func _show_clients() -> void:
@@ -239,6 +273,10 @@ func _show_rolled(shown: VBoxContainer, brief: ClientBrief) -> void:
 
 
 func _clear(title: String, subtitle: String) -> void:
+	# A new page fades in, the same way the menu itself does.
+	if visible and is_inside_tree():
+		_column.visible = false
+		UiFade.open(_column)
 	_column.custom_minimum_size.x = 420
 	for child in _column.get_children():
 		_column.remove_child(child)

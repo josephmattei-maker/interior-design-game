@@ -51,7 +51,7 @@ func _ready() -> void:
 	done.text = "Done"
 	done.theme_type_variation = &"Primary"
 	done.focus_mode = Control.FOCUS_NONE
-	done.pressed.connect(hide)
+	done.pressed.connect(UiFade.close.bind(self))
 	column.add_child(done)
 	client.wallet_changed.connect(func(_money: int) -> void: _fill())
 	client.xp_gained.connect(func(_amount: int, _level: int, _up: bool) -> void: _fill())
@@ -59,14 +59,14 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed(&"cancel"):
-		hide()
+		UiFade.close(self)
 		get_viewport().set_input_as_handled()
 
 
 func open() -> void:
 	_search.text = ""
 	_category = ""
-	show()
+	UiFade.open(self)
 	_fill()
 
 

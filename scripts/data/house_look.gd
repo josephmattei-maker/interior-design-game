@@ -10,7 +10,6 @@ extends Resource
 ## The white strip on top of every wall.
 @export var cap_height: float = 0.1
 @export var cap_color := Color(0.98, 0.97, 0.95)
-@export var dark_cap_color := Color(0.17, 0.18, 0.21)
 ## A new room drops into place from this high.
 @export var drop_height: float = 0.5
 @export var drop_seconds: float = 0.28

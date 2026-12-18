@@ -96,8 +96,6 @@ func _build_prompt() -> void:
 
 
 func _process(_delta: float) -> void:
-	if Time.get_ticks_msec() < _refused_until:
-		return
 	_price.visible = false
 	if not _active or _prompt.visible:
 		return
@@ -138,9 +136,7 @@ func _open(tile: Vector2i) -> void:
 	_yes.disabled = client.money() < cost
 	_prompt.visible = true
 	_prompt.reset_size()
-	var screen := get_viewport().get_visible_rect().size
-	_prompt.position = (get_viewport().get_mouse_position() + Vector2(14, 14)) \
-			.clamp(Vector2.ZERO, screen - _prompt.size)
+	_prompt.position = ((get_viewport().get_visible_rect().size - _prompt.size) / 2.0).round()
 	ground.show_plots(client.plots, true, tile)
 
 
@@ -160,7 +156,7 @@ func _refresh() -> void:
 
 
 func _on_refused() -> void:
-	_price.text = "That ground is not yours yet. Open Land in the menu to buy it."
-	_price.visible = true
-	_price.position = get_viewport().get_mouse_position() + Vector2(18, 18)
+	# A drag over unowned ground refuses many times in a row; once is enough to say it.
+	if Time.get_ticks_msec() >= _refused_until:
+		Toast.say("That ground is not yours yet. Use Land in the top bar to buy it.")
 	_refused_until = Time.get_ticks_msec() + 2500

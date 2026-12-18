@@ -45,11 +45,6 @@ func wall_after(data: HouseData, edge: Vector3i) -> HouseWall:
 var upper: HouseEdit
 
 
-## The wall cap choice this edit sets: 0 leaves it alone, 1 white, 2 dark.
-var trim := 0
-var _trim_before := 0
-
-
 ## The roof options this edit sets, or empty to leave the roof alone.
 var roof := PackedStringArray()
 var _roof_before := PackedStringArray()
@@ -72,12 +67,6 @@ func set_wall_heights(data: HouseData, heights: PackedFloat32Array) -> void:
 	wall_heights = heights
 
 
-## Plans a change of wall cap colour.
-func set_trim(data: HouseData, dark: bool) -> void:
-	_trim_before = 2 if data.dark_trim else 1
-	trim = 2 if dark else 1
-
-
 ## True if this edit sets an object down somewhere.
 func places_objects() -> bool:
 	return _objects_after.values().any(func(object: PlacedObject) -> bool: return object != null)
@@ -98,8 +87,6 @@ func leaves(plots: Plots) -> bool:
 
 
 func is_empty() -> bool:
-	if trim != 0 and trim != _trim_before:
-		return false
 	if not roof.is_empty() and roof != _roof_before:
 		return false
 	if not wall_heights.is_empty() and wall_heights != _heights_before:
@@ -111,8 +98,6 @@ func is_empty() -> bool:
 
 
 func apply(data: HouseData) -> void:
-	if trim != 0:
-		data.set_dark_trim(trim == 2)
 	if not roof.is_empty():
 		data.set_roof(roof)
 	if not wall_heights.is_empty():
@@ -125,8 +110,6 @@ func apply(data: HouseData) -> void:
 
 
 func revert(data: HouseData) -> void:
-	if trim != 0:
-		data.set_dark_trim(_trim_before == 2)
 	if not roof.is_empty():
 		data.set_roof(_roof_before)
 	if not wall_heights.is_empty():

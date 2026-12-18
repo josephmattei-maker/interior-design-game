@@ -15,3 +15,4 @@ category = "Walls"
 placement_type = 7
 price = 180
 material_sound = 4
+retired = true

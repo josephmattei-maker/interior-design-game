@@ -30,6 +30,8 @@ var category: String = "Furniture"
 ## Rooms containing this item count as these types, for example "bedroom".
 @export var room_type_tags: Array[StringName] = []
 @export var unlocked: bool = true
+## Kept only so older saved houses still load; it is not offered to build with or buy.
+@export var retired := false
 ## What it costs to buy this item with client money before it can be used. 0 means free.
 @export var premium: int = 0
 ## Flat things like rugs lie under furniture and never block it.

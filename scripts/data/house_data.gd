@@ -10,8 +10,6 @@ signal walls_changed(floor_index: int, edges: Array[Vector3i])
 ## Objects were added or replaced, or removed.
 signal objects_changed(floor_index: int, ids: Array[int])
 
-## The trim on top of every wall changed.
-signal trim_changed(dark: bool)
 ## The roof shape, covering or chimney changed.
 signal roof_changed
 ## The wall height of a story changed.
@@ -58,14 +56,6 @@ func set_wall_heights(heights: PackedFloat32Array) -> void:
 		heights_changed.emit()
 
 
-## Dark wall caps instead of white ones.
-var dark_trim := false
-
-
-func set_dark_trim(dark: bool) -> void:
-	if dark != dark_trim:
-		dark_trim = dark
-		trim_changed.emit(dark)
 
 
 ## True if a cell is inside the house: it has a floor and is not an outdoor area.

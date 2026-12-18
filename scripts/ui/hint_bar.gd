@@ -1,4 +1,4 @@
-# The line of help in the top-left corner.
+# The line of help about the tool in hand, in the bottom-left corner.
 extends PanelContainer
 
 @onready var _label: Label = $Text

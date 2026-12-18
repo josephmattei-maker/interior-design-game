@@ -130,7 +130,7 @@ func _reset_graphics() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and not _keys.waiting and event.is_action_pressed(&"cancel"):
-		hide()
+		UiFade.close(self)
 		get_viewport().set_input_as_handled()
 
 
@@ -151,7 +151,7 @@ func _build() -> void:
 	done.theme_type_variation = &"Primary"
 	done.custom_minimum_size.x = 120
 	done.focus_mode = Control.FOCUS_NONE
-	done.pressed.connect(hide)
+	done.pressed.connect(UiFade.close.bind(self))
 	heading.add_child(done)
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override(&"separation", 18)

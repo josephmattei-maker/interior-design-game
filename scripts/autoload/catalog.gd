@@ -25,14 +25,14 @@ func has_tag(item: ItemDef, text: String) -> bool:
 	return TAGS.matches(item.id, text)
 
 
-## Every item, in file name order.
+## Every item on offer, in file name order.
 func all_items() -> Array[ItemDef]:
-	return _items
+	return _items.filter(func(item: ItemDef) -> bool: return not item.retired)
 
 
 ## Items in one category, in file name order.
 func get_by_category(category: String) -> Array[ItemDef]:
-	return _items.filter(func(item: ItemDef) -> bool: return item.category == category)
+	return all_items().filter(func(item: ItemDef) -> bool: return item.category == category)
 
 
 func _load_items() -> void:

@@ -10,7 +10,6 @@ signal reset_requested
 const NAME_LIMIT := 24
 
 var _name := LineEdit.new()
-var _answer := Label.new()
 var _list := VBoxContainer.new()
 
 
@@ -28,8 +27,7 @@ func _ready() -> void:
 	line.add_child(_name)
 	var save := _button(line, "Save preset", _save)
 	save.theme_type_variation = &"Primary"
-	_answer.theme_type_variation = &"Caption"
-	saving.add_child(_answer)
+
 	var saved := _card("Your presets")
 	_list.add_theme_constant_override(&"separation", 8)
 	saved.add_child(_list)
@@ -37,7 +35,7 @@ func _ready() -> void:
 	_note(reset, "Puts every graphics option back to its first value. Your saved presets stay.")
 	var back := _button(reset, "Reset all graphics", func() -> void:
 			reset_requested.emit()
-			_answer.text = "Graphics are back to their first values.")
+			Toast.say("Graphics are back to their first values."))
 	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 
 
@@ -58,19 +56,32 @@ func show_presets(names: PackedStringArray) -> void:
 		row.add_child(label)
 		_button(row, "Use", func() -> void:
 				load_requested.emit(preset_name)
-				_answer.text = "Using %s." % preset_name)
-		_button(row, "Delete", func() -> void:
-				delete_requested.emit(preset_name)
-				_answer.text = "Deleted %s." % preset_name)
+				Toast.say("Using %s." % preset_name))
+		_add_delete(row, preset_name)
+
+
+# Delete only asks: a confirm button appears right after it, and that one deletes.
+func _add_delete(row: HBoxContainer, preset_name: String) -> void:
+	var ask := _button(row, "Delete", Callable())
+	var confirm := _button(row, "Confirm delete", func() -> void:
+			delete_requested.emit(preset_name)
+			Toast.say("Deleted %s." % preset_name))
+	confirm.theme_type_variation = &"Primary"
+	confirm.visible = false
+	ask.pressed.connect(func() -> void:
+			if confirm.visible:
+				UiFade.close(confirm)
+			else:
+				UiFade.open(confirm))
 
 
 func _save() -> void:
 	var preset_name := _name.text.strip_edges()
 	if preset_name.is_empty():
-		_answer.text = "Give the preset a name first."
+		Toast.say("Give the preset a name first.")
 		return
 	save_requested.emit(preset_name)
-	_answer.text = "Saved %s." % preset_name
+	Toast.say("Saved %s." % preset_name)
 	_name.clear()
 
 
@@ -79,7 +90,8 @@ func _button(parent: Control, text: String, pressed: Callable) -> Button:
 	button.text = text
 	button.theme_type_variation = &"Chip"
 	button.focus_mode = Control.FOCUS_NONE
-	button.pressed.connect(pressed)
+	if pressed.is_valid():
+		button.pressed.connect(pressed)
 	parent.add_child(button)
 	return button
 

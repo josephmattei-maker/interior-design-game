@@ -5,7 +5,6 @@
 [ext_resource type="Script" uid="uid://dd1grs6y8nv7s" path="res://scripts/camera/camera_rig.gd" id="4_cam"]
 [ext_resource type="Script" uid="uid://bk3s3il6udyuw" path="res://scripts/lot/lot_ground.gd" id="5_ground"]
 [ext_resource type="Script" uid="uid://cib2n7a8c4q8o" path="res://scripts/lighting/sun.gd" id="8_sun"]
-[ext_resource type="PackedScene" path="res://scenes/ui/rotation_slider.tscn" id="9_bar"]
 [ext_resource type="Material" path="res://data/lot_ground_material.tres" id="10_mat"]
 [ext_resource type="Script" uid="uid://b62yial55bn0x" path="res://scripts/lot/grid_service.gd" id="11_grid"]
 [ext_resource type="Script" uid="uid://bfy841fc174g4" path="res://scripts/data/house_data.gd" id="12_house"]
@@ -16,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/side_panel.tscn" id="18_bar"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hint_bar.tscn" id="19_hint"]
 [ext_resource type="Script" path="res://scripts/walkthrough/walkthrough.gd" id="95_walk"]
+[ext_resource type="Script" path="res://scripts/ui/toast.gd" id="98_toast"]
 [ext_resource type="Script" path="res://scripts/neighborhood/neighborhood.gd" id="96_street"]
 [ext_resource type="Script" path="res://scripts/timelapse/timelapse.gd" id="97_film"]
 [ext_resource type="PackedScene" path="res://scenes/ui/stats_bar.tscn" id="20_stats"]
@@ -234,7 +234,6 @@ client = NodePath("../ClientMode")
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=2032416361]
 
-[node name="RotationBar" parent="UI" unique_id=1772700170 instance=ExtResource("9_bar")]
 
 [node name="SidePanel" parent="UI" unique_id=2026475131 node_paths=PackedStringArray("controller", "house", "shortcuts", "feedback", "view", "example", "saves", "client", "menu", "labels") instance=ExtResource("18_bar")]
 controller = NodePath("../../BuildController")
@@ -248,13 +247,12 @@ client = NodePath("../../ClientMode")
 menu = NodePath("../MainMenu")
 labels = NodePath("../../RoomLabels")
 
-[node name="ViewBar" parent="UI" unique_id=569669636 node_paths=PackedStringArray("controller", "house", "day", "walkthrough", "neighborhood") instance=ExtResource("70_view")]
+[node name="ViewBar" parent="UI" unique_id=569669636 node_paths=PackedStringArray("controller", "house", "day", "walkthrough") instance=ExtResource("70_view")]
 anchors_preset = -1
 controller = NodePath("../../BuildController")
 house = NodePath("../../House")
 day = NodePath("../../DayCycle")
 walkthrough = NodePath("../../Walkthrough")
-neighborhood = NodePath("../../Neighborhood")
 
 [node name="HintBar" parent="UI" unique_id=379227389 instance=ExtResource("19_hint")]
 
@@ -342,6 +340,9 @@ data = SubResource("house")
 controller = NodePath("../../BuildController")
 client = NodePath("../../ClientMode")
 
+[node name="Toast" type="CanvasLayer" parent="."]
+script = ExtResource("98_toast")
+
 [node name="Walkthrough" type="Node3D" parent="." node_paths=PackedStringArray("house", "things", "rig", "rig_camera", "controller", "interface", "lens", "sun")]
 script = ExtResource("95_walk")
 data = SubResource("house")
@@ -384,9 +385,8 @@ sun = NodePath("../Sun")
 [connection signal="menu_asked" from="BuildController" to="UI/MainMenu" method="open"]
 [connection signal="camera_rotated" from="CameraRig" to="House" method="set_camera_yaw"]
 [connection signal="view_depth_changed" from="CameraRig" to="Sun" method="_on_view_depth_changed"]
-[connection signal="yaw_target_changed" from="CameraRig" to="UI/RotationBar/Slider" method="show_yaw"]
+
 [connection signal="active_changed" from="Walkthrough" to="LotGround" method="set_walking"]
 [connection signal="time_changed" from="DayCycle" to="AmbientLife" method="_on_time_changed"]
 [connection signal="time_changed" from="DayCycle" to="Soundscape" method="_on_time_changed"]
-[connection signal="told" from="UI/SavesPanel" to="UI/HintBar" method="show_hint"]
-[connection signal="message" from="Walkthrough" to="UI/HintBar" method="show_hint"]
+
