@@ -6,6 +6,8 @@ extends Resource
 ## Width of the road and of the pavement on each side, in meters.
 @export var road_width: float = 8.0
 @export var pavement_width: float = 3.0
+## Grass strip with trees between the road and each pavement.
+@export var verge_width: float = 3.0
 ## Space along the road for each house, and the depth of a plot behind the pavement.
 @export var plot_width: float = 34.0
 @export var plot_depth: float = 30.0
@@ -20,7 +22,7 @@ extends Resource
 ## The middle of a plot, on the ground. Even slots are on the far side of the road, odd on the near.
 func plot_centre(slot: int) -> Vector3:
 	var side := -1.0 if slot % 2 == 0 else 1.0
-	var out := road_width / 2.0 + pavement_width + plot_depth / 2.0
+	var out := road_width / 2.0 + verge_width + pavement_width + plot_depth / 2.0
 	return Vector3((slot / 2) * plot_width, 0.0, side * out)
 
 

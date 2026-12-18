@@ -56,6 +56,37 @@ func place(centre: Vector3, towards: Vector2, largest: float) -> void:
 	position = centre
 
 
+## Where the front door is on the street, or the middle of the front wall without one.
+func door() -> Vector3:
+	for object: PlacedObject in _data.get_floor(0).objects.values():
+		if WalkDoors.KINDS.has(object.item_id):
+			var beside := WallEdge.tiles_beside(object.edge)
+			if _data.indoor(0, beside[0]) != _data.indoor(0, beside[1]):
+				return transform * (_holder.position + Vector3(object.position.x, 0.0, object.position.y))
+	var front := _footprint.get_center() + _front() * _footprint.size / 2.0
+	return transform * (_holder.position + Vector3(front.x, 0.0, front.y))
+
+
+## How far the walls reach to each side of the plot's middle, along the street.
+func half_width() -> float:
+	var turned := roundi(rotation.y / (PI / 2.0)) % 2 != 0
+	return (_footprint.size.y if turned else _footprint.size.x) * scale.x / 2.0
+
+
+## True if something of this house or its garden is within this far of a spot on the street.
+func covers(at: Vector3, radius: float) -> bool:
+	var local := transform.affine_inverse() * at - _holder.position
+	var spot := Vector2(local.x, local.z)
+	var reach := radius / scale.x
+	if _footprint.grow(reach).has_point(spot):
+		return true
+	for floor_index in HouseData.MAX_FLOORS:
+		for object: PlacedObject in _data.get_floor(floor_index).objects.values():
+			if object.position.distance_to(spot) < reach + 0.7:
+				return true
+	return false
+
+
 ## The height of the tallest part, for putting a name above the house.
 func top() -> float:
 	return (_view.floor_top(1) + _view.wall_height(1) + 5.0) * scale.y

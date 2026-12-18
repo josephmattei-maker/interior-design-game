@@ -21,15 +21,17 @@ const PASS_THROUGH: Array[StringName] = [&"take_photo", &"time_of_day", &"toggle
 ## The street is built this far from the lot, so the two never overlap.
 @export var street_origin := Vector3(0.0, 0.0, 700.0)
 @export_group("View")
-@export var fov_degrees: float = 38.0
-@export var pitch_degrees: float = 48.0
+@export var fov_degrees: float = 36.0
+@export var pitch_degrees: float = 40.0
 @export var min_distance: float = 25.0
 @export var max_distance: float = 420.0
-@export var start_distance: float = 80.0
+@export var start_distance: float = 110.0
 @export var zoom_step: float = 1.15
 @export var zoom_smoothing: float = 10.0
 ## Pan speed in screen heights per second.
 @export var key_pan_speed: float = 0.8
+## Past this far out the names are hidden.
+@export var label_distance: float = 175.0
 @export var fade_seconds: float = 0.3
 
 var _active := false
@@ -118,6 +120,10 @@ func _process(delta: float) -> void:
 	_move_focus(Vector3(keys.x, 0.0, keys.y) * _distance * key_pan_speed * delta)
 	_distance = lerpf(_distance, _target_distance, 1.0 - exp(-zoom_smoothing * delta))
 	_place_camera()
+	# Names would pile on top of each other from far away.
+	for child in _houses.get_children():
+		if child is Label3D:
+			child.visible = _distance < label_distance
 
 
 func _pan_by_mouse(relative: Vector2) -> void:
@@ -183,9 +189,10 @@ func _build_street() -> void:
 		_add_house(slot, entries[slot])
 	var plots := layout.plots_for(entries.size())
 	_street.build(layout, layout.street_length(plots))
-	_from = Vector2(-layout.plot_width / 2.0, -layout.plot_depth)
+	_from = Vector2(-layout.plot_width / 2.0 - _street.park_length, -layout.plot_depth)
 	_to = Vector2(layout.street_length(plots) - layout.plot_width / 2.0, layout.plot_depth)
 	for slot in range(entries.size(), plots):
+		_add_yard(slot, null)
 		_add_label(layout.plot_centre(slot) + Vector3(0.0, 1.0, 0.0),
 				"Empty plot" if slot == entries.size() else "")
 
@@ -197,9 +204,17 @@ func _add_house(slot: int, entry: Dictionary) -> void:
 	if house.build(entry.text, lot, look):
 		house.place(layout.plot_centre(slot), layout.facing(slot), layout.largest_house)
 		_add_label(house.position + Vector3(0.0, house.top(), 0.0), title)
+		_add_yard(slot, house)
 	else:
 		house.queue_free()
-		_add_label(layout.plot_centre(slot) + Vector3(0.0, 1.0, 0.0), title + " (nothing built yet)")
+		_add_yard(slot, null)
+		_add_label(layout.plot_centre(slot) + Vector3(0.0, 3.0, 0.0), title)
+
+
+func _add_yard(slot: int, house: NeighborHouse) -> void:
+	var yard := Yard.new()
+	_houses.add_child(yard)
+	yard.build(layout, slot, house)
 
 
 func _add_label(at: Vector3, text: String) -> void:
@@ -210,7 +225,7 @@ func _add_label(at: Vector3, text: String) -> void:
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.fixed_size = true
 	label.no_depth_test = true
-	label.pixel_size = 0.0005
+	label.pixel_size = 0.00038
 	label.font_size = 48
 	label.outline_size = 10
 	label.position = at
