@@ -7,6 +7,9 @@ signal rebound(action: String, chosen: Dictionary)
 ## The reset button was pressed.
 signal reset_requested
 
+## Only used on foot, so they may share a key with a building action.
+const WALK_ONLY: Array[StringName] = [&"interact"]
+
 var _waiting_for: StringName
 var _grid := GridContainer.new()
 
@@ -55,19 +58,42 @@ func _input(event: InputEvent) -> void:
 	_fill()
 
 
-## Gives an action a new key, keeping any mouse buttons it has.
-static func bind(action: StringName, chosen: Dictionary) -> void:
+## Gives an action a new key, keeping any mouse buttons it has. An action that already had that key
+## takes over the old one, so two never share a key. Returns those moved ones as action: chosen.
+static func bind(action: StringName, chosen: Dictionary) -> Dictionary:
+	var moved := {}
 	if not InputMap.has_action(action):
-		return
-	for old in InputMap.action_get_events(action):
-		if old is InputEventKey:
-			InputMap.action_erase_event(action, old)
+		return moved
+	var old: InputEventKey = null
+	for event in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			if old == null:
+				old = event
+			InputMap.action_erase_event(action, event)
 	var key := InputEventKey.new()
 	key.physical_keycode = chosen.code
 	key.ctrl_pressed = chosen.ctrl
 	key.shift_pressed = chosen.shift
 	key.alt_pressed = chosen.alt
 	InputMap.action_add_event(action, key)
+	if old == null:
+		return moved
+	for entry: Array in ShortcutsPanel.ACTIONS:
+		var other := StringName(entry[0])
+		if other == action or not InputMap.has_action(other) or (other in WALK_ONLY) != (action in WALK_ONLY):
+			continue
+		for event in InputMap.action_get_events(other):
+			if event is InputEventKey and _chosen(event) == chosen:
+				InputMap.action_erase_event(other, event)
+				InputMap.action_add_event(other, old.duplicate())
+				moved[String(other)] = _chosen(old)
+	return moved
+
+
+static func _chosen(key: InputEventKey) -> Dictionary:
+	var code := key.physical_keycode if key.physical_keycode != 0 else key.keycode
+	return {"code": int(code), "ctrl": key.ctrl_pressed, "shift": key.shift_pressed,
+			"alt": key.alt_pressed}
 
 
 ## Shows the keys as they are now, for example after a reset.

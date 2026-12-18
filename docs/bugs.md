@@ -8,6 +8,14 @@ Flow: To do -> Doing -> Review -> Done. Claude moves bugs up to Review. Only the
 
 ## Review
 
+### E stops turning things after rebinding a turn key
+- Subsystem: UI & Input (key bindings)
+- Priority: High
+- Reported: "e doesnt rotate but q does". The saved keys had Turn left on Q, which Turn right also used, so both sat on Q and E did nothing.
+- Expected: Giving an action a key another action holds swaps the two. Saved clashes fix themselves on load.
+- Acceptance criteria:
+  - [ ] Q turns one way and E the other.
+
 ### [BUG-001] Room names float over the roof in the outside view
 - Subsystem: UI & Input (room labels)
 - Priority: Low
