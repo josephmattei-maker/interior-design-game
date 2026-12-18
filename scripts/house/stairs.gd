@@ -47,13 +47,3 @@ static func turned(direction: Vector2i, quarter: int) -> Vector2i:
 	for i in posmod(quarter, 4):
 		result = Vector2i(result.y, -result.x)
 	return result
-
-
-## True if the stairs below lead to a room on this story.
-static func reaches_rooms(data: HouseData, floor_index: int) -> bool:
-	var tiles := data.get_floor(floor_index).tiles
-	for opening in openings(data, floor_index):
-		for cell: Vector2i in opening.cells:
-			if tiles.has(cell):
-				return true
-	return false

@@ -56,12 +56,6 @@ func world_to_cell(point: Vector3) -> Vector2i:
 	return _world_to_square(point, lot.cell_size)
 
 
-## The center of a tile, on the ground.
-func tile_to_world(tile: Vector2i) -> Vector3:
-	var center := (Vector2(tile) + Vector2(0.5, 0.5)) * lot.tile_size - lot.size_m() / 2.0
-	return Vector3(center.x, 0.0, center.y)
-
-
 func _world_to_square(point: Vector3, square_size: float) -> Vector2i:
 	var from_corner := Vector2(point.x, point.z) + lot.size_m() / 2.0
 	return Vector2i((from_corner / square_size).floor())

@@ -11,7 +11,6 @@ const SPEED_RANGE := Vector2(0.1, 20.0)
 static var is_open := false
 
 @export var client_path: NodePath = ^"../ClientMode"
-@export var walk_path: NodePath = ^"../Walkthrough"
 
 var _box := PanelContainer.new()
 var _line := LineEdit.new()

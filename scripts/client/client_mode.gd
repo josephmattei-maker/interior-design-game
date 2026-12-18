@@ -279,11 +279,6 @@ func has_timelapse() -> bool:
 	return not _film.is_empty() and not _film.edits.is_empty()
 
 
-## The free build house as text, even while a job is on the lot.
-func home_text() -> String:
-	return HouseFile.to_text(data) if brief == null else _free_house
-
-
 ## Every client whose house was finished: [{title, text}], in client order, for the neighborhood.
 func finished_houses() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []

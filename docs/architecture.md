@@ -303,6 +303,10 @@ Entry template:
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
 
+### [Extra] Dead code removed: 2026-12-18
+- Removed five functions and one setting that nothing used. The game does not change.
+- **How to test it:** play as usual.
+
 ### [Extra] Mirrored things no longer go dark: 2026-12-18
 - Anything flipped with Alt+Q, and the second of a pair of doors, was lit inside out. `items/mirroring.gd` now rebuilds the shape flipped instead of using a negative scale. Double and French doors on a walk use it too.
 - **How to test it:** place two doors touching and look at them in daylight; both halves are the same colour.

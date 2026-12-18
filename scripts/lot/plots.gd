@@ -23,14 +23,6 @@ func start(block: Vector2i) -> void:
 	changed.emit()
 
 
-## Owns every tile, for tests and for a free lot.
-func own_all() -> void:
-	for x in lot.lot_tiles.x:
-		for y in lot.road_row + 1:
-			_owned[Vector2i(x, y)] = true
-	changed.emit()
-
-
 ## Replaces the owned tiles with a list.
 func set_tiles(tiles: Array) -> void:
 	_owned.clear()
