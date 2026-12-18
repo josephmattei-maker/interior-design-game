@@ -1,14 +1,10 @@
-# The records a music player can play, made by assets/audio/make_music.py.
+# The records a music player can play, made by assets/audio/make_audio.py.
 class_name Records
 extends RefCounted
 
 const FOLDER := "res://assets/audio/music/%s.wav"
-const ALL: Array[Dictionary] = [
-	{"name": "Night Shift  ·  trap", "file": &"night_shift"},
-	{"name": "Concrete  ·  boom bap", "file": &"concrete"},
-	{"name": "Redline  ·  phonk", "file": &"redline"},
-	{"name": "After Hours  ·  synthwave", "file": &"after_hours"},
-]
+## Waiting for Joseph to say which of the new tunes go here; with none, players cannot be used.
+const ALL: Array[Dictionary] = []
 
 
 static func stream(index: int) -> AudioStreamWAV:

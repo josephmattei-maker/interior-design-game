@@ -60,6 +60,7 @@ func _ready() -> void:
 	history = HouseHistory.new(data, history_limit)
 	history.plots = plots
 	history.refused.connect(land_refused.emit)
+	history.refused.connect(_cue_refused)
 	_placer.data = data
 	_placer.view = house
 	_select.focus_changed.connect(camera_rig.set_focus_target)
@@ -234,7 +235,14 @@ func _input(event: InputEvent) -> void:
 		if _over_panel():
 			return
 		_tool.press()
-	history.commit(_tool.release())
+	var edit := _tool.release()
+	# A click or drag that laid nothing down was on a spot the item cannot go.
+	if _tool is PlaceTool and edit != null and edit.is_empty():
+		_cue_refused()
+	elif edit != null and edit.places_objects() and (_tool is PlaceTool or _tool == _select) \
+			and (plots == null or not edit.leaves(plots)):
+		get_tree().call_group(&"ui_sounds", &"put_down")
+	history.commit(edit)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -361,3 +369,7 @@ func _pick_up(item: ItemDef, rotation: float) -> void:
 	if _tool is PlaceTool:
 		(_tool as PlaceTool).rotation = rotation
 	item_picked.emit(item.id)
+
+
+func _cue_refused() -> void:
+	get_tree().call_group(&"ui_sounds", &"refuse")

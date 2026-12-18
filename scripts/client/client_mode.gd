@@ -313,6 +313,8 @@ func submit() -> void:
 	var best := 0 if handed_in.random else progress.stars(handed_in)
 	var pay := rating.payout(handed_in, stars, best)
 	progress.add_money(pay)
+	if pay > 0:
+		get_tree().call_group(&"ui_sounds", &"reward")
 	var earned := progression.xp_for(handed_in, stars, best)
 	var level_before := level()
 	progress.add_xp(earned)
@@ -344,6 +346,7 @@ func submit() -> void:
 ## Money found or won outside of client work.
 func earn(amount: int) -> void:
 	progress.add_money(amount)
+	get_tree().call_group(&"ui_sounds", &"reward")
 	wallet_changed.emit(progress.money())
 
 

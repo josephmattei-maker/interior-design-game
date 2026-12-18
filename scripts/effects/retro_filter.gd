@@ -1,5 +1,5 @@
 # The pixelated, low colour look of the RETRO code. It covers the house and walking view, not the
-# buttons and menus.
+# buttons, menus or text.
 class_name RetroFilter
 extends CanvasLayer
 
@@ -19,3 +19,4 @@ func _ready() -> void:
 	material.shader = SHADER
 	cover.material = material
 	add_child(cover)
+	add_child(RetroText.new())

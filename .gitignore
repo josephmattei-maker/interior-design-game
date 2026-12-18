@@ -13,6 +13,7 @@ export_credentials.cfg
 
 # Reference images are other artists' work: keep them local, not in the public repo
 docs/references/*.jpg
+docs/references/audio/
 
 # Blender intermediates and Python caches: rebuilt by assets/blender/make_*.py
 __pycache__/

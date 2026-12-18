@@ -31,7 +31,7 @@ func build(music: float, effects: float) -> void:
 	reset.focus_mode = Control.FOCUS_NONE
 	reset.pressed.connect(reset_requested.emit)
 	top.add_child(reset)
-	for entry: Array in [["Music", "Music", music], ["Effects and nature", "Effects", effects]]:
+	for entry: Array in [["Music", "Music", music], ["Sound effects", "Effects", effects]]:
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override(&"separation", 16)
 		inside.add_child(line)

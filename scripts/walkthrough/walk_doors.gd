@@ -33,8 +33,6 @@ const KINDS: Dictionary[StringName, Dictionary] = {
 @export var roll_fraction: float = 0.08
 @export var open_seconds: float = 0.6
 @export var close_seconds: float = 0.5
-@export_group("Sound")
-@export var volume_db: float = -6.0
 
 ## Doors that are open, by object id. Read by the collision code.
 var open: Dictionary[int, bool] = {}
@@ -50,7 +48,7 @@ var _shut_sound := Sfx.stream(&"door_close")
 
 
 func _ready() -> void:
-	_player.volume_db = volume_db
+	_player.bus = &"Effects"
 	_player.max_distance = 25.0
 	add_child(_player)
 
@@ -97,6 +95,7 @@ func toggle(id: int, from: Vector3) -> void:
 	open[id] = opening
 	_player.global_position = (rig.root as Node3D).global_position + Vector3(0.0, 1.0, 0.0)
 	_player.stream = _open_sound if opening else _shut_sound
+	_player.volume_db = Sfx.VOLUME_DB[&"door_open" if opening else &"door_close"]
 	_player.play()
 	if rig.tween != null:
 		(rig.tween as Tween).kill()

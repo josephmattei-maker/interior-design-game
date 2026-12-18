@@ -42,18 +42,11 @@ var _scratched := false
 var _charge := -1.0
 var _wait := 0.0
 var _text := ""
-var _players: Array[AudioStreamPlayer] = []
-var _next_player := 0
 
 
 func _ready() -> void:
 	theme = THEME
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for i in 6:
-		var player := AudioStreamPlayer.new()
-		player.bus = &"Effects"
-		add_child(player)
-		_players.append(player)
 	var again := Button.new()
 	again.text = "New game"
 	again.focus_mode = Control.FOCUS_NONE
@@ -99,7 +92,6 @@ func shoot(direction: Vector2, power: float) -> void:
 	_rolling = true
 	_potted = false
 	_scratched = false
-	_play(&"cue")
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -173,14 +165,11 @@ func _collide(i: int, j: int) -> void:
 		return
 	speeds[i] -= normal * closing * 0.97
 	speeds[j] += normal * closing * 0.97
-	if closing > 12.0:
-		_play(&"clack")
 
 
 func _pot(i: int) -> void:
 	alive[i] = false
 	speeds[i] = Vector2.ZERO
-	_play(&"pocket")
 	if i == 0:
 		_scratched = true
 	else:
@@ -197,7 +186,6 @@ func _end_turn() -> void:
 		if score[side] >= WIN_AT and not over:
 			over = true
 			_text = "You win!" if side == 0 else "The computer wins. Try again."
-			_play(&"win" if side == 0 else &"lose")
 			if side == 0:
 				won.emit()
 	if over:
@@ -294,12 +282,3 @@ func _draw() -> void:
 	draw_string(font, Vector2(0, size.y - 46), _text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 22, Color(1, 0.9, 0.6))
 	draw_string(font, Vector2(0, size.y - 18), "Aim with the mouse  ·  hold the left button for power, let go to shoot  ·  Esc leaves",
 			HORIZONTAL_ALIGNMENT_CENTER, size.x, 16, Color(1, 1, 1, 0.7))
-
-
-func _play(sound: StringName) -> void:
-	if _players.is_empty():
-		return
-	var player := _players[_next_player]
-	_next_player = (_next_player + 1) % _players.size()
-	player.stream = Sfx.stream(sound)
-	player.play()

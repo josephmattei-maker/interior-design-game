@@ -42,6 +42,8 @@ func _init() -> void:
 ## What using this item does, or "" for nothing.
 func kind_of(item: ItemDef) -> String:
 	var kind: String = _kind_of.get(String(item.id), "")
+	if kind == "music" and Records.ALL.is_empty():
+		return ""
 	if kind.is_empty() and item.light_energy > 0.0:
 		return "light"
 	return kind
@@ -203,6 +205,7 @@ func _stop(id: int) -> bool:
 
 func _sound(sound: StringName, at: Vector3, looping := false) -> AudioStreamPlayer3D:
 	var player := walk.add_sound(Sfx.stream(sound), at, looping)
+	player.volume_db = Sfx.VOLUME_DB[sound]
 	_extras.append(player)
 	if not looping:
 		player.finished.connect(player.queue_free)

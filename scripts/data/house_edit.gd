@@ -78,6 +78,11 @@ func set_trim(data: HouseData, dark: bool) -> void:
 	trim = 2 if dark else 1
 
 
+## True if this edit sets an object down somewhere.
+func places_objects() -> bool:
+	return _objects_after.values().any(func(object: PlacedObject) -> bool: return object != null)
+
+
 ## True if this edit puts something on land the player does not own yet. Removing is always fine.
 func leaves(plots: Plots) -> bool:
 	for tile: Vector2i in _tiles_after:

@@ -12,7 +12,6 @@ var _picture := TextureRect.new()
 var _name := Label.new()
 var _title := Label.new()
 var _next := Button.new()
-var _player := AudioStreamPlayer.new()
 var _time := 0.0
 var _shown := 0
 
@@ -26,8 +25,6 @@ func setup(items: Array, heading: String) -> void:
 func _ready() -> void:
 	theme = THEME
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_player.bus = &"Effects"
-	add_child(_player)
 	for label: Label in [_title, _name]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.add_theme_color_override(&"font_color", Color.WHITE)
@@ -83,8 +80,7 @@ func _show_item() -> void:
 	_next.text = "Next" if _shown + 1 < _items.size() else "Lovely!"
 	_picture.modulate.a = 0.0
 	create_tween().tween_property(_picture, ^"modulate:a", 1.0, 0.35)
-	_player.stream = Sfx.stream(&"reveal")
-	_player.play()
+	get_tree().call_group(&"ui_sounds", &"reward")
 
 
 func _advance() -> void:

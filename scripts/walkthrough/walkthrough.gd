@@ -85,6 +85,7 @@ var _velocity := Vector2.ZERO
 var _yaw := 0.0
 var _pitch := 0.0
 var _bob := 0.0
+var _footsteps := Footsteps.new()
 # How far off the floor a jump has you, how fast that is changing, and how far down you are (0 to 1).
 var _lift := 0.0
 var _rise := 0.0
@@ -113,6 +114,7 @@ var _fade := ColorRect.new()
 
 
 func _ready() -> void:
+	add_child(_footsteps)
 	_doors = WalkDoors.new()
 	_doors.data = data
 	_doors.things = things
@@ -217,7 +219,10 @@ func _walk(delta: float) -> void:
 	_velocity = _velocity.lerp(wish, 1.0 - exp(-acceleration * delta))
 	var before := _position
 	_move(_velocity * delta)
-	_bob += _position.distance_to(before) * bob_cycles_per_meter * TAU
+	var covered := _position.distance_to(before)
+	_bob += covered * bob_cycles_per_meter * TAU
+	if _lift == 0.0:
+		_footsteps.walked(covered / _size, _crouching(), speed == run_speed)
 
 
 func _crouching() -> bool:
@@ -238,6 +243,7 @@ func _stance(delta: float) -> void:
 		if _lift <= 0.0:
 			_lift = 0.0
 			_rise = 0.0
+			_footsteps.land()
 	_crouch = lerpf(_crouch, 1.0 if _crouching() else 0.0, 1.0 - exp(-crouch_rate * delta))
 
 
@@ -323,6 +329,7 @@ func _use() -> void:
 	if _doors.open.get(_aimed, false) \
 			and _world.touches_door(_aimed, _position, radius * _size + 0.2, _floor):
 		tell("Step back first, you are in the way.")
+		get_tree().call_group(&"ui_sounds", &"refuse")
 		return
 	_doors.toggle(_aimed, _camera.global_position)
 
@@ -456,6 +463,7 @@ func _enter(spawn: Dictionary) -> void:
 	_overlay.visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_active = true
+	get_tree().call_group(&"soundscape", &"walking", true)
 	active_changed.emit(true)
 
 
@@ -474,6 +482,7 @@ func _leave() -> void:
 	controller.process_mode = Node.PROCESS_MODE_INHERIT
 	rig.process_mode = Node.PROCESS_MODE_INHERIT
 	rig_camera.make_current()
+	get_tree().call_group(&"soundscape", &"walking", false)
 	active_changed.emit(false)
 
 

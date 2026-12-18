@@ -250,6 +250,15 @@ Entry template:
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
 
+### [605] [606] All-new sound and music from your examples: 2026-12-18
+- **What I did:** Replaced the game's audio with new versions of the clips you sent. Footsteps are now 12 single steps picked at random, the music is a four-minute set of slow pads, and day changes to night through a stretch of silence. The RETRO code no longer blurs any text.
+- **Why I did it this way:** Your recordings are realistic already, so I reworked them (cut the dead space, shifted pitch, layered, reordered) instead of building sounds from scratch. The originals stay only on your PC. You asked to keep the fire and birds, so those are unchanged.
+- **How it works:** Sound effects and music sit in separate folders and on separate volume sliders. Every effect changes pitch and level a little each time it plays. Buttons tick, main buttons sound fuller, setting furniture down thuds, money and unlocks shimmer, and a blocked action plays the rejection cue.
+- **Files added or changed:** `assets/audio/make_audio.py` (makes the files), `assets/audio/sfx/` and `music/`, `scripts/audio/soundscape.gd` and `ui_sounds.gd`, `scripts/walkthrough/sfx.gd` and `footsteps.gd`, `scripts/effects/retro_text.gd`, `tools/decode_mp3.gd`, `docs/references/credits.md`, and small hooks in the scripts that trigger sounds.
+- **How to test it:** Press F5. Click buttons, set a chair down, press Night and listen to the fade. Press Walk, move, jump, open a door, switch a lamp, light the fire.
+- **How to change it by hand:** Levels of effects are in `VOLUME_DB` in `scripts/walkthrough/sfx.gd`. Music and outdoor levels, fade and silence length are on the Soundscape node. Step spacing is `stride` in `footsteps.gd`.
+- **Watch out for:** Record players can't be used until you say which tunes go on them (`Records.ALL` in `records.gd`; the three tunes are already in `assets/audio/music/`). Night has no music of its own yet. The level-up clip is saved for when achievements exist.
+
 ### [Extra] Neighborhood: 2026-12-17
 
 - **What I did:** A Street button in the top bar (or F3) zooms out to a street with a road, pavements and lamp posts. Your own home stands on the first plot and every client house you finished (at least one star) follows on the plots after it, so the street grows as you work. Each house has a name label, and the next free plot says "Empty plot". Fly with W A S D or drag, zoom with the wheel, Esc or F3 goes back.
@@ -607,8 +616,13 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
 - **Watch out for:** The controls do nothing yet. Open the project from the repo folder, not the old OneDrive one.
 - Using things while walking: only the record player and speaker, pool table, mailbox, lamps and fireplaces
   (`KINDS` in `scripts/walkthrough/interactions.gd`). Walking never changes the house.
-- Sound effects are made by `assets/audio/make_sounds.py` and the four records by
-  `assets/audio/make_music.py` (both need numpy). A record on a player hushes the background music.
+- Audio: `assets/audio/sfx/` holds sound effects (Effects bus), `assets/audio/music/` holds music
+  (Music bus). `assets/audio/make_audio.py` (needs numpy) makes them from the examples in
+  `docs/references/audio/`; `tools/decode_mp3.gd` turns those MP3s into WAV first. `Sfx`
+  (`scripts/walkthrough/sfx.gd`) lists each effect's takes and level and varies pitch and volume.
+  `scripts/audio/soundscape.gd` plays the music, birds or night sounds and the room tone;
+  `scripts/audio/ui_sounds.gd` plays button, refusal, set-down and reward sounds through the
+  `ui_sounds` group; `scripts/walkthrough/footsteps.gd` plays the steps.
 - The mailbox always has a letter. In a client's house it is mostly their post; at home it is
   thank-you notes from finished clients. Letters are data in `data/mail_book.tres`.
 - The gazebo is solid only at its rails and posts, so you can walk in through its open side.
@@ -624,8 +638,8 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
   presets). Reset all graphics lives there now.
 - Placement previews draw models solid with a colour wash. Doors and windows also show through the
   wall, since it is not cut until they are down.
-- Building, placing and pointing at tiles are silent (Joseph asked for the tone to go).
-- Sound effects have several takes (`Sfx.TAKES`) with random pitch and level. The mailbox makes no
+- Pointing at tiles is silent. Setting an object down thuds. The mailbox and pool table make no
   sound. Movement is plain: no springing, squashing or sparks (Joseph wants it realistic).
+- RETRO leaves all text sharp: `scripts/effects/retro_text.gd` draws the 3D labels again on top.
 - Walking: Space jumps and holding Ctrl or C crouches. The heights and speeds are exports on the
   Walkthrough node (Body group). Jumping does not get you over walls or onto furniture.

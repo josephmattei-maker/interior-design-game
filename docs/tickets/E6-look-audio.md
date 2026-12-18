@@ -129,7 +129,7 @@ Performance target: 60 fps at 1080p on Joseph's RX 590 on Medium. Test every tic
 - Acceptance criteria:
   - [ ] Every row of the table has a sound or a clearly marked "missing file" placeholder
   - [ ] Sounds never stack into noise (max voices per sound id)
-- Notes:
+- Notes: Partly done 2026-12-18 with Joseph's own examples (see the journal in architecture.md).
 
 ### [606] Music and ambience
 - Spec: 6.1 · Depends on: 604
@@ -139,4 +139,4 @@ Performance target: 60 fps at 1080p on Joseph's RX 590 on Medium. Test every tic
 - Acceptance criteria:
   - [ ] Music loops without a gap or click and can be muted
   - [ ] Ambience fades in and out smoothly
-- Notes:
+- Notes: Partly done 2026-12-18 with Joseph's own examples (see the journal in architecture.md).
