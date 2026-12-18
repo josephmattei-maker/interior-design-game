@@ -167,20 +167,10 @@ func _update_flips(floor_index: int) -> void:
 		if paired:
 			flipped = DoorPairs.mirrored(object, objects[pairs[object.id]])
 		if DoorPairs.JAMBS.has(object.item_id):
+			# The paired shape is cut from the unflipped model.
+			Mirroring.apply(node, false)
 			DoorPairs.shape(node, object.item_id, paired)
-		mirror(node, flipped)
-
-
-## Flips a model left to right inside its own node, or back again.
-static func mirror(node: Node3D, on: bool) -> void:
-	if on == node.get_meta(&"mirrored", false):
-		return
-	node.set_meta(&"mirrored", on)
-	for child in node.get_children():
-		if child is OmniLight3D:
-			child.position.x = -child.position.x
-		elif child is Node3D:
-			child.transform = Transform3D(Basis.from_scale(Vector3(-1.0, 1.0, 1.0))) * child.transform
+		Mirroring.apply(node, flipped)
 
 
 ## Stretches stairs to the height of the story they climb, so they meet the floor above even when

@@ -58,7 +58,7 @@ func _add_model(object: PlacedObject, allowed: bool, alone: bool) -> void:
 	node.transform = things.transform_of(object, house.shown_floor)
 	node.position.y -= position.y
 	things.fit_stairs(node, item, house.shown_floor)
-	ObjectView.mirror(node, object.mirrored)
+	Mirroring.apply(node, object.mirrored)
 	add_child(node)
 	var tint := _material(look.valid_color if allowed else look.invalid_color)
 	# The wall is not cut until a door or window is down, so its wash shows through the wall.

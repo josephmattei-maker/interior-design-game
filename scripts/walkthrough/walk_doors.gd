@@ -139,8 +139,7 @@ func _build_rig(object: PlacedObject, floor_index: int) -> void:
 		var frame := _part("%s_frame" % object.item_id)
 		if other != 0:
 			DoorPairs.shape(frame, object.item_id, true)
-		if flipped:
-			frame.scale.x = -1.0
+		Mirroring.apply(frame, flipped)
 		root.add_child(frame)
 	var leaves: Array[Node3D] = []
 	var mirrors: Array[bool] = []
@@ -148,9 +147,10 @@ func _build_rig(object: PlacedObject, floor_index: int) -> void:
 		var leaf := _part("%s_leaf" % object.item_id)
 		leaf.position.x = -leaf_data[0] if flipped else leaf_data[0]
 		mirrors.append(leaf_data[1] != flipped)
-		leaf.scale.x = -long if mirrors.back() else long
+		leaf.scale.x = long
 		if object.tint.a > 0.0:
 			Tinting.apply(leaf, object.tint)
+		Mirroring.apply(leaf, mirrors.back())
 		root.add_child(leaf)
 		leaves.append(leaf)
 	for mesh: MeshInstance3D in original.find_children("*", "MeshInstance3D", true, false):
