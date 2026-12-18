@@ -338,28 +338,19 @@ def ind_sofa():
 
 
 def ind_armchair():
-    """After the butterfly chair: a tan leather sling hung from a bent iron frame."""
-    n = 14
-    front, seat, back = (-0.34, 0.55), (0.0, 0.26), (0.38, 0.94)
-    verts, faces = [], []
-    for j in range(n + 1):
-        t = j / n
-        y, z = [(1 - t) ** 2 * front[k] + 2 * t * (1 - t) * seat[k] + t * t * back[k] for k in (0, 1)]
-        for i in range(n + 1):
-            u = i / n * 2 - 1
-            wide = 0.36 - 0.09 * math.sin(math.pi * t)
-            verts.append((u * wide, y, z + 0.1 * u * u * math.sin(math.pi * t) - 0.06 * (1 - u * u) * t ** 3))
-    for j in range(n):
-        for i in range(n):
-            a = j * (n + 1) + i
-            faces.append((a, a + 1, a + n + 2, a + n + 1))
-    mesh_part("leather_tan", verts, faces)
-    mesh_part("leather_tan", [(x, y, z - 0.015) for x, y, z in verts], [tuple(reversed(f)) for f in faces])
+    """After Prouve's Cite armchair: flat black steel sides, leather belts for arms and deep tan cushions."""
     for s in (-1, 1):
-        tube("black", [(s * 0.37, 0.39, 0.95), (s * 0.05, 0.02, 0.36), (-s * 0.32, -0.34, 0.012)], 0.013)
-        tube("black", [(s * 0.37, -0.35, 0.56), (s * 0.04, -0.01, 0.34), (-s * 0.32, 0.34, 0.012)], 0.013)
-    for y in (-0.34, 0.34):
-        rod("black", (-0.32, y, 0.012), (0.32, y, 0.012), 0.013)
+        x = s * 0.39
+        for start, end in (((-0.4, 0.025), (0.42, 0.025)), ((-0.36, 0.02), (-0.3, 0.6)),
+                           ((0.4, 0.02), (0.3, 0.3)), ((0.3, 0.29), (0.45, 0.82)), ((-0.33, 0.27), (0.31, 0.24))):
+            sheet("black", [start, end], 0.055, 0.04, x)
+        sheet("leather_black", [(-0.31, 0.61), (-0.02, 0.585), (0.42, 0.7)], 0.085, 0.022, x)
+        for y, z in ((-0.29, 0.622), (0.39, 0.7)):
+            ball("brass", x, y, z, 0.018, 0.018, 0.01)
+    for y, z in ((-0.3, 0.25), (0.28, 0.23), (0.43, 0.74)):
+        rod("black", (-0.39, y, z), (0.39, y, z), 0.022)
+    pad("leather_tan", 0, -0.04, 0.26, 0.68, 0.66, 0.2, 0.3, 3)
+    pad("leather_tan", 0, 0.3, 0.42, 0.68, 0.17, 0.48, 0.3, 14)
 
 
 def ind_coffee_table():
