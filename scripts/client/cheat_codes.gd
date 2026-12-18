@@ -27,4 +27,11 @@ static func redeem(text: String, client: ClientMode) -> String:
 	if UNLOCKS.has(code):
 		client.unlock_all(UNLOCKS[code])
 		return "Every item is open for %d minutes, or until you close the game." % int(UNLOCKS[code])
+	match code:
+		"tinyplayer":
+			Walkthrough.tiny_next = true
+			return "You will be half your size the next time you walk."
+		"pickyclient":
+			client.make_next_picky()
+			return "Your next random client will be very hard to please, and pays double."
 	return "That code does nothing."

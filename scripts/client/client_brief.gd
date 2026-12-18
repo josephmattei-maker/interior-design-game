@@ -23,3 +23,5 @@ extends Resource
 @export var min_plots: int = 0
 ## A made-up client: no item to win, nothing kept, no star record.
 @export var random := false
+## The pay is multiplied by this.
+@export var pay_scale: float = 1.0

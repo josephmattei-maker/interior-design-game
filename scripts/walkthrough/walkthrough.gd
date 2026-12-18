@@ -17,6 +17,7 @@ const THEME: Theme = preload("res://data/ui_theme.tres")
 ## How wide the walking view is, in degrees. The Misc settings page sets it.
 const DEFAULT_FOV := 78.0
 const FOV_RANGE := Vector2(60.0, 110.0)
+static var tiny_next := false
 static var fov_choice := DEFAULT_FOV
 
 @export var data: HouseData
@@ -83,6 +84,8 @@ var _was_lens := true
 var _was_shadow := 0.0
 
 var _things := WalkInteractions.new()
+## The walker's size: 1, or 0.5 for a tiny walk after the TINYPLAYER code.
+var _size := 1.0
 var _used := {}
 var _modal: Control
 var _seated := false
@@ -190,7 +193,7 @@ func _walk(delta: float) -> void:
 	var speed := run_speed if Input.is_physical_key_pressed(KEY_SHIFT) else walk_speed
 	var forward := Vector2(-sin(_yaw), -cos(_yaw))
 	var right := Vector2(cos(_yaw), -sin(_yaw))
-	var wish := (right * input.x + forward * input.y).limit_length(1.0) * speed
+	var wish := (right * input.x + forward * input.y).limit_length(1.0) * speed * _size
 	if _seated:
 		if wish == Vector2.ZERO:
 			return
@@ -204,11 +207,11 @@ func _walk(delta: float) -> void:
 # Takes a step if the way is clear: slides along walls, climbs stairs, and stops at the edge of
 # the floor upstairs.
 func _move(step: Vector2) -> void:
-	var target := _world.push_out(_position + step, radius, _floor, _doors.open)
+	var target := _world.push_out(_position + step, radius * _size, _floor, _doors.open)
 	var spot := _world.stand(target, _floor, _ramp)
 	var story: int = spot["floor"]
 	if story != _floor:
-		target = _world.push_out(target, radius, story, _doors.open)
+		target = _world.push_out(target, radius * _size, story, _doors.open)
 	var ramp: WalkWorld.Ramp = spot["ramp"]
 	if ramp == null and not _world.has_floor(target, story):
 		_velocity = Vector2.ZERO
@@ -222,7 +225,7 @@ func _move(step: Vector2) -> void:
 
 func _place_camera() -> void:
 	var bob := sin(_bob) * bob_height * clampf(_velocity.length() / walk_speed, 0.0, 1.5)
-	var height := _seat_height + 0.7 if _seated else eye_height + bob
+	var height := _seat_height + 0.7 * _size if _seated else (eye_height + bob) * _size
 	_camera.position = Vector3(_position.x, _ground + height, _position.y)
 	_camera.rotation = Vector3(_pitch, _yaw, 0.0)
 
@@ -282,7 +285,7 @@ func _use() -> void:
 			_things.use(_used.id, _floor)
 		return
 	if _doors.open.get(_aimed, false) \
-			and _world.touches_door(_aimed, _position, radius + 0.2, _floor):
+			and _world.touches_door(_aimed, _position, radius * _size + 0.2, _floor):
 		tell("Step back first, you are in the way.")
 		return
 	_doors.toggle(_aimed, _camera.global_position)
@@ -442,6 +445,8 @@ func _enter(spawn: Dictionary) -> void:
 	_pitch = 0.0
 	_velocity = Vector2.ZERO
 	_bob = 0.0
+	_size = 0.5 if tiny_next else 1.0
+	tiny_next = false
 	_seated = false
 	_resting = false
 	_prompt.text = ""

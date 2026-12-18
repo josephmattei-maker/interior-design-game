@@ -21,7 +21,7 @@ func payout(brief: ClientBrief, stars: int, best: int) -> int:
 	var full := brief.budget * star_pay[clampi(stars, 0, star_pay.size() - 1)]
 	var earlier := brief.budget * star_pay[clampi(best, 0, star_pay.size() - 1)]
 	var pay := full - earlier if stars > best else full * repeat_pay
-	return int(round(pay / 10.0)) * 10
+	return int(round(pay * brief.pay_scale / 10.0)) * 10
 
 
 ## The whole state of a job: {"lines": [...], "cost", "budget", "ready", "stars", "blocked"}.

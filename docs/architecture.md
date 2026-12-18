@@ -616,3 +616,6 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
 - Shop items open from level 2 (`data` numbers in `progression_rules.gd`). Locked things are left
   out of the build menu and show as a padlock in the shop. A client's promised item is revealed
   right after hand-in (`scripts/ui/unlock_reveal.gd`).
+- Secret codes (Settings, Misc): TINYPLAYER halves your size for the next walk, PICKYCLIENT makes the
+  next random client very demanding with double pay, and RETRO switches a pixelated, few-colour
+  look on and off (`scripts/effects/retro_filter.gd`, kept in settings).

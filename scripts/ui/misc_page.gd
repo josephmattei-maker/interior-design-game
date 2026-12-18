@@ -6,6 +6,8 @@ extends VBoxContainer
 ## A code changed how the game looks: the graphics options to set.
 signal look_requested(values: Dictionary)
 signal graphics_reset_requested
+## The RETRO code was typed, to switch the old console look on or off.
+signal retro_requested
 ## The camera stiffness slider moved.
 signal stiffness_changed(value: float)
 ## The walking field of view slider moved.
@@ -154,6 +156,11 @@ func _process(delta: float) -> void:
 
 
 func _redeem() -> void:
+	if _code.text.strip_edges().to_lower() == "retro":
+		retro_requested.emit()
+		_answer.text = "Retro look switched. Enter the code again to switch back."
+		_code.clear()
+		return
 	var look := CheatCodes.look_for(_code.text)
 	if not look.is_empty():
 		look_requested.emit(look)

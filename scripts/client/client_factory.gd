@@ -69,6 +69,20 @@ static func make(seed_value: int, rooms: RoomRules, usable: Callable, land: floa
 	return brief
 
 
+## Turns a client into a nightmare: a piece from every category going, lots of each, none of it
+## optional. They pay double.
+static func make_picky(brief: ClientBrief, usable: Callable) -> void:
+	brief.wishes.clear()
+	for category: String in WISH_CATEGORIES:
+		if _usable_in(category, usable) > 0:
+			brief.needs.append(_need("At least 6 %s" % category.to_lower(), 1, [category], 6))
+	brief.max_floor_m2 = 0
+	brief.pay_scale = 2.0
+	brief.display_name += " (very picky)"
+	brief.story = "I have VERY particular taste, and I will count everything. I pay double."
+	brief.emoji_color = Color(0.75, 0.1, 0.15)
+
+
 ## Rooms for a house that fits the land: as many as asked, fewer if they would not fit.
 static func _pick_rooms(rng: RandomNumberGenerator, rooms: RoomRules, usable: Callable,
 		land: float, room_count: int) -> Array[RoomRule]:

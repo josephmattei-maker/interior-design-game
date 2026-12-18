@@ -17,6 +17,7 @@ var effects := 1.0
 var camera_stiffness := DEFAULT_STIFFNESS
 
 var _config := ConfigFile.new()
+var _retro: RetroFilter
 var _pages: Dictionary[String, Control] = {}
 var _tabs: Dictionary[String, Button] = {}
 var _graphics_pages: Array[GraphicsPage] = []
@@ -42,6 +43,7 @@ func load_settings() -> void:
 	for action: String in _config.get_section_keys("keys") if _config.has_section("keys") else []:
 		KeysPage.bind(action, _config.get_value("keys", action))
 	_apply()
+	set_retro(_config.get_value("codes", "retro", false))
 
 
 ## Chooses a preset: the options it covers change, and the rest stay.
@@ -113,6 +115,7 @@ func _reset_keys() -> void:
 
 func _reset_graphics() -> void:
 	graphics.reset()
+	set_retro(false)
 	_after_change()
 
 
@@ -183,8 +186,21 @@ func _build() -> void:
 	misc.look_requested.connect(func(look: Dictionary) -> void:
 			graphics.set_values(look)
 			_after_change())
+	misc.retro_requested.connect(func() -> void: set_retro(_retro == null))
 	_add_page(nav, group, "Misc", _scrolled(misc))
 	show_page(GraphicsOptions.PAGES[0])
+
+
+## The old console look of the RETRO code, kept between games.
+func set_retro(on: bool) -> void:
+	if on and _retro == null:
+		_retro = RetroFilter.new()
+		add_child(_retro)
+	elif not on and _retro != null:
+		_retro.queue_free()
+		_retro = null
+	_config.set_value("codes", "retro", on)
+	_config.save(file)
 
 
 ## Shows one section by name, for example "Misc".

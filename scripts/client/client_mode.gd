@@ -194,11 +194,23 @@ func roll_random() -> ClientBrief:
 		return item != null and not is_for_sale(item) and not held.has(id)
 	var land := plots.count() * lot.tile_size * lot.tile_size
 	var rooms_wanted := clampi(2 + plots.count() / 2, 2, 9)
+	var picky := progress.last_time(&"picky") > 0.0
+	if picky:
+		rooms_wanted = mini(rooms_wanted + 2, 9)
 	var made := ClientFactory.make(randi(), rooms, usable, land, rooms_wanted,
 			1.0 + 0.05 * level())
 	made.id = StringName("random_%d" % randi())
 	made.random = true
+	if picky:
+		ClientFactory.make_picky(made, usable)
+		# The code is used up on this one client.
+		progress.mark_time(&"picky", 0.0)
 	return made
+
+
+## The PICKYCLIENT code: the next random client is very demanding.
+func make_next_picky() -> void:
+	progress.mark_time(&"picky", 1.0)
 
 
 ## True once a job has been handed in. A finished job is closed for good.
