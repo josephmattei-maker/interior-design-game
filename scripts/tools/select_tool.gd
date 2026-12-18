@@ -308,6 +308,13 @@ func _moved() -> Array[Array]:
 	var target := first.position + _point - _grabbed
 	if placer.snapping:
 		target = PlacementRules.snap(item, target, first.rotation)
+	if item.placement_type == ItemDef.PlacementType.FLOOR and first.side == 0 and first.parent_id == 0:
+		var anchor: Variant = placer.floor_point(ray_origin, ray_direction)
+		if anchor != null and _point != _grabbed:
+			var settled := first.copy()
+			settled.position = target
+			placer.settle(item, settled, Vector2(anchor.x, anchor.z))
+			target = settled.position
 	var delta := target - first.position
 	for id in selected:
 		var object := _object(id)

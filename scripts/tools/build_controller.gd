@@ -205,6 +205,10 @@ func _process(_delta: float) -> void:
 	var on_ui := _over_panel() if _dragging_out else viewport.gui_get_hovered_control() != null
 	var point: Variant = null if on_ui else GridService.screen_to_ground(camera, mouse,
 			house.floor_base(active_floor))
+	# Pointing at a far wall can mean ground past the plot; take the foot of the wall instead.
+	if not on_ui and (point == null or (plots != null and not plots.has_point(Vector2(point.x, point.z)))):
+		_placer.floor_index = active_floor
+		point = _placer.floor_point(camera.project_ray_origin(mouse), camera.project_ray_normal(mouse))
 	# Ground that is not owned is out of reach: the tool sees no pointer there.
 	if point != null and plots != null and not plots.has_point(Vector2(point.x, point.z)):
 		point = null

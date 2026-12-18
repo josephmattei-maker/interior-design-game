@@ -8,6 +8,15 @@ Flow: To do -> Doing -> Review -> Done. Claude moves bugs up to Review. Only the
 
 ## Review
 
+### Things jump out or vanish in corners, windows are refused there
+- Subsystem: Building (placement)
+- Priority: High
+- Reported: Moving objects into corners teleports them out or hides them; windows only go into corners after turning the view.
+- Expected: Objects slide flush against the walls on the pointer's side. Windows slide along the wall until they fit.
+- Acceptance criteria:
+  - [ ] A chair can be placed and dragged into all four corners of a room.
+  - [ ] A wide window goes to either end of a wall from any view.
+
 ### E stops turning things after rebinding a turn key
 - Subsystem: UI & Input (key bindings)
 - Priority: High

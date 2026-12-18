@@ -63,7 +63,7 @@ static func floor_fits(data: HouseData, floor_index: int, object: PlacedObject,
 				outdoors += 1
 			# No wall may run through the footprint.
 			for edge: Vector3i in [Vector3i(x, y, WallEdge.Axis.X), Vector3i(x, y, WallEdge.Axis.Z)]:
-				if story.walls.has(edge) and _crosses(shape, edge):
+				if story.walls.has(edge) and crosses(shape, edge):
 					return false
 	if outdoors > 0 and (indoors > 0 or not item.outdoor or floor_index > 0):
 		return false
@@ -94,7 +94,8 @@ static func overlap(a: PackedVector2Array, b: PackedVector2Array) -> bool:
 	return true
 
 
-static func _crosses(shape: PackedVector2Array, edge: Vector3i) -> bool:
+## True if the wall on an edge runs through the shape.
+static func crosses(shape: PackedVector2Array, edge: Vector3i) -> bool:
 	var ends := WallEdge.corners(edge)
 	var a := HouseSpace.corner(ends[0])
 	var b := HouseSpace.corner(ends[1])

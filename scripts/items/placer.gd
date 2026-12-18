@@ -34,12 +34,75 @@ func candidate(item: ItemDef, origin: Vector3, direction: Vector3, rotation: flo
 	object.position = Vector2(point.x, point.z)
 	if snapping:
 		object.position = PlacementRules.snap(item, object.position, rotation)
+	if item.placement_type == ItemDef.PlacementType.FLOOR:
+		var anchor: Variant = floor_point(origin, direction)
+		settle(item, object, Vector2(anchor.x, anchor.z))
 	if item.placement_type == ItemDef.PlacementType.CEILING:
 		object.height = item.mount_height
 		var indoors := data.get_floor(floor_index).tiles.has(HouseSpace.cell_at(object.position))
 		return {"object": object, "valid": indoors}
 	return {"object": object,
 			"valid": PlacementRules.floor_fits(data, floor_index, object, others, ignore)}
+
+
+## Where on the floor the pointer means. On the inner face of a wall that is the foot of the wall,
+## not the hidden ground behind it. null if the ray meets neither.
+func floor_point(origin: Vector3, direction: Vector3) -> Variant:
+	var height := view.floor_top(floor_index)
+	var ground: Variant = _ground_hit(origin, direction, height)
+	var face := view.pick_face(floor_index, origin, direction)
+	if face.is_empty() \
+			or (ground != null and origin.distance_to(ground) <= origin.distance_to(face.point)):
+		return ground
+	var edge: Vector3i = face.edge
+	var start := HouseSpace.corner(Vector2i(edge.x, edge.y))
+	var point := Vector3(face.point.x, height, face.point.z)
+	if edge.z == WallEdge.Axis.X:
+		point.z = start.y + face.side * 0.05
+	else:
+		point.x = start.x + face.side * 0.05
+	var indoors := data.get_floor(floor_index).tiles.has(HouseSpace.cell_at(Vector2(point.x, point.z)))
+	return point if indoors or ground == null else ground
+
+
+## Slides a floor object out of any wall, onto the side the pointer is on, so it sits flush in
+## corners instead of being refused or landing outside.
+func settle(item: ItemDef, object: PlacedObject, anchor: Vector2) -> void:
+	var walls := data.get_floor(floor_index).walls
+	var half := PlacementRules.half_size(item) - Vector2.ONE * PlacementRules.SLACK
+	var reach := Vector2.ZERO
+	for point in PlacementRules.corners(Vector2.ZERO, half, object.rotation):
+		reach = reach.max(point)
+	reach += Vector2.ONE * PlacementRules.SLACK
+	# The nearest wall in the way first, so the end of a side wall never throws it far.
+	for attempt in 6:
+		var shape := PlacementRules.corners(object.position, half, object.rotation)
+		var low := HouseSpace.cell_at(anchor.min(object.position - reach))
+		var high := HouseSpace.cell_at(anchor.max(object.position + reach))
+		var best := Vector2.ZERO
+		for x in range(low.x, high.x + 1):
+			for y in range(low.y, high.y + 1):
+				for edge: Vector3i in [Vector3i(x, y, WallEdge.Axis.X), Vector3i(x, y, WallEdge.Axis.Z)]:
+					if not walls.has(edge):
+						continue
+					var ends := WallEdge.corners(edge)
+					var a := HouseSpace.corner(ends[0])
+					var b := HouseSpace.corner(ends[1])
+					if not PlacementRules.crosses(shape, edge) and Geometry2D.segment_intersects_segment(
+							anchor, object.position, a, b) == null:
+						continue
+					var push := Vector2.ZERO
+					if edge.z == WallEdge.Axis.X:
+						push.y = maxf(0.0, a.y + reach.y - object.position.y) if anchor.y > a.y \
+								else minf(0.0, a.y - reach.y - object.position.y)
+					else:
+						push.x = maxf(0.0, a.x + reach.x - object.position.x) if anchor.x > a.x \
+								else minf(0.0, a.x - reach.x - object.position.x)
+					if not push.is_zero_approx() and (best.is_zero_approx() or push.length() < best.length()):
+						best = push
+		if best.is_zero_approx():
+			return
+		object.position += best
 
 
 func _ground_hit(origin: Vector3, direction: Vector3, height: float) -> Variant:
@@ -93,20 +156,29 @@ func _on_wall(item: ItemDef, object: PlacedObject, origin: Vector3, direction: V
 	var start := HouseSpace.corner(Vector2i(edge.x, edge.y))
 	var from := ((point.x - start.x if along_x else point.z - start.y) - grab.x) / HouseSpace.cell
 	# The first edge the item covers, with the item centered on the mouse.
-	var shift := roundi(from - item.footprint.x / 2.0)
-	var first := edge + WallEdge.step(edge) * shift
-	var middle := HouseSpace.corner(Vector2i(first.x, first.y)) \
-			+ Vector2(WallEdge.step(first).x, WallEdge.step(first).y) \
-			* item.footprint.x * HouseSpace.cell / 2.0
-	object.edge = first
+	var wanted := roundi(from - item.footprint.x / 2.0)
 	object.side = face.side
 	object.height = _wall_height_for(item, edge, point, origin, direction)
 	var normal := Vector2(0.0, face.side) if along_x else Vector2(face.side, 0.0)
 	object.rotation = fposmod(rad_to_deg(atan2(normal.x, normal.y)), 360.0)
-	object.position = middle
+	# Near a corner or the end of a wall, slide along it until it fits, still under the pointer.
+	var shifts := range(1 - item.footprint.x, 1)
+	shifts.sort_custom(func(a: int, b: int) -> bool: return absi(a - wanted) < absi(b - wanted))
+	for shift: int in [wanted] + shifts:
+		_put_on_wall(item, object, edge + WallEdge.step(edge) * shift, normal)
+		if _wall_fits(item, object, others, ignore):
+			return {"object": object, "valid": true}
+	_put_on_wall(item, object, edge + WallEdge.step(edge) * wanted, normal)
+	return {"object": object, "valid": false}
+
+
+func _put_on_wall(item: ItemDef, object: PlacedObject, first: Vector3i, normal: Vector2) -> void:
+	object.edge = first
+	object.position = HouseSpace.corner(Vector2i(first.x, first.y)) \
+			+ Vector2(WallEdge.step(first).x, WallEdge.step(first).y) \
+			* item.footprint.x * HouseSpace.cell / 2.0
 	if item.placement_type == ItemDef.PlacementType.WALL_MOUNTED:
 		object.position += normal * (view.look.wall_thickness + item.size.z) / 2.0
-	return {"object": object, "valid": _wall_fits(item, object, others, ignore)}
 
 
 ## True if an object already on a wall, as changed, would still fit there.
