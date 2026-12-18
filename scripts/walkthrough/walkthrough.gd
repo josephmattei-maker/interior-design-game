@@ -9,6 +9,8 @@ extends Node3D
 signal active_changed(on: bool)
 ## Something to tell the player, such as why a walk could not start.
 signal message(text: String)
+## A walk round the neighborhood ended at this spot on the street.
+signal street_left(spot: Vector2)
 
 ## Keys that keep working while walking: photo, time of day and sound.
 const PASS_THROUGH: Array[StringName] = [&"take_photo", &"time_of_day", &"toggle_sound"]
@@ -68,11 +70,16 @@ static var fov_choice := DEFAULT_FOV
 @export var reach: float = 2.2
 ## Shadows are drawn this far, which is plenty inside a house.
 @export var shadow_distance: float = 45.0
+## Outdoors in the neighborhood they reach further.
+@export var street_shadow_distance: float = 90.0
 @export var fade_seconds: float = 0.3
 ## How long a note such as "step back first" stays on screen.
 @export var notice_seconds: float = 2.0
 
 var _active := false
+# True when the walk is round the neighborhood, and where that street is in the game.
+var _outside := false
+var _origin := Vector3.ZERO
 var _busy := false
 var _world: WalkWorld
 var _doors: WalkDoors
@@ -111,6 +118,7 @@ var _overlay := CanvasLayer.new()
 var _prompt := Label.new()
 var _story := Label.new()
 var _fade := ColorRect.new()
+var _help := Label.new()
 
 
 func _ready() -> void:
@@ -124,7 +132,6 @@ func _ready() -> void:
 	add_child(_things)
 	_camera.fov = fov_choice
 	_camera.near = 0.05
-	_camera.far = 400.0
 	add_child(_camera)
 	_build_overlay()
 
@@ -151,7 +158,34 @@ func start() -> void:
 	_busy = false
 
 
-## Goes back to the editor.
+## Walks the neighborhood from a spot on the street, whose origin is given. False if a walk
+## cannot start now. street_left is sent when it ends.
+func start_street(world: StreetWorld, spot: Vector2, yaw: float, origin: Vector3) -> bool:
+	if _active or _busy:
+		return false
+	_busy = true
+	_walk_street(world, spot, yaw, origin)
+	return true
+
+
+func _walk_street(world: StreetWorld, spot: Vector2, yaw: float, origin: Vector3) -> void:
+	await _fade_to(1.0)
+	_outside = true
+	_origin = origin
+	_world = world
+	_was_lens = lens.visible
+	_was_shadow = sun.directional_shadow_max_distance
+	lens.visible = false
+	sun.directional_shadow_max_distance = street_shadow_distance
+	# Far enough for the hills round the street.
+	_begin(spot, yaw, 0.0, 1500.0)
+	_story.visible = false
+	_help.text = _help_text("", "back to the overview")
+	await _fade_to(0.0)
+	_busy = false
+
+
+## Goes back to where the walk started from.
 func stop() -> void:
 	if not _active or _busy:
 		return
@@ -199,7 +233,8 @@ func _process(delta: float) -> void:
 	_walk(delta)
 	_stance(delta)
 	_place_camera()
-	_show_prompt()
+	if not _outside:
+		_show_prompt()
 
 
 func _look_around(relative: Vector2) -> void:
@@ -271,7 +306,7 @@ func _place_camera() -> void:
 	if _lift > 0.0:
 		bob = 0.0
 	var height := (lerpf(eye_height, crouch_height, _crouch) + bob) * _size + _lift
-	_camera.position = Vector3(_position.x, _ground + height, _position.y)
+	_camera.position = _origin + Vector3(_position.x, _ground + height, _position.y)
 	_camera.rotation = Vector3(_pitch, _yaw, 0.0)
 
 
@@ -320,7 +355,7 @@ func _show_prompt() -> void:
 
 ## E or a click on whatever is in the middle of the view.
 func _use() -> void:
-	if _busy:
+	if _busy or _outside:
 		return
 	if _aimed == 0:
 		if not _used.is_empty():
@@ -424,7 +459,8 @@ func win_pool() -> void:
 
 
 func _enter(spawn: Dictionary) -> void:
-	_camera.fov = fov_choice
+	_outside = false
+	_origin = Vector3.ZERO
 	_was_exterior = house.is_exterior()
 	_was_interface = interface.visible
 	_was_lens = lens.visible
@@ -441,11 +477,22 @@ func _enter(spawn: Dictionary) -> void:
 	_doors.build()
 	_things.begin()
 	_ceiling.build(data, house)
+	_story.text = "Floor 1"
+	_story.visible = HouseData.MAX_FLOORS > 1 and not data.get_floor(1).tiles.is_empty()
+	_help.text = _help_text("E or click: use things   ·   ", "leave")
+	_begin(spawn["position"], spawn["yaw"], house.floor_top(0), 400.0)
+	get_tree().call_group(&"soundscape", &"walking", true)
+
+
+# Stands the walker up and takes over the screen and the mouse.
+func _begin(spot: Vector2, yaw: float, ground: float, far: float) -> void:
+	_camera.fov = fov_choice
+	_camera.far = far
 	_floor = 0
 	_ramp = null
-	_ground = house.floor_top(0)
-	_position = _world.push_out(spawn["position"], radius, 0, _doors.open)
-	_yaw = spawn["yaw"]
+	_ground = ground
+	_position = _world.push_out(spot, radius, 0, _doors.open)
+	_yaw = yaw
 	_pitch = 0.0
 	_velocity = Vector2.ZERO
 	_bob = 0.0
@@ -456,33 +503,34 @@ func _enter(spawn: Dictionary) -> void:
 	tiny_next = false
 	_prompt.text = ""
 	_notice_until = 0.0
-	_story.text = "Floor 1"
-	_story.visible = HouseData.MAX_FLOORS > 1 and not data.get_floor(1).tiles.is_empty()
 	_place_camera()
 	_camera.make_current()
 	_overlay.visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_active = true
-	get_tree().call_group(&"soundscape", &"walking", true)
 	active_changed.emit(true)
 
 
 func _leave() -> void:
 	_active = false
 	close_modal()
-	_things.reset()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_overlay.visible = false
-	_doors.clear()
-	_ceiling.clear()
-	house.set_exterior(_was_exterior)
-	interface.visible = _was_interface
 	lens.visible = _was_lens
 	sun.directional_shadow_max_distance = _was_shadow
-	controller.process_mode = Node.PROCESS_MODE_INHERIT
-	rig.process_mode = Node.PROCESS_MODE_INHERIT
-	rig_camera.make_current()
-	get_tree().call_group(&"soundscape", &"walking", false)
+	if _outside:
+		# The neighborhood had the editor put away already, and takes the view back.
+		street_left.emit(_position)
+	else:
+		_things.reset()
+		_doors.clear()
+		_ceiling.clear()
+		house.set_exterior(_was_exterior)
+		interface.visible = _was_interface
+		controller.process_mode = Node.PROCESS_MODE_INHERIT
+		rig.process_mode = Node.PROCESS_MODE_INHERIT
+		rig_camera.make_current()
+		get_tree().call_group(&"soundscape", &"walking", false)
 	active_changed.emit(false)
 
 
@@ -564,10 +612,7 @@ func _build_overlay() -> void:
 	bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	bar.offset_bottom = -18.0
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var help := Label.new()
-	help.text = "W A S D walk   ·   Shift run   ·   Space jump   ·   Ctrl or C crouch   ·   Mouse look   ·   E or click: use things   ·   %s or Esc: leave" \
-			% _key_of(&"toggle_walkthrough")
-	bar.add_child(help)
+	bar.add_child(_help)
 	_overlay.add_child(bar)
 	var fade_layer := CanvasLayer.new()
 	fade_layer.layer = 50
@@ -576,6 +621,11 @@ func _build_overlay() -> void:
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fade_layer.add_child(_fade)
+
+
+func _help_text(extra: String, leaving: String) -> String:
+	return "W A S D walk   ·   Shift run   ·   Space jump   ·   Ctrl or C crouch   ·   Mouse look   ·   %s%s or Esc: %s" \
+			% [extra, _key_of(&"toggle_walkthrough"), leaving]
 
 
 func _style_text(label: Label, size: int) -> void:

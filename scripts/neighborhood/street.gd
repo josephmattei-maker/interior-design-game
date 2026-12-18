@@ -33,6 +33,8 @@ const LEAF_SHADER := preload("res://assets/shaders/leaves.gdshader")
 
 var _random := RandomNumberGenerator.new()
 var _materials: Dictionary[Color, StandardMaterial3D] = {}
+## Where the lamp posts stand on the ground.
+var posts: Array[Vector2] = []
 
 
 ## Draws the street from the first plot to this length along x.
@@ -40,6 +42,7 @@ func build(layout: StreetLayout, length: float) -> void:
 	for child in get_children():
 		child.queue_free()
 	_random.seed = 31
+	posts.clear()
 	var start := -layout.plot_width / 2.0
 	var end := start + length
 	var middle := (start + end) / 2.0
@@ -101,6 +104,7 @@ func _lamps(layout: StreetLayout, from: float, to: float) -> void:
 	while x < to:
 		var z := out * side
 		var dark := Color(0.09, 0.11, 0.12)
+		posts.append(Vector2(x, z))
 		_cylinder(Vector3(x, 0.15, z), 0.2, 0.3, dark)
 		_cylinder(Vector3(x, 2.3, z), 0.07, 4.6, dark)
 		_box(Vector3(0.09, 0.09, 1.1), Vector3(x, 4.55, z - 0.5 * side), dark)

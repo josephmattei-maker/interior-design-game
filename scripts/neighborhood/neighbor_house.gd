@@ -120,3 +120,39 @@ func _front() -> Vector2:
 		var across := Vector2(0, 1) if object.edge.z == WallEdge.Axis.X else Vector2(1, 0)
 		return across if low_inside else -across
 	return Vector2(0, 1)
+
+
+## Puts the house's walls and garden things in the way of someone walking the street.
+func add_solids(world: StreetWorld) -> void:
+	var turn := -rotation.y
+	var shrink := scale.x
+	# One box along each row of floor, so an L-shaped house keeps its open corner.
+	var cells: Dictionary[Vector2i, bool] = {}
+	for floor_index in HouseData.MAX_FLOORS:
+		for cell: Vector2i in _data.get_floor(floor_index).tiles:
+			cells[cell] = true
+	for first: Vector2i in cells:
+		if cells.has(first + Vector2i.LEFT):
+			continue
+		var length := 1
+		while cells.has(first + Vector2i(length, 0)):
+			length += 1
+		var low := HouseSpace.corner(first)
+		var long := Vector2(length, 1) * HouseSpace.cell
+		var box := WalkWorld.Box.new()
+		box.centre = _on_street(low + long / 2.0)
+		box.half = long / 2.0 * shrink
+		box.turn = turn
+		world.add_box(box)
+	for object: PlacedObject in _data.get_floor(0).objects.values():
+		var item := Catalog.get_item(object.item_id)
+		if item == null or item.placement_type != ItemDef.PlacementType.FLOOR \
+				or _data.indoor(0, HouseSpace.cell_at(object.position)):
+			continue
+		world.add_prop(item, _on_street(object.position), turn - deg_to_rad(object.rotation), shrink)
+
+
+# A spot of the house's own ground plan, on the street's.
+func _on_street(spot: Vector2) -> Vector2:
+	var at := transform * (_holder.position + Vector3(spot.x, 0.0, spot.y))
+	return Vector2(at.x, at.z)

@@ -240,6 +240,13 @@ Written for Joseph to read. One entry per completed ticket, added in the same co
 Entry template:
 
 ```
+### [Extra] Walking the neighborhood: 2026-12-18
+
+- **What I did:** In the neighborhood view you can now walk the street in first person. Press F2 or the "Walk here" button. F2 or Esc takes you back up to the overview, over the spot you stopped.
+- **How it works:** It is the same walker as inside your house (same keys, same feel). Instead of the house's walls it gets a list of solid things on the street: the houses, fences, trees, lamp posts, cars and garden furniture. You cannot go into the houses from the street, and the walk stops at the edge of the plots.
+- **Files added or changed:** `street_world.gd` (new), `walkthrough.gd`, `neighborhood.gd`, `neighbor_house.gd`, `street.gd`, `yard.gd`, `walk_world.gd`, `shortcuts_panel.gd`. The room names from your house no longer show on the street.
+- **How to change it by hand:** `SOLID_HEIGHT` and `TRUNK` in `street_world.gd` set what you bump into. `street_shadow_distance` on the Walkthrough node sets how far shadows reach outdoors.
+
 ### [ID] Ticket title: date
 - **What I did:** 2-4 sentences, plain language.
 - **Why I did it this way:** the reasons and any choice I made (and what I rejected).
@@ -660,3 +667,6 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
 - Menus: Land is a button on the top bar. My houses is a panel down the left in free build (the
   Houses button shows or hides it). The main menu has Neighborhood; it no longer has Land, My
   houses or Keys (F1 still lists the keys).
+- Walking the street: F2 or "Walk here" in the neighborhood view (`Walkthrough.start_street`,
+  `scripts/neighborhood/street_world.gd` for what you bump into). Houses on the street are solid;
+  their insides cannot be entered from there.

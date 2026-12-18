@@ -16,6 +16,10 @@ const PASS_THROUGH: Array[StringName] = [&"take_photo", &"time_of_day", &"toggle
 @export var controller: BuildController
 @export var interface: CanvasLayer
 @export var sun: DirectionalLight3D
+## The walker, which also walks the street.
+@export var walker_path: NodePath = ^"../Walkthrough"
+## The room names over the house in the editor, which have no place on the street.
+@export var room_labels_path: NodePath = ^"../RoomLabels"
 @export var layout := StreetLayout.new()
 @export_group("Place")
 ## The street is built this far from the lot, so the two never overlap.
@@ -37,6 +41,8 @@ const PASS_THROUGH: Array[StringName] = [&"take_photo", &"time_of_day", &"toggle
 
 var _active := false
 var _busy := false
+# True while on foot; the overview keys and camera rest.
+var _walking := false
 var _street := Street.new()
 var _houses := Node3D.new()
 var _camera := Camera3D.new()
@@ -54,6 +60,7 @@ var _occupied := 1
 var _was_shadow := 0.0
 var _overlay := CanvasLayer.new()
 var _help := Label.new()
+var _bar := HBoxContainer.new()
 var _fade := ColorRect.new()
 
 
@@ -95,18 +102,76 @@ func stop() -> void:
 	_busy = false
 
 
+## Steps down onto the street, on the pavement beside whatever the view is over.
+func walk() -> void:
+	if not _active or _busy or _walking:
+		return
+	var walker := get_node(walker_path) as Walkthrough
+	if not walker.street_left.is_connected(_on_walk_left):
+		walker.street_left.connect(_on_walk_left)
+	# On the pavement across the road from the row being looked at, facing it.
+	var near_row := _focus.z > 1.0
+	var pavement := layout.road_width / 2.0 + layout.verge_width + layout.pavement_width / 2.0
+	var spot := Vector2(_focus.x, -pavement if near_row else pavement)
+	if walker.start_street(_street_world(), spot, PI if near_row else 0.0, global_position):
+		_walking = true
+		_overlay.visible = false
+		_show_names_on_foot(true)
+
+
+# Back in the air, over the spot the walk ended.
+func _on_walk_left(spot: Vector2) -> void:
+	_walking = false
+	_target_focus = Vector3.ZERO
+	_move_focus(Vector3(spot.x, 0.0, spot.y))
+	_focus = _target_focus
+	_overlay.visible = true
+	_show_names_on_foot(false)
+	_place_camera()
+	_camera.make_current()
+
+
+# On foot, names hide behind walls and trees like anything else.
+func _show_names_on_foot(on: bool) -> void:
+	for child in _houses.get_children():
+		if child is Label3D:
+			child.no_depth_test = not on
+			child.visible = true
+
+
+# Everything on the street that is in the way of someone walking it.
+func _street_world() -> StreetWorld:
+	var world := StreetWorld.new()
+	var depth := layout.road_width / 2.0 + layout.verge_width + layout.pavement_width \
+			+ layout.plot_depth
+	world.area = Rect2(_from.x, -depth, _to.x - _from.x, depth * 2.0)
+	world.add_tree(_street, global_position)
+	world.add_tree(_houses, global_position)
+	for post in _street.posts:
+		world.add_post(post, 0.12)
+	for child in _houses.get_children():
+		if child is NeighborHouse and not child.is_queued_for_deletion():
+			child.add_solids(world)
+	return world
+
+
 func _input(event: InputEvent) -> void:
-	if not _active:
+	if not _active or _walking:
 		return
 	for action in PASS_THROUGH:
 		if event.is_action(action):
 			return
+	# The buttons at the bottom take their own clicks.
+	if event is InputEventMouseButton and _bar.get_global_rect().has_point(event.position):
+		return
 	get_viewport().set_input_as_handled()
 	if _busy:
 		return
 	if event is InputEventKey and event.is_pressed() and not event.is_echo() \
 			and (event.is_action(&"cancel") or event.is_action(&"toggle_neighborhood")):
 		stop()
+	elif event.is_action_pressed(&"toggle_walkthrough", false, true):
+		walk()
 	elif event.is_action_pressed(&"zoom_in", false, true):
 		_target_distance = clampf(_target_distance / zoom_step, min_distance, max_distance)
 	elif event.is_action_pressed(&"zoom_out", false, true):
@@ -117,7 +182,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if not _active:
+	if not _active or _walking:
 		return
 	var keys := Input.get_vector(&"pan_left", &"pan_right", &"pan_up", &"pan_down")
 	_move_focus(Vector3(keys.x, 0.0, keys.y) * _distance * key_pan_speed * delta)
@@ -159,6 +224,7 @@ func _enter() -> void:
 	rig.process_mode = Node.PROCESS_MODE_DISABLED
 	_was_interface = interface.visible
 	interface.visible = false
+	(get_node(room_labels_path) as Node3D).visible = false
 	_build_street()
 	_distance = start_distance
 	_target_distance = start_distance
@@ -177,6 +243,7 @@ func _leave() -> void:
 	for child in _houses.get_children():
 		child.queue_free()
 	interface.visible = _was_interface
+	(get_node(room_labels_path) as Node3D).visible = true
 	sun.directional_shadow_max_distance = _was_shadow
 	controller.process_mode = Node.PROCESS_MODE_INHERIT
 	rig.process_mode = Node.PROCESS_MODE_INHERIT
@@ -248,15 +315,25 @@ func _build_overlay() -> void:
 	_overlay.layer = 5
 	_overlay.visible = false
 	add_child(_overlay)
-	_help.text = "Drag or W A S D: fly   ·   Scroll: zoom   ·   F3 or Esc: back to building"
-	_help.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_help.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_help.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_help.offset_bottom = -18.0
-	_help.add_theme_font_size_override(&"font_size", 20)
-	_help.add_theme_color_override(&"font_outline_color", Color(0.0, 0.0, 0.0, 0.85))
-	_help.add_theme_constant_override(&"outline_size", 6)
-	_overlay.add_child(_help)
+	var panel := PanelContainer.new()
+	panel.theme = Walkthrough.THEME
+	panel.theme_type_variation = &"Bar"
+	panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	panel.offset_bottom = -18.0
+	_overlay.add_child(panel)
+	_bar.add_theme_constant_override(&"separation", 16)
+	panel.add_child(_bar)
+	_help.text = "Drag or W A S D: fly   ·   Scroll: zoom"
+	_bar.add_child(_help)
+	for entry: Array in [["Walk here (F2)", walk], ["Back to building (Esc)", stop]]:
+		var button := Button.new()
+		button.text = entry[0]
+		button.theme_type_variation = &"Chip"
+		button.focus_mode = Control.FOCUS_NONE
+		button.pressed.connect(entry[1])
+		_bar.add_child(button)
 	var fade_layer := CanvasLayer.new()
 	fade_layer.layer = 50
 	add_child(fade_layer)

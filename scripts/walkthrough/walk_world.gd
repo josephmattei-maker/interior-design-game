@@ -254,12 +254,12 @@ func _add_furniture(floor_index: int) -> void:
 
 # Open inside: only the rails and posts round the edge are solid, with a way in on one side.
 # The numbers follow gazebo() in assets/blender/set_outdoor.py.
-func _add_gazebo(floor_index: int, object: PlacedObject) -> void:
+func _add_gazebo(floor_index: int, object: PlacedObject, size := 1.0) -> void:
 	var turn := deg_to_rad(-object.rotation)
 	var points: Array[Vector2] = []
 	for i in 8:
 		var angle := i * TAU / 8.0
-		points.append(object.position + Vector2(cos(angle), -sin(angle)).rotated(turn) * 1.4)
+		points.append(object.position + Vector2(cos(angle), -sin(angle)).rotated(turn) * 1.4 * size)
 	for i in 8:
 		var a := points[i]
 		var b := points[(i + 1) % 8]
@@ -274,7 +274,7 @@ func _add_gazebo(floor_index: int, object: PlacedObject) -> void:
 		rail.half = Vector2(a.distance_to(b) / 2.0, 0.04)
 		rail.turn = (b - a).angle()
 		_boxes[floor_index].append(rail)
-	_decks.append([floor_index, object.position, 1.3, 0.14])
+	_decks.append([floor_index, object.position, 1.3 * size, 0.14 * size])
 
 
 # Upstairs a stairwell has a railing on every side but the one you step off on. Downstairs the

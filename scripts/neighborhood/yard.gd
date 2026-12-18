@@ -4,6 +4,8 @@
 class_name Yard
 extends Node3D
 
+## Set on every catalog model put into the street, to the id of its item.
+const ITEM := &"street_item"
 const FLOWERS: Array[StringName] = [&"rose_bush", &"hydrangea", &"lavender", &"sunflowers"]
 const TREES: Array[StringName] = [&"tree", &"tree_large", &"blossom_tree", &"autumn_tree",
 		&"birch_tree", &"pine_tree_large", &"blossom_tree_large", &"tree_small"]
@@ -31,6 +33,7 @@ static func prop(parent: Node3D, id: StringName, at: Vector3, yaw := 0.0, size :
 	node.position = at
 	node.rotation.y += yaw
 	node.scale *= size
+	node.set_meta(ITEM, id)
 	parent.add_child(node)
 	return node
 
