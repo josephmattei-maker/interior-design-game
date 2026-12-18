@@ -13,7 +13,7 @@ const TAKES: Dictionary[StringName, int] = {
 const VOLUME_DB: Dictionary[StringName, float] = {
 	&"step": -14.0, &"door_open": -6.0, &"door_close": -9.0,
 	&"ui_tick": -16.0, &"ui_select": -14.0, &"refused": -9.0,
-	&"thud": -10.0, &"gold": -10.0, &"switch": -8.0, &"fire": 0.0,
+	&"thud": -10.0, &"gold": -10.0, &"level_up": -8.0, &"switch": -8.0, &"fire": 0.0,
 }
 const PITCH_SPREAD := 1.06
 const VOLUME_SPREAD_DB := 1.5

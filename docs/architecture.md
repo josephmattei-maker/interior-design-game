@@ -253,11 +253,11 @@ Entry template:
 ### [605] [606] All-new sound and music from your examples: 2026-12-18
 - **What I did:** Replaced the game's audio with new versions of the clips you sent. Footsteps are now 12 single steps picked at random, the music is a four-minute set of slow pads, and day changes to night through a stretch of silence. The RETRO code no longer blurs any text.
 - **Why I did it this way:** Your recordings are realistic already, so I reworked them (cut the dead space, shifted pitch, layered, reordered) instead of building sounds from scratch. The originals stay only on your PC. You asked to keep the fire and birds, so those are unchanged.
-- **How it works:** Sound effects and music sit in separate folders and on separate volume sliders. Every effect changes pitch and level a little each time it plays. Buttons tick, main buttons sound fuller, setting furniture down thuds, money and unlocks shimmer, and a blocked action plays the rejection cue.
+- **How it works:** Sound effects and music sit in separate folders and on separate volume sliders. Every effect changes pitch and level a little each time it plays. Buttons tick, main buttons sound fuller, setting furniture down thuds, money and unlocks shimmer, a new level plays your level-up clip, and a blocked action plays the rejection cue.
 - **Files added or changed:** `assets/audio/make_audio.py` (makes the files), `assets/audio/sfx/` and `music/`, `scripts/audio/soundscape.gd` and `ui_sounds.gd`, `scripts/walkthrough/sfx.gd` and `footsteps.gd`, `scripts/effects/retro_text.gd`, `tools/decode_mp3.gd`, `docs/references/credits.md`, and small hooks in the scripts that trigger sounds.
 - **How to test it:** Press F5. Click buttons, set a chair down, press Night and listen to the fade. Press Walk, move, jump, open a door, switch a lamp, light the fire.
 - **How to change it by hand:** Levels of effects are in `VOLUME_DB` in `scripts/walkthrough/sfx.gd`. Music and outdoor levels, fade and silence length are on the Soundscape node. Step spacing is `stride` in `footsteps.gd`.
-- **Watch out for:** Record players can't be used until you say which tunes go on them (`Records.ALL` in `records.gd`; the three tunes are already in `assets/audio/music/`). Night has no music of its own yet. The level-up clip is saved for when achievements exist.
+- **Watch out for:** Record players can't be used until you say which tunes go on them (`Records.ALL` in `records.gd`; the three tunes are already in `assets/audio/music/`). Night has no music of its own yet. The level-up clip will also serve achievements when those exist.
 
 ### [Extra] Neighborhood: 2026-12-17
 

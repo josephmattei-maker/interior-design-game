@@ -332,6 +332,8 @@ func submit() -> void:
 	leave()
 	wallet_changed.emit(progress.money())
 	xp_gained.emit(earned, level(), level() > level_before)
+	if level() > level_before:
+		get_tree().call_group(&"ui_sounds", &"level_up")
 	rated.emit(handed_in, stars, reaction, pay, notes)
 	if not handed_in.random and best == 0:
 		var won: Array[ItemDef] = []

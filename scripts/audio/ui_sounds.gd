@@ -1,5 +1,6 @@
 # Sounds that are not tied to a spot in the house: a tick for every button, a fuller one for the
-# main choices, and, through the "ui_sounds" group, refuse(), put_down() and reward().
+# main choices, and, through the "ui_sounds" group, refuse(), put_down(), reward() and
+# level_up().
 class_name UiSounds
 extends Node
 
@@ -8,7 +9,7 @@ var _players: Dictionary[StringName, AudioStreamPlayer] = {}
 
 func _ready() -> void:
 	add_to_group(&"ui_sounds")
-	for sound: StringName in [&"ui_tick", &"ui_select", &"refused", &"thud", &"gold"]:
+	for sound: StringName in [&"ui_tick", &"ui_select", &"refused", &"thud", &"gold", &"level_up"]:
 		var player := AudioStreamPlayer.new()
 		player.bus = &"Effects"
 		player.stream = Sfx.stream(sound)
@@ -32,7 +33,14 @@ func put_down() -> void:
 
 ## Money came in or something was unlocked.
 func reward() -> void:
-	_players[&"gold"].play()
+	if not _players[&"level_up"].playing:
+		_players[&"gold"].play()
+
+
+## A new level. It takes the place of the money shimmer, so the two do not pile up.
+func level_up() -> void:
+	_players[&"gold"].stop()
+	_players[&"level_up"].play()
 
 
 func _watch(node: Node) -> void:

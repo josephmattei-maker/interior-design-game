@@ -170,6 +170,12 @@ def ui_and_cues():
     save("sfx/gold", fade(room(shape(both, 0, -2), 0.1, 0.5), out_s=0.3), peak=0.6)
 
 
+def level_up():
+    example = trim(load("level_up"), end=0.012)
+    made = shape(pitch(example, -1.0), 0, -2)
+    save("sfx/level_up", fade(room(made, 0.1, 0.5), out_s=0.25), peak=0.65)
+
+
 # --- Long sounds and music ------------------------------------------------------------------------
 
 def place(into, at, samples):
@@ -330,3 +336,4 @@ if __name__ == "__main__":
     flute()
     beat_tune("sunny_steps", "loop6", -2, [0, 1, 2, 3, 4, 5, 2, 3, 0, 1, 6, 7, 4, 5, 6, 7])
     beat_tune("bright_drive", "loop7", 1, [0, 1, 2, 3, 6, 7, 4, 5, 8, 9, 10, 11, 6, 7, 10, 11])
+    level_up()
