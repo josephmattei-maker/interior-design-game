@@ -107,7 +107,6 @@ func use(id: int, floor_index: int) -> void:
 			walk.open_modal(PoolGame.new(), func(game: PoolGame) -> void:
 					game.won.connect(walk.win_pool))
 		"mailbox":
-			_sound(&"mailbox", middle)
 			walk.check_mail(top)
 
 

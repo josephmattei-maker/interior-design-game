@@ -213,4 +213,4 @@ func _on_rated(_brief: ClientBrief, stars: int, reaction: String, pay: int,
 	_result.pivot_offset = _result.size / 2.0
 	_result.scale = Vector2.ONE * 0.6
 	create_tween().tween_property(_result, ^"scale", Vector2.ONE, 0.35) \
-			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)

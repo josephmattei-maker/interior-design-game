@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://bc02stejvpkke"
-path="res://.godot/imported/mailbox.wav-7fd5370f794c9eb52953ea83a8de6aee.sample"
+uid="uid://cy1sbylkn735k"
+path="res://.godot/imported/switch_2.wav-ccd7eead1f1781eb18c82f64e1707c96.sample"
 
 [deps]
 
-source_file="res://assets/audio/walk/mailbox.wav"
-dest_files=["res://.godot/imported/mailbox.wav-7fd5370f794c9eb52953ea83a8de6aee.sample"]
+source_file="res://assets/audio/walk/switch_2.wav"
+dest_files=["res://.godot/imported/switch_2.wav-ccd7eead1f1781eb18c82f64e1707c96.sample"]
 
 [params]
 

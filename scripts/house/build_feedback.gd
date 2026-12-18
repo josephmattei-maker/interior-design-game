@@ -1,4 +1,4 @@
-# A puff of dust where something new is built, and sparks where a thing lands.
+# A little dust where something new is built or set down.
 class_name BuildFeedback
 extends Node3D
 
@@ -6,8 +6,6 @@ extends Node3D
 @export var lot: LotSettings
 @export var dust_color := Color(0.95, 0.92, 0.85, 0.7)
 @export var dust_amount: int = 36
-@export var spark_color := Color(1.0, 0.86, 0.42)
-@export var spark_amount: int = 16
 
 # What changed this frame, so one edit makes one puff.
 var _added_cells: Array[Vector2i] = []
@@ -20,45 +18,10 @@ func _ready() -> void:
 	data.walls_changed.connect(_on_walls_changed)
 
 
-## A few sparks where a thing landed.
+## A little dust round a thing that was set down.
 func play_drop(item: ItemDef, at: Vector3) -> void:
-	_sparkle(at, maxf(item.size.x, item.size.z) / 2.0, item.size.y)
-
-
-func _sparkle(at: Vector3, radius: float, height: float) -> void:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = spark_color
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var spark := SphereMesh.new()
-	spark.radius = 0.035
-	spark.height = 0.07
-	spark.radial_segments = 4
-	spark.rings = 2
-	spark.material = material
-	var shrink := Curve.new()
-	shrink.add_point(Vector2(0.0, 1.0))
-	shrink.add_point(Vector2(1.0, 0.0))
-	var sparks := CPUParticles3D.new()
-	sparks.mesh = spark
-	sparks.amount = spark_amount
-	sparks.one_shot = true
-	sparks.explosiveness = 1.0
-	sparks.lifetime = 0.5
-	sparks.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
-	sparks.emission_ring_axis = Vector3.UP
-	sparks.emission_ring_radius = radius + 0.1
-	sparks.emission_ring_inner_radius = radius
-	sparks.emission_ring_height = 0.05
-	sparks.direction = Vector3.UP
-	sparks.spread = 45.0
-	sparks.initial_velocity_min = 0.6
-	sparks.initial_velocity_max = 1.0 + height
-	sparks.gravity = Vector3(0.0, -2.5, 0.0)
-	sparks.scale_amount_curve = shrink
-	sparks.position = at + Vector3.UP * 0.1
-	sparks.finished.connect(sparks.queue_free)
-	add_child(sparks)
-	sparks.emitting = true
+	var half := Vector2(item.size.x, item.size.z) / 2.0
+	_dust(at, half, 10)
 
 
 func _on_room_added(_floor: int, _room_id: int, cells: Array[Vector2i]) -> void:
@@ -100,40 +63,55 @@ func _puff(cells: Array[Vector2i]) -> void:
 		high = high.max(Vector2(cell) + Vector2.ONE)
 	var half := (high - low) * lot.cell_size / 2.0
 	var middle := (low + high) * lot.cell_size / 2.0 - lot.size_m() / 2.0
+	_dust(Vector3(middle.x, 0.0, middle.y), half, dust_amount)
+
+
+# Soft, thin clouds that spread low along the ground and fade.
+func _dust(at: Vector3, half: Vector2, amount: int) -> void:
 	var points := PackedVector3Array()
-	for i in dust_amount:
+	for i in amount:
 		var along := randf_range(-1.0, 1.0)
 		var side := -1.0 if i % 2 == 0 else 1.0
 		points.append(Vector3(along * half.x, 0.0, side * half.y) if i % 4 < 2
 				else Vector3(side * half.x, 0.0, along * half.y))
-	var ball := SphereMesh.new()
-	ball.radius = 0.16
-	ball.height = 0.32
-	ball.radial_segments = 6
-	ball.rings = 3
+	var soft := Gradient.new()
+	soft.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
+	var dot := GradientTexture2D.new()
+	dot.gradient = soft
+	dot.fill = GradientTexture2D.FILL_RADIAL
+	dot.fill_from = Vector2(0.5, 0.5)
+	dot.fill_to = Vector2(0.5, 0.0)
 	var material := StandardMaterial3D.new()
-	material.albedo_color = dust_color
+	material.albedo_texture = dot
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	ball.material = material
-	var shrink := Curve.new()
-	shrink.add_point(Vector2(0.0, 1.0))
-	shrink.add_point(Vector2(1.0, 0.0))
+	material.vertex_color_use_as_albedo = true
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	material.billboard_keep_scale = true
+	var sheet := QuadMesh.new()
+	sheet.size = Vector2(0.45, 0.45)
+	sheet.material = material
+	var fade := Gradient.new()
+	fade.colors = PackedColorArray([Color(dust_color, 0.3), Color(dust_color, 0.0)])
 	var dust := CPUParticles3D.new()
-	dust.mesh = ball
-	dust.amount = dust_amount
+	dust.mesh = sheet
+	dust.amount = amount
 	dust.one_shot = true
-	dust.explosiveness = 1.0
-	dust.lifetime = 0.6
+	dust.explosiveness = 0.95
+	dust.lifetime = 0.9
 	dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_POINTS
 	dust.emission_points = points
 	dust.direction = Vector3.UP
-	dust.spread = 80.0
-	dust.initial_velocity_min = 0.6
-	dust.initial_velocity_max = 1.8
-	dust.gravity = Vector3(0.0, -1.5, 0.0)
-	dust.scale_amount_curve = shrink
-	dust.position = Vector3(middle.x, 0.15, middle.y)
+	dust.spread = 85.0
+	dust.initial_velocity_min = 0.15
+	dust.initial_velocity_max = 0.5
+	dust.damping_min = 0.4
+	dust.damping_max = 0.8
+	dust.gravity = Vector3.ZERO
+	dust.scale_amount_min = 0.6
+	dust.scale_amount_max = 1.3
+	dust.color_ramp = fade
+	dust.position = at + Vector3.UP * 0.1
 	dust.finished.connect(dust.queue_free)
 	add_child(dust)
 	dust.emitting = true

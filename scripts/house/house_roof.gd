@@ -75,7 +75,7 @@ func _on_exterior_changed(on: bool) -> void:
 	# Settles onto the house from just above.
 	position.y = 1.2
 	create_tween().tween_property(self, ^"position:y", 0.0, drop_seconds) \
-			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
 
 
 ## The height of the roof above a point on the ground, or 0 where there is none.

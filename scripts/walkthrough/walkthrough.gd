@@ -293,7 +293,7 @@ func tell(text: String) -> void:
 
 
 ## A sound coming from a spot in the house. The caller frees it, unless it plays just once.
-func add_sound(stream: AudioStreamWAV, at: Vector3, looping: bool) -> AudioStreamPlayer3D:
+func add_sound(stream: AudioStream, at: Vector3, looping: bool) -> AudioStreamPlayer3D:
 	var player := AudioStreamPlayer3D.new()
 	player.bus = &"Effects"
 	player.stream = stream
@@ -357,9 +357,6 @@ func check_mail(at: Vector3) -> void:
 	open_modal(LetterView.new(), func(view: LetterView) -> void:
 			view.setup(letter)
 			view.parcel_opened.connect(_open_parcel.bind(gift)))
-	_extra_sound(&"paper", at)
-	if letter.has("enclosed"):
-		_extra_sound(&"coins", at)
 
 
 func _open_parcel(gift: ItemDef) -> void:
@@ -376,11 +373,6 @@ func win_pool() -> void:
 		tell("You won %s!" % MoneyText.of(pool_prize))
 	else:
 		tell("A fine win. The prize pot fills up again in a few minutes.")
-
-
-func _extra_sound(sound: StringName, at: Vector3) -> void:
-	var player := add_sound(Sfx.stream(sound), at, false)
-	player.finished.connect(player.queue_free)
 
 
 func _enter(spawn: Dictionary) -> void:

@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://cbhme7c5tjeqv"
-path="res://.godot/imported/switch.wav-0791dd56545d7531619b23c86c191bca.sample"
+uid="uid://s686y0788wxs"
+path="res://.godot/imported/clack_4.wav-bcdddb56479ba431dad531a75145a99d.sample"
 
 [deps]
 
-source_file="res://assets/audio/walk/switch.wav"
-dest_files=["res://.godot/imported/switch.wav-0791dd56545d7531619b23c86c191bca.sample"]
+source_file="res://assets/audio/walk/clack_4.wav"
+dest_files=["res://.godot/imported/clack_4.wav-bcdddb56479ba431dad531a75145a99d.sample"]
 
 [params]
 

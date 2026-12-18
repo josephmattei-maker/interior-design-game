@@ -11,12 +11,9 @@ signal object_dropped(item: ItemDef, at: Vector3)
 
 @export var data: HouseData
 @export var house: HouseView
-@export var drop_height: float = 0.1
+## A new object is set down from this far up.
+@export var drop_height: float = 0.04
 @export var drop_seconds: float = 0.12
-@export var squash: float = 0.96
-## A new object starts this much smaller and springs to full size.
-@export var pop_scale: float = 0.82
-@export var vanish_seconds: float = 0.16
 @export var turn_seconds: float = 0.12
 ## Seconds between drops when many things arrive at once, so they ripple in.
 @export var ripple_seconds: float = 0.025
@@ -195,24 +192,16 @@ func _add(object: PlacedObject, floor_index: int, target: Transform3D, delay: fl
 		_lights += 1
 		if FIRES.has(item.id):
 			_fires.append(lamp)
-	# Falls with growing speed, then a tiny squash. The data was in place from the start.
+	# Set down gently. The data was in place from the start.
 	node.position.y += drop_height
-	# A waiting object is too small to see until its turn comes.
-	node.scale = Vector3.ONE * (pop_scale if delay == 0.0 else 0.001)
-	var pop := node.create_tween()
-	pop.tween_interval(delay)
-	if delay > 0.0:
-		pop.tween_property(node, ^"scale", Vector3.ONE * pop_scale, 0.0)
-	pop.tween_property(node, ^"scale", Vector3.ONE, drop_seconds * 2.0) \
-			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	# A waiting object is not shown until its turn comes.
+	node.visible = delay == 0.0
 	var tween := node.create_tween()
 	tween.tween_interval(delay)
+	tween.tween_callback(node.show)
 	tween.tween_property(node, ^"position:y", target.origin.y, drop_seconds) \
-			.set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
 	tween.tween_callback(object_dropped.emit.bind(item, target.origin))
-	tween.tween_interval(drop_seconds)
-	tween.tween_property(node, ^"scale:y", squash, drop_seconds / 2.0)
-	tween.tween_property(node, ^"scale:y", 1.0, drop_seconds / 2.0)
 
 
 func _remove(id: int) -> void:
@@ -221,12 +210,7 @@ func _remove(id: int) -> void:
 		_lights -= 1
 		_fires.erase(lamp)
 	_nodes.erase(id)
-	# Gone from the house at once; the model shrinks away behind.
-	var tween := node.create_tween().set_parallel().set_ease(Tween.EASE_IN) \
-			.set_trans(Tween.TRANS_BACK)
-	tween.tween_property(node, ^"scale", Vector3.ONE * 0.05, vanish_seconds)
-	tween.tween_property(node, ^"position:y", node.position.y + 0.25, vanish_seconds)
-	tween.chain().tween_callback(node.queue_free)
+	node.queue_free()
 
 
 ## Things hide with their story, and wall items with a wall that is cut below them.

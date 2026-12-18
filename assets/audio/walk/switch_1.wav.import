@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://cw68u6qtisoyd"
-path="res://.godot/imported/pocket.wav-ce906767478565ffdb7122e18995bd2d.sample"
+uid="uid://brwtul14f5fl8"
+path="res://.godot/imported/switch_1.wav-80751a61880a1bae81ed8b227eb2f59a.sample"
 
 [deps]
 
-source_file="res://assets/audio/walk/pocket.wav"
-dest_files=["res://.godot/imported/pocket.wav-ce906767478565ffdb7122e18995bd2d.sample"]
+source_file="res://assets/audio/walk/switch_1.wav"
+dest_files=["res://.godot/imported/switch_1.wav-80751a61880a1bae81ed8b227eb2f59a.sample"]
 
 [params]
 

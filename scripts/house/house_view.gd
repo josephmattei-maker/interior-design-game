@@ -293,7 +293,7 @@ func _rebuild_floor(room_id: int, floor_index: int) -> void:
 	if is_new:
 		node.position.y = look.drop_height
 		create_tween().tween_property(node, ^"position:y", 0.0, look.drop_seconds) \
-				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
 ## Cells of one story's edges that a door or window takes out: [bottom, top, arched, object id].

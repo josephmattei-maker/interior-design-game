@@ -625,3 +625,5 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
 - Placement previews draw models solid with a colour wash. Doors and windows also show through the
   wall, since it is not cut until they are down.
 - Building, placing and pointing at tiles are silent (Joseph asked for the tone to go).
+- Sound effects have several takes (`Sfx.TAKES`) with random pitch and level. The mailbox makes no
+  sound. Movement is plain: no springing, squashing or sparks (Joseph wants it realistic).
