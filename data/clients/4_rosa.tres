@@ -49,7 +49,7 @@ count = 8
 script = ExtResource("2")
 text = "Trees"
 kind = 0
-matches = PackedStringArray("tree", "pine_tree", "blossom_tree", "autumn_tree", "birch_tree")
+matches = PackedStringArray("tree", "pine_tree", "blossom_tree", "autumn_tree", "birch_tree", "tree_small", "tree_large", "pine_tree_small", "pine_tree_large", "blossom_tree_small", "blossom_tree_large", "autumn_tree_small", "autumn_tree_large", "birch_tree_small", "birch_tree_large")
 count = 3
 
 [sub_resource type="Resource" id="wishes1"]

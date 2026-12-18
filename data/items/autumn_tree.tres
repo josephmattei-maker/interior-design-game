@@ -3,6 +3,9 @@
 [ext_resource type="PackedScene" path="res://assets/models/autumn_tree.glb" id="1_model"]
 [ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
 [ext_resource type="Texture2D" path="res://assets/thumbnails/autumn_tree.png" id="3_thumb"]
+[ext_resource type="PackedScene" path="res://assets/models/autumn_tree_v1.glb" id="v1"]
+[ext_resource type="PackedScene" path="res://assets/models/autumn_tree_v2.glb" id="v2"]
+[ext_resource type="PackedScene" path="res://assets/models/autumn_tree_v3.glb" id="v3"]
 
 [resource]
 script = ExtResource("2_def")
@@ -11,9 +14,10 @@ display_name = "Autumn maple"
 category = "Garden"
 scene = ExtResource("1_model")
 thumbnail = ExtResource("3_thumb")
-footprint = Vector2i(4, 4)
-size = Vector3(2.335, 3.775, 2.254)
+footprint = Vector2i(3, 3)
+size = Vector3(3.063, 3.455, 2.545)
 placement_type = 0
 price = 220
 material_sound = 0
 outdoor = true
+variants = Array[PackedScene]([ExtResource("v1"), ExtResource("v2"), ExtResource("v3")])

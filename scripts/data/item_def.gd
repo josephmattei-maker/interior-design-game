@@ -17,6 +17,9 @@ var category: String = "Furniture"
 @export var thumbnail: Texture2D
 ## The 3D model that gets placed.
 @export var scene: PackedScene
+## More looks of the same thing (trees). Where it is put decides which one, so it stays the same
+## after saving and loading, and neighbours differ.
+@export var variants: Array[PackedScene] = []
 ## Width (x) and depth (y) in sub-grid cells of 0.4 m.
 @export var footprint: Vector2i = Vector2i.ONE
 ## Real width, height and depth of the model in meters.
@@ -50,3 +53,19 @@ var category: String = "Furniture"
 @export var light_color := Color(1.0, 0.82, 0.6)
 ## Where the bulb sits, measured from the model's origin.
 @export var light_offset := Vector3.ZERO
+
+
+## A new model of this item as it looks at this spot: with variants, one of them, turned and
+## sized a little differently.
+func instance(at: Vector2) -> Node3D:
+	if variants.is_empty():
+		return scene.instantiate()
+	var roll := RandomNumberGenerator.new()
+	roll.seed = hash(Vector2i((at * 20.0).round()))
+	var pick := roll.randi_range(0, variants.size())
+	var model: Node3D = (scene if pick == 0 else variants[pick - 1]).instantiate()
+	model.rotation.y = roll.randf_range(0.0, TAU)
+	model.scale = Vector3.ONE * roll.randf_range(0.9, 1.12)
+	var holder := Node3D.new()
+	holder.add_child(model)
+	return holder

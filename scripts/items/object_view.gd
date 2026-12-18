@@ -167,7 +167,7 @@ func _fit_stairs(node: Node3D, item: ItemDef, floor_index: int) -> void:
 
 func _add(object: PlacedObject, floor_index: int, target: Transform3D, delay: float) -> void:
 	var item := Catalog.get_item(object.item_id)
-	var node: Node3D = item.scene.instantiate()
+	var node := item.instance(object.position)
 	Surfaces.dress(node)
 	if object.tint.a > 0.0:
 		Tinting.apply(node, object.tint)

@@ -412,10 +412,6 @@ def dog_house():
 O, G = "Outdoor", "Garden"
 
 CATALOG = [
-    item("pine_tree", "Pine tree", G, (4, 4), 160, pine_tree, outdoor=True),
-    item("blossom_tree", "Cherry blossom", G, (4, 4), 240, round_tree, ("blossom", "blossom"), outdoor=True),
-    item("autumn_tree", "Autumn maple", G, (4, 4), 220, round_tree, ("autumn", "autumn"), outdoor=True),
-    item("birch_tree", "Birch", G, (3, 3), 190, birch, outdoor=True),
     item("shrub", "Shrub", G, (2, 2), 30, shrub, ("leaf", ""), outdoor=True),
     item("rose_bush", "Rose bush", G, (2, 2), 45, shrub, ("leaf", "red"), outdoor=True),
     item("hydrangea", "Hydrangea", G, (2, 2), 50, shrub, ("leaf2", "sky"), outdoor=True),

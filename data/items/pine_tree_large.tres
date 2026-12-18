@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/pine_tree_large.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+[ext_resource type="Texture2D" path="res://assets/thumbnails/pine_tree_large.png" id="3_thumb"]
+[ext_resource type="PackedScene" path="res://assets/models/pine_tree_large_v1.glb" id="v1"]
+[ext_resource type="PackedScene" path="res://assets/models/pine_tree_large_v2.glb" id="v2"]
+[ext_resource type="PackedScene" path="res://assets/models/pine_tree_large_v3.glb" id="v3"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"pine_tree_large"
+display_name = "Large pine tree"
+category = "Garden"
+scene = ExtResource("1_model")
+thumbnail = ExtResource("3_thumb")
+footprint = Vector2i(4, 4)
+size = Vector3(3.272, 5.537, 3.360)
+placement_type = 0
+price = 290
+material_sound = 0
+outdoor = true
+variants = Array[PackedScene]([ExtResource("v1"), ExtResource("v2"), ExtResource("v3")])

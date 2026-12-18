@@ -820,7 +820,6 @@ CATALOG = [
     item("fence", "Fence", "Outdoor", (5, 1), 60, fence, (2.0,), outdoor=True),
     item("gate", "Gate", "Outdoor", (4, 1), 110, gate, (1.6,), outdoor=True),
     item("hedge", "Hedge", "Outdoor", (4, 2), 70, hedge, (1.6, 0.6), outdoor=True),
-    item("tree", "Tree", "Outdoor", (3, 3), 150, tree, (), outdoor=True),
     item("flower_bed", "Flower bed", "Outdoor", (5, 3), 90, flower_bed, (2.0, 1.2), outdoor=True, sound=STONE),
     item("planter", "Garden planter", "Outdoor", (3, 1), 75, planter, (1.2, 0.4), outdoor=True),
     item("fountain", "Fountain", "Outdoor", (5, 5), 900, fountain, (), outdoor=True, sound=STONE),

@@ -3,6 +3,9 @@
 [ext_resource type="PackedScene" path="res://assets/models/pine_tree.glb" id="1_model"]
 [ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
 [ext_resource type="Texture2D" path="res://assets/thumbnails/pine_tree.png" id="3_thumb"]
+[ext_resource type="PackedScene" path="res://assets/models/pine_tree_v1.glb" id="v1"]
+[ext_resource type="PackedScene" path="res://assets/models/pine_tree_v2.glb" id="v2"]
+[ext_resource type="PackedScene" path="res://assets/models/pine_tree_v3.glb" id="v3"]
 
 [resource]
 script = ExtResource("2_def")
@@ -11,9 +14,10 @@ display_name = "Pine tree"
 category = "Garden"
 scene = ExtResource("1_model")
 thumbnail = ExtResource("3_thumb")
-footprint = Vector2i(4, 4)
-size = Vector3(2.475, 4.000, 2.275)
+footprint = Vector2i(3, 3)
+size = Vector3(2.082, 4.030, 2.229)
 placement_type = 0
 price = 160
 material_sound = 0
 outdoor = true
+variants = Array[PackedScene]([ExtResource("v1"), ExtResource("v2"), ExtResource("v3")])

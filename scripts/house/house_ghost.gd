@@ -57,7 +57,7 @@ func show_shape(shape: GhostShape) -> void:
 
 func _add_model(object: PlacedObject, allowed: bool, alone: bool) -> void:
 	var item := Catalog.get_item(object.item_id)
-	var node: Node3D = item.scene.instantiate()
+	var node := item.instance(object.position)
 	Surfaces.dress(node)
 	node.transform = things.transform_of(object, house.shown_floor)
 	node.position.y -= position.y
