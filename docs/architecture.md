@@ -250,6 +250,13 @@ Entry template:
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
 
+### [Extra] Smoothing, light, lamps and windows: 2026-12-18
+- **MSAA 4x and 8x turned the picture black.** With screen effects on (reflections, corner shading or bounced light), the Vulkan driver on your RX 590 breaks. The game now uses Direct3D 12 again (`project.godot`, `rendering_device/driver.windows`), which draws all of them correctly. It costs 1 to 2 ms a frame.
+- **Rooms getting brighter and brighter** (Dynamic and Path-traced style): the bounced light fed back into itself. The Bounce count slider is now scaled down (`BOUNCE_FEEDBACK` in `graphics_applier.gd`).
+- **Auto exposure** is a new switch under Settings, Image. It starts off.
+- **Floor lamps** threw two hard beams because the lamp's own shade cast shadows. Lamp models no longer block their own light (`object_view.gd`).
+- **Gap under windows:** the hole in the wall was cut 10 cm lower than the window stood (`house_view.gd`, `_holes`).
+
 ### [Extra] My houses starts tucked away: 2026-12-18
 - **What I did:** The My houses panel is now hidden when the game starts. A small house tab sticks out of the left edge; click it to open the panel, and Hide tucks it away again. The tab and panel now sit under the main menu and other windows instead of on top of them.
 - **Files added or changed:** `saves_panel.gd`, `assets/icons/houses.svg` (new).

@@ -12,6 +12,8 @@ extends Node
 ## Full motion blur is only this much of the raw amount, so even 100% is gentle.
 const MOTION_SCALE := 0.05
 const LOWEST_FPS_LIMIT := 30
+## The "Bounce count" slider is scaled by this, so even its top stays stable.
+const BOUNCE_FEEDBACK := 0.3
 const SHADOW_SIZES: Array[int] = [1024, 2048, 4096, 8192]
 ## Soft shadow filter levels the "Shadow edges" choices stand for.
 const SHADOW_SOFTNESS: Array[int] = [0, 2, 3, 4, 5]
@@ -30,7 +32,7 @@ func _ready() -> void:
 
 ## Keeps the far blur behind the house however far the camera is zoomed.
 func _process(_delta: float) -> void:
-	if camera != null and camera.attributes != null:
+	if camera != null:
 		_attributes.dof_blur_far_distance = camera.position.length() + _dof_range
 		_attributes.dof_blur_far_transition = maxf(_dof_range, 1.0)
 
@@ -105,7 +107,8 @@ func _light(v: Dictionary) -> void:
 	env.sdfgi_cascades = 6 if gi == 3 else 4
 	env.sdfgi_use_occlusion = true
 	env.sdfgi_read_sky_light = true
-	env.sdfgi_bounce_feedback = v.gi_bounce
+	# Above about half, light feeds back on itself and a room keeps getting brighter.
+	env.sdfgi_bounce_feedback = v.gi_bounce * BOUNCE_FEEDBACK
 	env.sdfgi_energy = v.gi_strength
 	env.ssr_enabled = v.reflections > 0
 	env.ssr_max_steps = int(v.reflection_steps)
@@ -148,9 +151,11 @@ func _image(v: Dictionary) -> void:
 	env.glow_strength = v.bloom_strength
 	env.glow_hdr_threshold = v.bloom_threshold
 	_dof_range = v.dof_distance
-	_attributes.dof_blur_far_enabled = true
+	_attributes.dof_blur_far_enabled = v.dof
+	_attributes.auto_exposure_enabled = v.auto_exposure
 	_attributes.dof_blur_amount = v.dof_amount
-	camera.attributes = _attributes if v.dof else null
+	# On the world, so the walking camera gets the same.
+	world.camera_attributes = _attributes if v.dof or v.auto_exposure else null
 
 
 func _lens(v: Dictionary) -> void:

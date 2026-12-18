@@ -5,6 +5,8 @@ extends Node3D
 
 ## Items whose light comes from real fire.
 const FIRES: Array[StringName] = [&"fireplace", &"fire_pit", &"candles", &"cake"]
+## Render layer of models that give light, so a lamp does not throw shadows of its own shade.
+const LAMP_LAYER := 2
 
 ## A new object has finished falling into place.
 signal object_dropped(item: ItemDef, at: Vector3)
@@ -186,7 +188,11 @@ func _add(object: PlacedObject, floor_index: int, target: Transform3D, delay: fl
 		lamp.set_meta(&"energy", item.light_energy)
 		lamp.omni_range = light_range
 		lamp.shadow_enabled = item.light_energy >= 1.5 and _lights < shadow_limit
-		lamp.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
+		lamp.omni_shadow_mode = OmniLight3D.SHADOW_CUBE
+		# The model itself blocks none of it, or the shade cuts the light into two hard beams.
+		for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+			mesh.layers = 1 << (LAMP_LAYER - 1)
+		lamp.shadow_caster_mask = ~(1 << (LAMP_LAYER - 1))
 		lamp.position = item.light_offset
 		node.add_child(lamp)
 		_lights += 1

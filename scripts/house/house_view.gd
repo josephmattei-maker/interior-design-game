@@ -306,9 +306,12 @@ func _holes(floor_index: int) -> Dictionary[Vector3i, Array]:
 		var item := Catalog.get_item(object.item_id)
 		if item.placement_type != ItemDef.PlacementType.IN_WALL:
 			continue
+		# Models stand on the floor slab, so the hole is measured from its top. A door's goes to the
+		# bottom of the story, and a window's starts right under its sill.
+		var bottom := look.floor_thickness + object.height if object.height > 0.0 else 0.0
 		for i in item.footprint.x:
-			holes[object.edge + WallEdge.step(object.edge) * i] = [object.height,
-					object.height + item.size.y, item.arched, object.id]
+			holes[object.edge + WallEdge.step(object.edge) * i] = [bottom,
+					look.floor_thickness + object.height + item.size.y, item.arched, object.id]
 	return holes
 
 

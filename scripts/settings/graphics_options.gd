@@ -114,6 +114,8 @@ static func _build() -> void:
 	p = "Image"
 	g = "Colour and range"
 	_toggle(p, g, "hdr", "HDR tone mapping", true, "Off clips bright light instead of rolling it off.")
+	_toggle(p, g, "auto_exposure", "Auto exposure", false,
+			"The picture brightens and dims by itself, like eyes getting used to the light.")
 	_choice(p, g, "tonemapper", "Tone mapper", ["Filmic", "ACES", "AgX", "Reinhard"], 1)
 	_slider(p, g, "white_point", "White point", 1.0, 16.0, 0.5, 6.0)
 	_slider(p, g, "brightness", "Brightness", 0.7, 1.4, 0.01, 1.0, "×")
