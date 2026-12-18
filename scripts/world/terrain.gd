@@ -12,10 +12,14 @@ const HILL_HEIGHT := 9.0
 ## The far ground starts to rise this many meters from the middle.
 const HILL_FROM := 70.0
 const HILL_TO := 240.0
+## Spots measured by one thread at a time.
+const BATCH := 2048
 
 static var _lot: LotSettings
 static var _owned: Dictionary[Vector2i, bool] = {}
 static var _pads: Array[Rect2] = []
+# Round all your tiles, so ground far from them does not look through them one by one.
+static var _owned_bounds := Rect2()
 static var _bumps := _noise(11, 0.085)
 static var _lumps := _noise(29, 0.3)
 static var _hills := _noise(47, 0.012)
@@ -27,6 +31,8 @@ static func level(lot: LotSettings, owned: Array[Vector2i], pads: Array[Rect2]) 
 	_owned.clear()
 	for tile in owned:
 		_owned[tile] = true
+		var area := Rect2(Vector2(tile) * lot.tile_size, Vector2.ONE * lot.tile_size)
+		_owned_bounds = area if _owned.size() == 1 else _owned_bounds.merge(area)
 	_pads = pads
 
 
@@ -41,6 +47,22 @@ static func height(x: float, z: float) -> float:
 	return ground * (1.0 - flat)
 
 
+## The height at many spots at once, worked out on every core.
+static func heights(spots: PackedVector2Array) -> PackedFloat32Array:
+	var batches := []
+	batches.resize(ceili(float(spots.size()) / BATCH))
+	var task := WorkerThreadPool.add_group_task(func(batch: int) -> void:
+			var found := PackedFloat32Array()
+			for spot in spots.slice(batch * BATCH, (batch + 1) * BATCH):
+				found.append(height(spot.x, spot.y))
+			batches[batch] = found, batches.size(), -1, true)
+	WorkerThreadPool.wait_for_group_task_completion(task)
+	var all := PackedFloat32Array()
+	for found: PackedFloat32Array in batches:
+		all.append_array(found)
+	return all
+
+
 ## A point on the ground.
 static func on_ground(x: float, z: float) -> Vector3:
 	return Vector3(x, height(x, z), z)
@@ -52,8 +74,10 @@ static func _flatness(x: float, z: float) -> float:
 	var point := Vector2(x, z)
 	for pad in _pads:
 		nearest = minf(nearest, _distance(pad, point))
-	if _lot != null and nearest > 0.0:
+	if _lot != null and nearest > 0.0 and not _owned.is_empty():
 		var corner := point + _lot.size_m() / 2.0
+		if _distance(_owned_bounds, corner) >= nearest:
+			return 1.0 - smoothstep(0.0, BLEND, nearest)
 		var tile := Vector2i((corner / _lot.tile_size).floor())
 		for dx in range(-1, 2):
 			for dy in range(-1, 2):

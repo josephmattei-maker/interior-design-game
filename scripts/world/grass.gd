@@ -37,8 +37,17 @@ func rebuild(lot: LotSettings, layout: WorldLayout, trim: Callable) -> void:
 	for color in wild_colors:
 		wild.append([])
 	var road := layout.corridor(lot).grow(-0.1)
-	_scatter(random, lot, layout, road, trim, near_reach, 0.0, near_density, 1.0, lawn, wild)
-	_scatter(random, lot, layout, road, trim, far_reach, near_reach, far_density, 2.2, lawn, wild)
+	# First where every clump goes, then how high the ground is under all of them at once.
+	var spots := PackedVector2Array()
+	var bases: Array[Basis] = []
+	var into: Array[Array] = []
+	_scatter(random, lot, layout, road, trim, near_reach, 0.0, near_density, 1.0, lawn, wild,
+			spots, bases, into)
+	_scatter(random, lot, layout, road, trim, far_reach, near_reach, far_density, 2.2, lawn, wild,
+			spots, bases, into)
+	var high := Terrain.heights(spots)
+	for i in spots.size():
+		into[i].append(Transform3D(bases[i], Vector3(spots[i].x, high[i], spots[i].y)))
 	var short_clump := _clump(random, 1.0, 0.3, 18, 0.028)
 	for i in lawn_colors.size():
 		_plant(short_clump, _leafy(lawn_colors[i], 0.008), lawn[i])
@@ -51,7 +60,8 @@ func rebuild(lot: LotSettings, layout: WorldLayout, trim: Callable) -> void:
 # One clump on every cell of a jittered grid, so no bare spots are left by chance.
 func _scatter(random: RandomNumberGenerator, lot: LotSettings, layout: WorldLayout, road: Rect2,
 		trim: Callable, reach: float, inner: float, density: float, size: float,
-		lawn: Array[Array], wild: Array[Array]) -> void:
+		lawn: Array[Array], wild: Array[Array], spots: PackedVector2Array, bases: Array[Basis],
+		into: Array[Array]) -> void:
 	var step := 1.0 / sqrt(density)
 	var count := int(2.0 * reach / step)
 	for ix in count:
@@ -69,11 +79,12 @@ func _scatter(random: RandomNumberGenerator, lot: LotSettings, layout: WorldLayo
 			var drift := sin(x * 0.21 + sin(z * 0.13) * 2.0) + sin(z * 0.17 + x * 0.05)
 			var basis := Basis(Vector3.UP, random.randf() * TAU) * Basis.from_scale(
 					Vector3(size, tall, size))
-			var place := Transform3D(basis, Terrain.on_ground(x, z))
+			spots.append(Vector2(x, z))
+			bases.append(basis)
 			if mown:
-				lawn[0 if drift > 0.2 else 1].append(place)
+				into.append(lawn[0 if drift > 0.2 else 1])
 			else:
-				wild[1 if drift > 0.7 else (2 if drift > -0.2 else 0)].append(place)
+				into.append(wild[1 if drift > 0.7 else (2 if drift > -0.2 else 0)])
 
 
 func _flowers(random: RandomNumberGenerator, lot: LotSettings, road: Rect2,

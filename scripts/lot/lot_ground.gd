@@ -37,13 +37,20 @@ func rebuild() -> void:
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var triangles := PackedInt32Array()
+	# Each corner, then the four spots round it that give its slope.
+	var spots := PackedVector2Array()
 	for iz in count:
 		for ix in count:
-			var x := lines[ix]
-			var z := lines[iz]
-			points.append(Vector3(x, Terrain.height(x, z), z))
-			normals.append(Vector3(Terrain.height(x - 0.5, z) - Terrain.height(x + 0.5, z), 1.0,
-					Terrain.height(x, z - 0.5) - Terrain.height(x, z + 0.5)).normalized())
+			var spot := Vector2(lines[ix], lines[iz])
+			spots.append(spot)
+			spots.append(spot + Vector2(-0.5, 0.0))
+			spots.append(spot + Vector2(0.5, 0.0))
+			spots.append(spot + Vector2(0.0, -0.5))
+			spots.append(spot + Vector2(0.0, 0.5))
+	var high := Terrain.heights(spots)
+	for i in range(0, spots.size(), 5):
+		points.append(Vector3(spots[i].x, high[i], spots[i].y))
+		normals.append(Vector3(high[i + 1] - high[i + 2], 1.0, high[i + 3] - high[i + 4]).normalized())
 	for iz in count - 1:
 		for ix in count - 1:
 			var a := iz * count + ix

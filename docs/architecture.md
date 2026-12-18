@@ -303,6 +303,12 @@ Entry template:
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
 
+### [Extra] Faster start, faster High: 2026-12-18
+- **Start up** went from about 13.5 s to 8 s (launch to quit, on your PC). Items are read on several threads (`catalog.gd`), and the ground and grass measure their heights on every core (`Terrain.heights`). The land looks exactly the same.
+- **High** is 58 to 69 fps in the building view: 2x edge smoothing and one step less shadow blur, which looked the same side by side. Ultra has the softer shadow step too.
+- **How to test it:** press High again in the graphics settings (saved settings do not change by themselves).
+- **Watch out for:** do not load items with plain worker threads. It froze the game when a window was open.
+
 ### [Extra] Dead code removed: 2026-12-18
 - Removed five functions and one setting that nothing used. The game does not change.
 - **How to test it:** play as usual.
