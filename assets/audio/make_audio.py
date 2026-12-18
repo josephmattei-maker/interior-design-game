@@ -211,23 +211,15 @@ def tiled(samples, length, overlap):
     return out
 
 
-def main_theme():
-    """About four minutes of slow pads: the example's sound, moving through eight new chords."""
+def pad_songs():
+    """Separate slow songs in the example's sound. Each stays on one chord from start to end and
+    nothing is laid over a different one, so no two notes clash."""
     pads = load("pads")[int(1.5 * RATE):]
-    section, cross = 30.0, 8.0
-    chords = [0, -5, -3, 2, 0, -7, -4, -2]
-    loop = np.zeros((int(section * len(chords) * RATE), 2))
-    for n, semitones in enumerate(chords):
+    for n, semitones in enumerate([0, -5, -3, 2]):
         source = pitch(pads, semitones)
         start = int(rng.uniform(0, len(source) - 9 * RATE))
-        wash = smear(source[start: start + 9 * RATE], section + cross)
-        detail = tiled(np.roll(source, -start, axis=0), len(wash), 2.0)
-        part = wash / wash.std() * 0.8 + detail / detail.std() * 0.45
-        edge = int(cross * RATE)
-        part[:edge] *= np.sin(np.linspace(0, np.pi / 2, edge))[:, None]
-        part[-edge:] *= np.cos(np.linspace(0, np.pi / 2, edge))[:, None]
-        place(loop, int(n * section * RATE), part)
-    save_music("main_theme", loop, rms=-20)
+        song = fade(smear(source[start: start + 9 * RATE], 75.0), in_s=6.0, out_s=10.0)
+        save_music("pads_%d" % (n + 1), song, rms=-20)
 
 
 def save_music(name, loop, rms):
@@ -332,7 +324,7 @@ if __name__ == "__main__":
     light_switch()
     room_tone()
     night()
-    main_theme()
+    pad_songs()
     flute()
     beat_tune("sunny_steps", "loop6", -2, [0, 1, 2, 3, 4, 5, 2, 3, 0, 1, 6, 7, 4, 5, 6, 7])
     beat_tune("bright_drive", "loop7", 1, [0, 1, 2, 3, 6, 7, 4, 5, 8, 9, 10, 11, 6, 7, 10, 11])

@@ -251,7 +251,7 @@ Entry template:
 ```
 
 ### [605] [606] All-new sound and music from your examples: 2026-12-18
-- **What I did:** Replaced the game's audio with new versions of the clips you sent. Footsteps are now 12 single steps picked at random, the music is a four-minute set of slow pads, and day changes to night through a stretch of silence. The RETRO code no longer blurs any text.
+- **What I did:** Replaced the game's audio with new versions of the clips you sent. Footsteps are now 12 single steps picked at random, the music is four slow pad songs played in random order with silence between, and day changes to night through a stretch of silence. The RETRO code no longer blurs any text.
 - **Why I did it this way:** Your recordings are realistic already, so I reworked them (cut the dead space, shifted pitch, layered, reordered) instead of building sounds from scratch. The originals stay only on your PC. You asked to keep the fire and birds, so those are unchanged.
 - **How it works:** Sound effects and music sit in separate folders and on separate volume sliders. Every effect changes pitch and level a little each time it plays. Buttons tick, main buttons sound fuller, setting furniture down thuds, money and unlocks shimmer, a new level plays your level-up clip, and a blocked action plays the rejection cue.
 - **Files added or changed:** `assets/audio/make_audio.py` (makes the files), `assets/audio/sfx/` and `music/`, `scripts/audio/soundscape.gd` and `ui_sounds.gd`, `scripts/walkthrough/sfx.gd` and `footsteps.gd`, `scripts/effects/retro_text.gd`, `tools/decode_mp3.gd`, `docs/references/credits.md`, and small hooks in the scripts that trigger sounds.
@@ -620,7 +620,7 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
   (Music bus). `assets/audio/make_audio.py` (needs numpy) makes them from the examples in
   `docs/references/audio/`; `tools/decode_mp3.gd` turns those MP3s into WAV first. `Sfx`
   (`scripts/walkthrough/sfx.gd`) lists each effect's takes and level and varies pitch and volume.
-  `scripts/audio/soundscape.gd` plays the music, birds or night sounds and the room tone;
+  `scripts/audio/soundscape.gd` plays the songs listed in its `SONGS` (one at a time, never over each other), birds or night sounds and the room tone;
   `scripts/audio/ui_sounds.gd` plays button, refusal, set-down and reward sounds through the
   `ui_sounds` group; `scripts/walkthrough/footsteps.gd` plays the steps.
 - The mailbox always has a letter. In a client's house it is mostly their post; at home it is
