@@ -269,6 +269,19 @@ Entry template:
 - **How to change by hand:** speeds, eye height, mouse sensitivity and reach are exports on the Walkthrough node; door swing angle and speed on WalkDoors. Rebuild door models with Blender: `blender --background --python assets/blender/make_door_parts.py`.
 - **Watch out for:** The open door leaf has no collision. Fence gates were only checked by eye. Nothing can be edited while walking.
 
+### [Extra] Second round: closed jobs, new sets, trees and a finished street
+
+- A handed-in job is closed for good, and its timelapse can be watched only from the hand-in screen.
+- Walls are 3.4 m by default. Ceiling items now follow the ceiling, so houses saved with 2.8 m walls
+  do not end up with lamps floating under it.
+- Settings, Misc has a field of view slider for walking (60 to 110 degrees).
+- Trees come in small, normal and large. Each has four models, and `ItemDef.instance` picks one, turns
+  and sizes it from the spot it stands on, so it is the same after loading. Build them with
+  `assets/blender/set_trees.py`.
+- All 35 set pieces were redrawn after real furniture classics, so sets differ by shape, in natural colors.
+- The street has verges, crossings, turning circles, a park, woods and hills (`street.gd`), and each
+  plot gets a boundary, path, drive, car and planting that keeps clear of the house (`yard.gd`).
+
 ### [Extra] Build timelapse
 After you hand a house in to a client, the result card has a "Watch the build as a timelapse" button. The undo history now also keeps a plain list of every edit still in force (`HouseHistory.timeline()`), so the game can replay how the house was built. `ClientMode` takes a copy of that list, plus the house the job started from, at the moment you hand in. The `Timelapse` view (`scripts/timelapse/timelapse.gd`) builds a separate copy of the house far from the lot, applies the edits one after another while a camera circles it, and has a slider so you can drag back and forth through the build (going back uses each edit's undo). Space plays or pauses, the arrow keys step, the speed button cycles 1x/2x/4x, and Esc returns to the editor. The film lasts 8 to 40 seconds however long the build took. Because the history is kept in memory only, a job reopened after quitting the game replays just the edits made since it was reopened.
 

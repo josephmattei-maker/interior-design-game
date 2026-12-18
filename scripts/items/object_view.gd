@@ -58,6 +58,11 @@ func transform_of(object: PlacedObject, floor_index: int) -> Transform3D:
 	var on_floor := data.get_floor(floor_index).tiles.has(HouseSpace.cell_at(object.position))
 	if not on_floor and object.side == 0 and object.parent_id == 0:
 		at.y -= house.floor_top(floor_index)
+	# Ceiling things hang from the ceiling as it is now, also in houses saved with lower walls.
+	var item := Catalog.get_item(object.item_id)
+	if item.placement_type == ItemDef.PlacementType.CEILING:
+		at.y = house.floor_top(floor_index) + house.wall_height(floor_index) - house.look.cap_height \
+				- item.size.y
 	return Transform3D(Basis(Vector3.UP, deg_to_rad(object.rotation)), at)
 
 
