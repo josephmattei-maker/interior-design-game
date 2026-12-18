@@ -53,9 +53,22 @@ var _right_press := Vector2.INF
 var _hint := ""
 # True while an item is being dragged out of the panel.
 var _dragging_out := false
+# The box drawn on screen while Shift-dragging.
+var _box := Panel.new()
 
 
 func _ready() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.35, 0.65, 1.0, 0.18)
+	style.border_color = Color(0.35, 0.65, 1.0, 0.95)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(4)
+	_box.add_theme_stylebox_override(&"panel", style)
+	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_box.visible = false
+	layer.add_child(_box)
 	HouseSpace.setup(lot)
 	history = HouseHistory.new(data, history_limit)
 	history.plots = plots
@@ -202,6 +215,11 @@ func _process(_delta: float) -> void:
 	var viewport := get_viewport()
 	var camera := viewport.get_camera_3d()
 	var mouse := viewport.get_mouse_position()
+	_tool.pointer = mouse
+	var box := _select.drag_box() if _tool == _select else Rect2()
+	_box.visible = box.has_area()
+	_box.position = box.position
+	_box.size = box.size
 	# While dragging out, the pointer still belongs to the panel tile, so look at where it is.
 	var on_ui := _over_panel() if _dragging_out else viewport.gui_get_hovered_control() != null
 	var point: Variant = null if on_ui else GridService.screen_to_ground(camera, mouse,

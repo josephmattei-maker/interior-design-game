@@ -27,6 +27,7 @@ var _tab := Button.new()
 
 
 func _ready() -> void:
+	add_to_group(&"modal_ui")
 	set_anchors_preset(Control.PRESET_LEFT_WIDE)
 	offset_left = 16.0
 	offset_right = 16.0 + width

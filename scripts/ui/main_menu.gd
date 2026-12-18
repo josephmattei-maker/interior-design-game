@@ -1,7 +1,10 @@
 # The menu over the game: choose free build or a client, the neighborhood, settings, or quit.
-# Escape with nothing in hand brings it back as the pause menu.
+# Escape with nothing in hand brings it back as the pause menu, and so does Escape on a walk.
 class_name MainMenu
 extends Control
+
+## The walk that was paused goes on.
+signal resumed
 
 @export var client: ClientMode
 @export var settings: SettingsPanel
@@ -12,9 +15,14 @@ extends Control
 
 var _column := VBoxContainer.new()
 var _started := false
+# While a walk is paused: how to end it, and what of the interface was showing.
+var _leave_walk := Callable()
+var _hidden: Array[CanvasItem] = []
+var _interface_was := true
 
 
 func _ready() -> void:
+	add_to_group(&"modal_ui")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var shade := ColorRect.new()
 	shade.color = shade_color
@@ -28,6 +36,7 @@ func _ready() -> void:
 	_column.custom_minimum_size.x = 420
 	_column.add_theme_constant_override(&"separation", 8)
 	card.add_child(_column)
+	settings.visibility_changed.connect(_on_settings_closed)
 	# The panels opened from here must draw over the shade.
 	visible = show_on_start
 	if visible:
@@ -44,6 +53,48 @@ func close() -> void:
 	hide()
 
 
+## Opens over a walk. The rest of the interface stays away; `leave` goes back to building.
+func pause(leave: Callable) -> void:
+	_leave_walk = leave
+	var layer := get_parent() as CanvasLayer
+	_interface_was = layer.visible
+	_hidden.clear()
+	for child in layer.get_children():
+		if child != self and child is CanvasItem and (child as CanvasItem).visible:
+			(child as CanvasItem).hide()
+			_hidden.append(child)
+	layer.visible = true
+	open()
+
+
+func is_paused() -> bool:
+	return _leave_walk.is_valid()
+
+
+## Goes on with the walk that was paused.
+func resume() -> void:
+	if not is_paused():
+		return
+	_end_pause()
+	resumed.emit()
+
+
+func _end_pause() -> void:
+	_leave_walk = Callable()
+	settings.hide()
+	hide()
+	(get_parent() as CanvasLayer).visible = _interface_was
+	for item in _hidden:
+		item.show()
+	_hidden.clear()
+
+
+# Settings opened from the pause menu come back to it.
+func _on_settings_closed() -> void:
+	if is_paused() and not settings.visible:
+		open()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
@@ -55,6 +106,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _show_home() -> void:
+	if is_paused():
+		_show_pause()
+		return
 	_clear("House Builder", "Build a home you love.")
 	if _started:
 		_button("Back to building", true).pressed.connect(close)
@@ -70,6 +124,21 @@ func _show_home() -> void:
 			(get_node(neighborhood_path) as Neighborhood).start())
 	_button("Settings").pressed.connect(func() -> void:
 			close()
+			settings.show())
+	_button("Quit").pressed.connect(func() -> void:
+			client.keep()
+			get_tree().quit())
+
+
+func _show_pause() -> void:
+	_clear("Paused", "Out for a walk.")
+	_button("Keep walking", true).pressed.connect(resume)
+	_button("Back to building").pressed.connect(func() -> void:
+			var leave := _leave_walk
+			_end_pause()
+			leave.call())
+	_button("Settings").pressed.connect(func() -> void:
+			hide()
 			settings.show())
 	_button("Quit").pressed.connect(func() -> void:
 			client.keep()

@@ -44,10 +44,6 @@ func show_shape(shape: GhostShape) -> void:
 		_add_model(model[0], model[1], shape.models.size() == 1)
 	if not shape.ring.is_empty():
 		_add_ring(shape.ring[0], shape.ring[1], shape.ring[2], shape.ring[3])
-	if shape.box.has_area():
-		var size := Vector3(shape.box.size.x, 0.05, shape.box.size.y)
-		var at := shape.box.get_center()
-		_add_box(size, Vector3(at.x, house.floor_top(0) + 0.05, at.y), _material(look.selected_color))
 	if not shape.label.is_empty():
 		var area := shape.areas[0]
 		var middle := (Vector2(area.position) + Vector2(area.size) / 2.0) * lot.cell_size \

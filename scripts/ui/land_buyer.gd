@@ -112,7 +112,8 @@ func _process(_delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not _active:
 		return
-	if event.is_action_pressed(&"cancel"):
+	# Only Escape leaves: the right button is for panning the view.
+	if event is InputEventKey and event.is_action_pressed(&"cancel"):
 		if _prompt.visible:
 			_close()
 		else:

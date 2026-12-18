@@ -7,6 +7,10 @@ extends MeshInstance3D
 
 @onready var _material := (mesh as PlaneMesh).material as ShaderMaterial
 
+# On foot the ground is just ground: no plots, grid or highlight.
+var _walking := false
+var _was := {}
+
 
 func _ready() -> void:
 	(mesh as PlaneMesh).size = lot.size_m()
@@ -16,13 +20,27 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"toggle_grid"):
+	if event.is_action_pressed(&"toggle_grid") and not _walking:
 		var shown: bool = _material.get_shader_parameter(&"show_grid")
 		_material.set_shader_parameter(&"show_grid", not shown)
 
 
 func show_hovered_tile(tile: Vector2i) -> void:
-	_material.set_shader_parameter(&"hovered_tile", tile)
+	_material.set_shader_parameter(&"hovered_tile", GridService.NO_TILE if _walking else tile)
+
+
+## Puts every building mark away while walking, and back afterwards.
+func set_walking(on: bool) -> void:
+	if on == _walking:
+		return
+	_walking = on
+	for key: StringName in [&"use_plots", &"show_grid", &"show_cells"]:
+		if on:
+			_was[key] = _material.get_shader_parameter(key)
+			_material.set_shader_parameter(key, false)
+		else:
+			_material.set_shader_parameter(key, _was[key])
+	show_hovered_tile(GridService.NO_TILE)
 
 
 ## Shows which tiles are owned. Tiles that could be bought have a faint glow, and the one picked

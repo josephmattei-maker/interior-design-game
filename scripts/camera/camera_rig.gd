@@ -76,9 +76,11 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	# Exact match, so Ctrl+scroll (rotate) and scroll (zoom) stay separate.
 	if event.is_action_pressed(&"zoom_in", false, true):
-		_zoom(1.0 / zoom_step)
+		if not _zoom_locked():
+			_zoom(1.0 / zoom_step)
 	elif event.is_action_pressed(&"zoom_out", false, true):
-		_zoom(zoom_step)
+		if not _zoom_locked():
+			_zoom(zoom_step)
 	elif event.is_action_pressed(&"camera_rotate_left", false, true):
 		_step_yaw(-1)
 	elif event.is_action_pressed(&"camera_rotate_right", false, true):
@@ -94,6 +96,15 @@ func _process(delta: float) -> void:
 	_ease_pan(delta)
 	_ease_yaw(delta)
 	_ease_zoom(delta)
+
+
+# The wheel scrolls menus and lists; the view stays where it is while the pointer is on any
+# control or a menu is open.
+func _zoom_locked() -> bool:
+	if get_viewport().gui_get_hovered_control() != null:
+		return true
+	return get_tree().get_nodes_in_group(&"modal_ui").any(
+			func(panel: Node) -> bool: return (panel as CanvasItem).is_visible_in_tree())
 
 
 ## The object F moves to. The selection system (ticket 308) sets this; null clears it.

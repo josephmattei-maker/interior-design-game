@@ -23,6 +23,7 @@ func setup(items: Array, heading: String) -> void:
 
 
 func _ready() -> void:
+	add_to_group(&"modal_ui")
 	theme = THEME
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for label: Label in [_title, _name]:

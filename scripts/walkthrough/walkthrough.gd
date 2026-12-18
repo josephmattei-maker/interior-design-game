@@ -36,6 +36,8 @@ static var fov_choice := DEFAULT_FOV
 @export var sun: DirectionalLight3D
 ## Where money and gifts won on a walk go.
 @export var client_path: NodePath = ^"../ClientMode"
+## The menu Escape opens on a walk.
+@export var menu_path: NodePath = ^"../UI/MainMenu"
 @export_group("Rewards")
 ## Seconds before the post can hold money again, and before a pool win pays again.
 @export var mail_seconds: float = 600.0
@@ -55,9 +57,19 @@ static var fov_choice := DEFAULT_FOV
 ## How much the view bobs while walking, in meters, and how fast.
 @export var bob_height: float = 0.018
 @export var bob_cycles_per_meter: float = 0.55
-## How high a jump carries your eyes, and how hard you come down, in meters and m/s squared.
-@export var jump_height: float = 0.4
+## How high a jump carries you, and how hard you come down, in meters and m/s squared.
+@export var jump_height: float = 0.65
 @export var gravity: float = 9.8
+## The highest edge you step up onto without jumping, and while in the air.
+@export var step_height: float = 0.2
+@export var air_step_height: float = 0.12
+## How quickly the view settles after stepping up onto something.
+@export var step_smoothing: float = 14.0
+@export_group("Skateboard")
+@export var skate_speed: float = 5.2
+@export var skate_boost_speed: float = 7.0
+## Lower values roll on for longer.
+@export var skate_acceleration: float = 2.2
 ## Eye height and walking speed while crouching (hold Ctrl or C).
 @export var crouch_height: float = 1.0
 @export var crouch_speed: float = 1.0
@@ -93,6 +105,9 @@ var _yaw := 0.0
 var _pitch := 0.0
 var _bob := 0.0
 var _footsteps := Footsteps.new()
+var _board := Skateboard.new()
+# How far the view still lags behind a step up.
+var _step_lag := 0.0
 # How far off the floor a jump has you, how fast that is changing, and how far down you are (0 to 1).
 var _lift := 0.0
 var _rise := 0.0
@@ -123,6 +138,7 @@ var _help := Label.new()
 
 func _ready() -> void:
 	add_child(_footsteps)
+	add_child(_board)
 	_doors = WalkDoors.new()
 	_doors.data = data
 	_doors.things = things
@@ -196,8 +212,38 @@ func stop() -> void:
 	_busy = false
 
 
+# Escape stops the walk where you stand and brings up the menu.
+func _pause() -> void:
+	var menu := get_node(menu_path) as MainMenu
+	if _busy or menu.is_paused():
+		return
+	if not menu.resumed.is_connected(_on_resumed):
+		menu.resumed.connect(_on_resumed)
+	_velocity = Vector2.ZERO
+	_overlay.visible = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	menu.pause(func() -> void: stop())
+
+
+func _on_resumed() -> void:
+	_overlay.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _paused() -> bool:
+	return (get_node(menu_path) as MainMenu).is_paused()
+
+
 func _input(event: InputEvent) -> void:
 	if not _active:
+		return
+	if _paused():
+		# The menu has the mouse and keys. Escape carries on, unless settings are open over it.
+		var menu := get_node(menu_path) as MainMenu
+		if event is InputEventKey and event.is_pressed() and event.is_action(&"cancel") \
+				and not menu.settings.visible:
+			get_viewport().set_input_as_handled()
+			menu.resume()
 		return
 	# A menu or a game on screen has the mouse to itself, and no key reaches the house behind it.
 	if _modal != null:
@@ -216,18 +262,23 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and not _busy:
 		_look_around((event as InputEventMouseMotion).relative)
 	elif event is InputEventKey and event.is_pressed() and not event.is_echo() \
-			and (event.is_action(&"cancel") or event.is_action(&"toggle_walkthrough")):
+			and event.is_action(&"cancel"):
+		_pause()
+	elif event is InputEventKey and event.is_pressed() and not event.is_echo() \
+			and event.is_action(&"toggle_walkthrough"):
 		stop()
 	elif event is InputEventKey and event.is_pressed() and not event.is_echo() \
 			and (event as InputEventKey).physical_keycode == KEY_SPACE:
 		_jump()
+	elif event.is_action_pressed(&"skateboard") and not event.is_echo():
+		_board.toggle()
 	elif event.is_action_pressed(&"interact", false, true) \
 			or (event is InputEventMouseButton and event.is_action_pressed(&"select_place")):
 		_use()
 
 
 func _process(delta: float) -> void:
-	if not _active or _modal != null:
+	if not _active or _modal != null or _paused():
 		return
 	delta = minf(delta, 0.05)
 	_walk(delta)
@@ -245,19 +296,27 @@ func _look_around(relative: Vector2) -> void:
 
 func _walk(delta: float) -> void:
 	var input := Input.get_vector(&"pan_left", &"pan_right", &"pan_down", &"pan_up")
-	var speed := run_speed if Input.is_physical_key_pressed(KEY_SHIFT) else walk_speed
-	if _crouching():
+	var running := Input.is_physical_key_pressed(KEY_SHIFT)
+	var speed := run_speed if running else walk_speed
+	if _board.riding:
+		speed = skate_boost_speed if running else skate_speed
+	elif _crouching():
 		speed = crouch_speed
 	var forward := Vector2(-sin(_yaw), -cos(_yaw))
 	var right := Vector2(cos(_yaw), -sin(_yaw))
 	var wish := (right * input.x + forward * input.y).limit_length(1.0) * speed * _size
-	_velocity = _velocity.lerp(wish, 1.0 - exp(-acceleration * delta))
+	# A board takes a moment to get going and rolls on after you let go.
+	var grip := skate_acceleration if _board.riding else acceleration
+	_velocity = _velocity.lerp(wish, 1.0 - exp(-grip * delta))
 	var before := _position
 	_move(_velocity * delta)
 	var covered := _position.distance_to(before)
+	if _board.riding:
+		_board.roll(covered / maxf(delta, 0.001), input.x, _lift > 0.0, delta)
+		return
 	_bob += covered * bob_cycles_per_meter * TAU
 	if _lift == 0.0:
-		_footsteps.walked(covered / _size, _crouching(), speed == run_speed)
+		_footsteps.walked(covered / _size, _crouching(), running)
 
 
 func _crouching() -> bool:
@@ -279,6 +338,7 @@ func _stance(delta: float) -> void:
 			_lift = 0.0
 			_rise = 0.0
 			_footsteps.land()
+	_step_lag = lerpf(_step_lag, 0.0, 1.0 - exp(-step_smoothing * delta))
 	_crouch = lerpf(_crouch, 1.0 if _crouching() else 0.0, 1.0 - exp(-crouch_rate * delta))
 
 
@@ -286,6 +346,23 @@ func _stance(delta: float) -> void:
 # the floor upstairs.
 func _move(step: Vector2) -> void:
 	var target := _world.push_out(_position + step, radius * _size, _floor, _doors.open)
+	# Furniture blocks only where it is taller than your feet can clear; slide along it.
+	var feet := _ground + _lift
+	var limit := feet + (step_height if _lift == 0.0 else air_step_height) * _size
+	var body := radius * _size * 0.8
+	var already := _world.in_the_way(_position, body, _floor, limit)
+	if _world.in_the_way(target, body, _floor, limit) > already:
+		var along_x := Vector2(target.x, _position.y)
+		var along_y := Vector2(_position.x, target.y)
+		if _world.in_the_way(along_x, body, _floor, limit) <= already:
+			target = along_x
+			_velocity.y = 0.0
+		elif _world.in_the_way(along_y, body, _floor, limit) <= already:
+			target = along_y
+			_velocity.x = 0.0
+		else:
+			target = _position
+			_velocity = Vector2.ZERO
 	var spot := _world.stand(target, _floor, _ramp)
 	var story: int = spot["floor"]
 	if story != _floor:
@@ -297,7 +374,17 @@ func _move(step: Vector2) -> void:
 	_position = target
 	_floor = story
 	_ramp = ramp
-	_ground = _world.raised(_position, story, spot["y"])
+	var ground := _world.raised(_position, story, spot["y"])
+	if ramp == null:
+		ground = _world.support(_position, body, story, limit, ground)
+		# Off an edge you fall from where you were; up onto a thing the view follows smoothly.
+		if ground < feet:
+			_lift = feet - ground
+		elif ground > _ground:
+			_step_lag += ground - maxf(feet, _ground)
+			_lift = 0.0
+			_rise = maxf(_rise, 0.0)
+	_ground = ground
 	_story.text = "Floor %d" % (_floor + 1)
 
 
@@ -305,7 +392,11 @@ func _place_camera() -> void:
 	var bob := sin(_bob) * bob_height * clampf(_velocity.length() / walk_speed, 0.0, 1.5)
 	if _lift > 0.0:
 		bob = 0.0
-	var height := (lerpf(eye_height, crouch_height, _crouch) + bob) * _size + _lift
+	var height := (lerpf(eye_height, crouch_height, _crouch) + bob) * _size + _lift - _step_lag
+	if _board.riding:
+		height += Skateboard.DECK_HEIGHT
+		_board.place(_origin + Vector3(_position.x, _ground + _lift,
+				_position.y), _yaw)
 	_camera.position = _origin + Vector3(_position.x, _ground + height, _position.y)
 	_camera.rotation = Vector3(_pitch, _yaw, 0.0)
 
@@ -499,6 +590,8 @@ func _begin(spot: Vector2, yaw: float, ground: float, far: float) -> void:
 	_lift = 0.0
 	_rise = 0.0
 	_crouch = 0.0
+	_step_lag = 0.0
+	_board.stow()
 	_size = 0.5 if tiny_next else 1.0
 	tiny_next = false
 	_prompt.text = ""
@@ -513,6 +606,7 @@ func _begin(spot: Vector2, yaw: float, ground: float, far: float) -> void:
 
 func _leave() -> void:
 	_active = false
+	_board.stow()
 	close_modal()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_overlay.visible = false
@@ -624,7 +718,7 @@ func _build_overlay() -> void:
 
 
 func _help_text(extra: String, leaving: String) -> String:
-	return "W A S D walk   ·   Shift run   ·   Space jump   ·   Ctrl or C crouch   ·   Mouse look   ·   %s%s or Esc: %s" \
+	return "W A S D walk   ·   Shift run   ·   Space jump   ·   Ctrl or C crouch   ·   X skateboard   ·   Mouse look   ·   %s%s: %s   ·   Esc: menu" \
 			% [extra, _key_of(&"toggle_walkthrough"), leaving]
 
 

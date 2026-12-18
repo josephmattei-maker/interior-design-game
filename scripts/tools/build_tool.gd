@@ -13,6 +13,8 @@ var floor_index := 0
 ## The view ray under the mouse.
 var ray_origin := Vector3.ZERO
 var ray_direction := Vector3.DOWN
+## Where the mouse is on screen.
+var pointer := Vector2.ZERO
 
 var _shape: GhostShape
 var _shape_key := ""

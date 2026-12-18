@@ -19,10 +19,23 @@ class Ramp extends RefCounted:
 	## Unit direction on the ground that leads to the top.
 	var up := Vector2.DOWN
 
+## A model standing in the house, with its measured heights.
+class Solid extends RefCounted:
+	var field: WalkShapes.Field
+	## Turns a ground offset from the middle into model space.
+	var into := Basis.IDENTITY
+	var centre := Vector2.ZERO
+	## Height of the model's feet, and a circle that holds all of it.
+	var base := 0.0
+	var reach := 0.0
+
+## Things walked straight through: potted plants, bushes and flowers.
+const SOFT: Array[StringName] = [&"shrub", &"rose_bush", &"hydrangea", &"lavender",
+		&"sunflowers", &"grass_clump", &"vegetable_bed", &"topiary"]
+## Only the trunk of a tree is solid.
+const TREE_TRUNK := 0.22
 ## Walls of fences are thinner than house walls.
 const FENCE_THICKNESS := 0.12
-## Furniture lower than this is stepped over.
-const STEP_OVER := 0.3
 ## Doors this high or higher off the floor are windows and never open.
 const WINDOW_SILL := 0.5
 ## The railing round a stairwell upstairs.
@@ -32,6 +45,7 @@ var _data: HouseData
 var _house: HouseView
 var _look: HouseLook
 var _boxes: Array[Array] = []
+var _solids: Array[Array] = [[], []]
 var _ramps: Array[Ramp] = []
 # Low decks that lift the walker: [story, centre, radius, height].
 var _decks: Array[Array] = []
@@ -47,10 +61,12 @@ func _init(data: HouseData, house: HouseView, look: HouseLook) -> void:
 ## Reads the whole house again.
 func rebuild() -> void:
 	_boxes.clear()
+	_solids.clear()
 	_ramps.clear()
 	_decks.clear()
 	for floor_index in HouseData.MAX_FLOORS:
 		_boxes.append([])
+		_solids.append([])
 	for floor_index in HouseData.MAX_FLOORS - 1:
 		_add_ramps(floor_index)
 	for floor_index in HouseData.MAX_FLOORS:
@@ -240,16 +256,68 @@ func _add_furniture(floor_index: int) -> void:
 	for object: PlacedObject in _data.get_floor(floor_index).objects.values():
 		var item := Catalog.get_item(object.item_id)
 		if item == null or item.placement_type != ItemDef.PlacementType.FLOOR \
-				or object.parent_id != 0 or item.flat or item.stairs or item.size.y < STEP_OVER:
+				or object.parent_id != 0 or item.flat or item.stairs \
+				or item.category == "Plants" or SOFT.has(item.id):
 			continue
 		if item.id == &"gazebo":
 			_add_gazebo(floor_index, object)
 			continue
-		var box := Box.new()
-		box.centre = object.position
-		box.half = PlacementRules.half_size(item) - Vector2.ONE * PlacementRules.SLACK
-		box.turn = deg_to_rad(-object.rotation)
-		_boxes[floor_index].append(box)
+		if String(item.id).contains("tree"):
+			var trunk := Box.new()
+			trunk.centre = object.position
+			trunk.half = Vector2.ONE * TREE_TRUNK
+			_boxes[floor_index].append(trunk)
+			continue
+		var solid := Solid.new()
+		solid.field = WalkShapes.of(item)
+		solid.centre = object.position
+		solid.into = Basis(Vector3.UP, deg_to_rad(object.rotation)).inverse()
+		var feet := _house.floor_top(floor_index)
+		if floor_index == 0 and not _data.get_floor(0).tiles.has(HouseSpace.cell_at(object.position)):
+			feet = 0.0
+		solid.base = feet + object.height
+		solid.reach = Vector2(item.size.x, item.size.z).length() / 2.0 + 0.2
+		_solids[floor_index].append(solid)
+
+
+## The highest thing under a circle that is no higher than `limit`, or `ground` if there is none.
+func support(position: Vector2, radius: float, floor_index: int, limit: float,
+		ground: float) -> float:
+	var best := ground
+	for solid: Solid in _solids[floor_index]:
+		for top in _tops(solid, position, radius):
+			if top <= limit and top > best:
+				best = top
+	return best
+
+
+## How many squares under a circle stick up past `limit`. A walker may not move to where there
+## are more than where they stand, so they can always get out of one.
+func in_the_way(position: Vector2, radius: float, floor_index: int, limit: float) -> int:
+	var count := 0
+	for solid: Solid in _solids[floor_index]:
+		for top in _tops(solid, position, radius):
+			if top > limit:
+				count += 1
+	return count
+
+
+# The heights of a model's squares that a circle on the ground covers.
+func _tops(solid: Solid, position: Vector2, radius: float) -> PackedFloat32Array:
+	var found := PackedFloat32Array()
+	var away := position - solid.centre
+	if away.length() > solid.reach + radius:
+		return found
+	var turned := solid.into * Vector3(away.x, 0.0, away.y)
+	var field := solid.field
+	var middle := (Vector2(turned.x, turned.z) - field.origin) / WalkShapes.CELL
+	var cells := radius / WalkShapes.CELL
+	for x in range(maxi(0, floori(middle.x - cells)), mini(field.wide, ceili(middle.x + cells))):
+		for y in range(maxi(0, floori(middle.y - cells)), mini(field.deep, ceili(middle.y + cells))):
+			var height := field.heights[y * field.wide + x]
+			if height > 0.0 and Vector2(x + 0.5, y + 0.5).distance_to(middle) <= cells:
+				found.append(solid.base + height)
+	return found
 
 
 # Open inside: only the rails and posts round the edge are solid, with a way in on one side.

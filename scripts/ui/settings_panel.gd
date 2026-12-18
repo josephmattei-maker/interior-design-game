@@ -30,6 +30,7 @@ var _content := Control.new()
 
 
 func _ready() -> void:
+	add_to_group(&"modal_ui")
 	visible = false
 	load_settings()
 	_build()

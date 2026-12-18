@@ -385,6 +385,7 @@ sun = NodePath("../Sun")
 [connection signal="camera_rotated" from="CameraRig" to="House" method="set_camera_yaw"]
 [connection signal="view_depth_changed" from="CameraRig" to="Sun" method="_on_view_depth_changed"]
 [connection signal="yaw_target_changed" from="CameraRig" to="UI/RotationBar/Slider" method="show_yaw"]
+[connection signal="active_changed" from="Walkthrough" to="LotGround" method="set_walking"]
 [connection signal="time_changed" from="DayCycle" to="AmbientLife" method="_on_time_changed"]
 [connection signal="time_changed" from="DayCycle" to="Soundscape" method="_on_time_changed"]
 [connection signal="told" from="UI/SavesPanel" to="UI/HintBar" method="show_hint"]

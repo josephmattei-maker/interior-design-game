@@ -250,6 +250,18 @@ Entry template:
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
 
+### [Extra] Walking: jump on things, walk through plants, skateboard: 2026-12-18
+- **Hitboxes now follow the model.** `walk_shapes.gd` measures each model square by square (8 cm), so a sofa's seat is low and its back is high. You can stand on anything your feet clear: jump height is 0.65 m and you step up 0.2 m (`jump_height`, `step_height` on the Walkthrough node).
+- **Plants, bushes and flowers** are walked straight through (`SOFT` in `walk_world.gd` and the Plants category). Trees only block at the trunk.
+- **X is a skateboard** while walking: faster, rolls on after you let go, leans into turns (`skateboard.gd`, speeds in the Skateboard group). It has no rolling sound yet.
+
+### [Extra] Controls: pause menu, zoom lock, box selection: 2026-12-18
+- **Escape on a walk** opens a pause menu (Keep walking, Back to building, Settings, Quit). F2 still leaves at once.
+- **The wheel no longer zooms** while the pointer is on a panel or a menu is open (`camera_rig.gd`; menus are in the `modal_ui` group).
+- **Right click in Land mode** no longer leaves it; only Escape or Done does.
+- **Shift-drag** draws a box on the screen, even when it starts on a rug or table, and selects everything inside (`select_tool.gd`).
+- **Walking hides** the plots, grid and highlight (`LotGround.set_walking`).
+
 ### [Extra] Smoothing, light, lamps and windows: 2026-12-18
 - **MSAA 4x and 8x turned the picture black.** With screen effects on (reflections, corner shading or bounced light), the Vulkan driver on your RX 590 breaks. The game now uses Direct3D 12 again (`project.godot`, `rendering_device/driver.windows`), which draws all of them correctly. It costs 1 to 2 ms a frame.
 - **Rooms getting brighter and brighter** (Dynamic and Path-traced style): the bounced light fed back into itself. The Bounce count slider is now scaled down (`BOUNCE_FEEDBACK` in `graphics_applier.gd`).

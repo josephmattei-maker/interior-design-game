@@ -1,5 +1,6 @@
 # The tool in hand when nothing else is. Click an object to select it (Shift adds, Shift-drag
-# draws a box), drag to move, R for the rotation wheel. Click a floor to select its room.
+# draws a box on the screen), drag to move, R for the rotation wheel. Click a floor to select
+# its room.
 class_name SelectTool
 extends BuildTool
 
@@ -10,6 +11,8 @@ signal focus_changed(node: Node3D)
 
 const WHEEL_STEP := 15.0
 const MOVE_THRESHOLD := 0.12
+## A Shift press that moves less than this many pixels is a click, not a box.
+const BOX_PIXELS := 8.0
 
 ## Selected object ids.
 var selected: Array[int] = []
@@ -26,6 +29,16 @@ var _wheel := false
 var _angle := 0.0
 var _cells: Array[Vector2i] = []
 var _cells_key := ""
+# Where on screen the box was started.
+var _box_from := Vector2.ZERO
+
+
+## The box being drawn on screen, empty when there is none.
+func drag_box() -> Rect2:
+	if _drag != Drag.BOX:
+		return Rect2()
+	var box := Rect2(_box_from, pointer - _box_from).abs()
+	return box if box.size.length() > BOX_PIXELS else Rect2()
 
 
 func move(point: Vector3, keep_walls: bool) -> void:
@@ -55,21 +68,19 @@ func press() -> HouseEdit:
 	_grabbed = _point
 	var id := objects.pick(floor_index, ray_origin, ray_direction)
 	var shift := Input.is_action_pressed(&"multi_select") or Input.is_key_pressed(KEY_CTRL)
+	if shift:
+		# A drag draws a box, even when it starts on a rug or a table; a plain click adds the thing
+		# or the room under the pointer (see release).
+		_box_from = pointer
+		_drag = Drag.BOX
+		return null
 	if id != 0:
-		if shift and selected.has(id):
-			selected.erase(id)
-		elif shift:
-			selected.append(id)
-		elif not selected.has(id):
+		if not selected.has(id):
 			selected.assign([id])
 		_rooms.clear()
 		_drag = Drag.OBJECTS
 		_grab = _grab_of(_object(id))
 		_selection_changed()
-		return null
-	if shift:
-		# A drag draws a box; a plain click on a floor adds that room (see release).
-		_drag = Drag.BOX
 		return null
 	selected.clear()
 	_selection_changed()
@@ -92,14 +103,11 @@ func release() -> HouseEdit:
 			if offset != Vector2i.ZERO and _room_fits(offset):
 				return RoomPlanner.move(data, floor_index, _rooms, RoomTransform.shift(offset), _keep_walls)
 		Drag.BOX:
-			var box := Rect2(_grabbed, _point - _grabbed).abs()
-			if box.size.length() <= MOVE_THRESHOLD:
-				_toggle_room_at(_grabbed)
+			var box := Rect2(_box_from, pointer - _box_from).abs()
+			if box.size.length() <= BOX_PIXELS:
+				_shift_click()
 				return null
-			for object: PlacedObject in data.get_floor(floor_index).objects.values():
-				if box.has_point(object.position) and not selected.has(object.id):
-					selected.append(object.id)
-			_selection_changed()
+			_select_in(box)
 		Drag.WHEEL:
 			var object := _object(selected[0]).copy()
 			object.rotation = _angle
@@ -214,9 +222,6 @@ func clear() -> void:
 func preview() -> GhostShape:
 	_forget_missing()
 	var shape := GhostShape.new()
-	if _drag == Drag.BOX:
-		shape.box = Rect2(_grabbed, _point - _grabbed).abs()
-		return _cached(str("box", shape.box), func() -> GhostShape: return shape)
 	if _wheel:
 		var object := _object(selected[0])
 		var angle := _angle if _drag == Drag.WHEEL else object.rotation
@@ -398,6 +403,36 @@ func _offset() -> Vector2i:
 	var step := per_tile if on_squares else 1
 	var dragged := Vector2(HouseSpace.cell_at(_point) - HouseSpace.cell_at(_grabbed))
 	return Vector2i((dragged / step).round()) * step
+
+
+## Shift+click: adds the thing under the pointer to the selection or takes it out, and on bare
+## floor does the same with the room.
+func _shift_click() -> void:
+	var id := objects.pick(floor_index, ray_origin, ray_direction)
+	if id == 0:
+		_toggle_room_at(_grabbed)
+		return
+	if selected.has(id):
+		selected.erase(id)
+	else:
+		selected.append(id)
+	_rooms.clear()
+	_selection_changed()
+
+
+## Adds everything whose middle is inside the box drawn on screen.
+func _select_in(box: Rect2) -> void:
+	var camera := objects.get_viewport().get_camera_3d()
+	for object: PlacedObject in data.get_floor(floor_index).objects.values():
+		var node := objects.node_of(object.id)
+		if node == null or not node.visible or selected.has(object.id):
+			continue
+		var middle := node.global_position \
+				+ Vector3.UP * Catalog.get_item(object.item_id).size.y / 2.0
+		if not camera.is_position_behind(middle) and box.has_point(camera.unproject_position(middle)):
+			selected.append(object.id)
+	_rooms.clear()
+	_selection_changed()
 
 
 ## Shift+click on a floor: adds that room to the selection, or takes it out again.

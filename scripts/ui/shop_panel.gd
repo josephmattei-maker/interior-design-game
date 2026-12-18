@@ -16,6 +16,7 @@ var _count := Label.new()
 
 
 func _ready() -> void:
+	add_to_group(&"modal_ui")
 	visible = false
 	custom_minimum_size = Vector2(760, 0)
 	var column := VBoxContainer.new()

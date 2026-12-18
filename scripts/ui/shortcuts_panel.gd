@@ -19,7 +19,7 @@ const ACTIONS := [
 	["toggle_view", "Interior or exterior view"], ["toggle_half_walls", "Half walls inside the house on or off"], ["toggle_room_names", "Room names on or off"], ["toggle_grid", "Ground grid on or off"],
 	["toggle_help", "This list"], ["save", "Save the house"], ["floor_up", "Go upstairs"], ["floor_down", "Go downstairs"], ["time_of_day", "Day, sunset or night"],
 	["toggle_lens", "Miniature lens blur on or off"], ["toggle_interface", "Hide or show the panels"],
-	["take_photo", "Save a photo to your Pictures folder"], ["toggle_walkthrough", "Walk through the house, or the street from the neighborhood (again to leave)"], ["toggle_neighborhood", "Zoom out to the neighborhood street (again to leave)"], ["interact", "While walking: use what you look at, such as doors, a record player or the mailbox"], ["toggle_sound", "Sound on or off"], ["snap_rotation", "Hold on the slider: snap to the corners"],
+	["take_photo", "Save a photo to your Pictures folder"], ["toggle_walkthrough", "Walk through the house, or the street from the neighborhood (again to leave)"], ["toggle_neighborhood", "Zoom out to the neighborhood street (again to leave)"], ["interact", "While walking: use what you look at, such as doors, a record player or the mailbox"], ["skateboard", "While walking: hop on or off the skateboard"], ["toggle_sound", "Sound on or off"], ["snap_rotation", "Hold on the slider: snap to the corners"],
 ]
 ## Things the Input Map cannot say.
 const MOUSE_LINES := [
@@ -35,6 +35,7 @@ var _list := GridContainer.new()
 
 
 func _ready() -> void:
+	add_to_group(&"modal_ui")
 	visible = false
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(820, 720)

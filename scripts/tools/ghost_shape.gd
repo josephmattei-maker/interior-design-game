@@ -17,7 +17,5 @@ var faces: Array[Array] = []
 var models: Array[Array] = []
 ## The rotation wheel: [ground position, height, radius, angle in degrees]. Empty for none.
 var ring: Array = []
-## A selection box on the ground, in meters.
-var box := Rect2()
 var state := State.VALID
 var label := ""
