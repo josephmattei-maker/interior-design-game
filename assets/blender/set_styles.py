@@ -121,22 +121,22 @@ def mc_sofa():
 
 
 def mc_armchair():
-    """After the Eames lounge chair: moulded walnut shells, black leather, a swivel star base."""
+    """After the Eames lounge chair: tall moulded walnut shells, black leather, a swivel star base."""
     for i in range(5):
         a = math.tau * i / 5 + math.pi / 2
         end = (math.cos(a) * 0.36, math.sin(a) * 0.36 + 0.05, 0.035)
-        rod("black", (0, 0.05, 0.11), end, 0.024)
+        rod("black", (0, 0.05, 0.13), end, 0.024)
         ball("chrome", end[0], end[1], 0.025, 0.03, 0.03, 0.022)
-    cyl("chrome", 0, 0.05, 0.1, 0.035, 0.2)
-    sheet("walnut", [(-0.36, 0.34), (-0.3, 0.29), (0.18, 0.28), (0.3, 0.34)], 0.74, 0.04)
-    sheet("walnut", [(0.2, 0.34), (0.32, 0.5), (0.39, 0.68)], 0.72, 0.04, waist=[1.0, 0.98, 0.9])
-    sheet("walnut", [(0.39, 0.72), (0.45, 0.87), (0.47, 1.02)], 0.62, 0.04, waist=[1.0, 1.0, 0.85])
-    pad("leather_black", 0, -0.05, 0.31, 0.58, 0.56, 0.14, 0.4, 5)
-    pad("leather_black", 0, 0.25, 0.43, 0.58, 0.13, 0.28, 0.4, 20)
-    pad("leather_black", 0, 0.36, 0.76, 0.5, 0.12, 0.24, 0.4, 16)
+    cyl("chrome", 0, 0.05, 0.12, 0.035, 0.26)
+    sheet("walnut", [(-0.36, 0.42), (-0.3, 0.37), (0.18, 0.36), (0.3, 0.42)], 0.74, 0.04)
+    sheet("walnut", [(0.2, 0.42), (0.32, 0.62), (0.4, 0.86)], 0.72, 0.04, waist=[1.0, 0.98, 0.9])
+    sheet("walnut", [(0.4, 0.91), (0.47, 1.11), (0.5, 1.33)], 0.62, 0.04, waist=[1.0, 1.0, 0.85])
+    pad("leather_black", 0, -0.05, 0.39, 0.58, 0.56, 0.14, 0.4, 5)
+    pad("leather_black", 0, 0.255, 0.52, 0.58, 0.13, 0.35, 0.4, 19)
+    pad("leather_black", 0, 0.39, 0.94, 0.5, 0.12, 0.32, 0.4, 15)
     for s in (-1, 1):
-        sheet("walnut", [(-0.28, 0.34), (-0.26, 0.5), (0.24, 0.55)], 0.05, 0.03, s * 0.36)
-        pad("leather_black", s * 0.35, -0.01, 0.53, 0.12, 0.48, 0.09, 0.4)
+        sheet("walnut", [(-0.28, 0.42), (-0.26, 0.62), (0.24, 0.68)], 0.05, 0.03, s * 0.36)
+        pad("leather_black", s * 0.35, -0.01, 0.66, 0.12, 0.48, 0.09, 0.4)
 
 
 def mc_coffee_table():
@@ -736,20 +736,44 @@ def deco_floor_lamp():
 
 
 def deco_dining_chair():
-    """A fan-back dining chair: a scalloped shell on sabre legs with brass shoes."""
+    """After Ruhlmann's dining chairs: a tall gondola back framed in cherry with a brass fan,
+    fluted front legs and sweeping sabre legs behind."""
     for s in (-1, 1):
-        for sy, out in ((-1, -0.03), (1, 0.07)):
-            tube("cherry", [(s * 0.17, sy * 0.15, 0.43), (s * 0.18, sy * 0.17, 0.2),
-                            (s * 0.2, sy * 0.17 + out, 0.0)], 0.02)
-            cyl("brass", s * 0.2, sy * 0.17 + out, 0, 0.022, 0.05)
-    box("cherry", 0, 0, 0.4, 0.42, 0.42, 0.05, 0.015)
-    pad("linen", 0, -0.01, 0.445, 0.41, 0.4, 0.075, 0.6)
-    for i in range(5):
-        a = math.radians(-44 + i * 22)
-        top_at = (math.sin(a) * 0.27, 0.235, 0.56 + math.cos(a) * 0.36 * math.cos(a * 0.8))
-        tube("linen", [(math.sin(a) * 0.05, 0.19, 0.46), (math.sin(a) * 0.17, 0.22, 0.6), top_at], 0.04, 12)
-        ball("linen", *top_at, 0.052, 0.038, 0.052)
-    ball("brass", 0, 0.165, 0.49, 0.03, 0.015, 0.03)
+        lathe("cherry", s * 0.17, -0.16, 0.05, [(0.014, 0.0), (0.03, 0.34), (0.034, 0.37)], 12)
+        cyl("brass", s * 0.17, -0.16, 0, 0.017, 0.055)
+        for k in range(8):
+            a = math.tau * k / 8
+            x, y = s * 0.17 + math.cos(a), -0.16 + math.sin(a)
+            rod("cherry", (x - math.cos(a) * 0.983, y - math.sin(a) * 0.983, 0.07),
+                (x - math.cos(a) * 0.97, y - math.sin(a) * 0.97, 0.38), 0.006, 6)
+        tube("cherry", [(s * 0.18, 0.3, 0.0), (s * 0.17, 0.21, 0.18), (s * 0.165, 0.17, 0.43)], 0.024)
+        cyl("brass", s * 0.18, 0.3, 0, 0.022, 0.035)
+    box("cherry", 0, 0, 0.4, 0.43, 0.41, 0.055, 0.02)
+    box("brass", 0, -0.207, 0.424, 0.39, 0.006, 0.008, 0.002)
+    pad("linen", 0, -0.01, 0.45, 0.4, 0.38, 0.07, 0.55)
+
+    def lean(z):
+        return 0.17 + (z - 0.45) * 0.14
+
+    # The outline of the back: narrow at the seat, widening to an arched crown.
+    half = [(0.1, 0.56), (0.125, 0.66), (0.165, 0.76), (0.19, 0.86)]
+    crown = [(0.19 * math.cos(a), 0.86 + 0.16 * math.sin(a)) for a in [math.pi * i / 16 for i in range(17)]]
+    outline = half[:-1] + crown + [(-x, z) for x, z in reversed(half[:-1])]
+    n = len(outline)
+    verts = [(x, lean(z) - 0.022, z) for x, z in outline] + [(x, lean(z) + 0.012, z) for x, z in outline]
+    faces = [tuple(range(n)), tuple(reversed(range(n, n * 2)))]
+    faces += [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)]
+    mesh_part("linen", verts, faces, False)
+    tube("cherry", [(x, lean(z), z) for x, z in outline + outline[:1]], 0.022)
+    for s in (-1, 1):
+        rod("cherry", (s * 0.165, 0.17, 0.43), (s * 0.1, lean(0.56), 0.56), 0.022)
+    # A brass fan on the back face, the side you see from across a dining table.
+    for i in range(7):
+        a = math.radians(30 + i * 20)
+        end = (math.cos(a) * 0.14, 0.7 + math.sin(a) * 0.25)
+        rod("brass", (0, lean(0.64) + 0.018, 0.64), (end[0], lean(end[1]) + 0.018, end[1]), 0.005, 6)
+    ball("brass", 0, lean(0.64) + 0.018, 0.64, 0.032, 0.01, 0.032)
+    ball("brass", 0, lean(0.93) - 0.024, 0.93, 0.022, 0.008, 0.022)
 
 
 # ---------------------------------------------------------------- catalog
