@@ -303,6 +303,11 @@ Entry template:
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
 
+### [Extra] Black rooms on a walk: 2026-12-18
+- **Rooms were nearly black inside** with Bounced light on Dynamic or Path-traced style. That light (SDFGI) takes over the even room light, gets very little into a closed room and leaks sun round the ceiling.
+- **A walk now turns it off** and uses the even room light with screen-space bounce. It comes back when you leave (`graphics_applier.gd`, `_on_walk_changed`).
+- **How to test it:** walk into a room with no windows. **Watch out for:** outdoors on a walk loses the probe bounce too.
+
 ### [Extra] Walking: jump on things, walk through plants, skateboard: 2026-12-18
 - **Hitboxes now follow the model.** `walk_shapes.gd` measures each model square by square (8 cm), so a sofa's seat is low and its back is high. You can stand on anything your feet clear: jump height is 0.65 m and you step up 0.2 m (`jump_height`, `step_height` on the Walkthrough node).
 - **Plants, bushes and flowers** are walked straight through (`SOFT` in `walk_world.gd` and the Plants category). Trees only block at the trunk.

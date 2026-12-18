@@ -8,6 +8,8 @@ extends Node
 @export var sun: DirectionalLight3D
 ## The lens layer: its shader gets the blur, grain, fringes, motion blur and flare.
 @export var lens: ColorRect
+## Walking, which closes rooms in and so needs different bounced light.
+@export var walkthrough_path: NodePath = ^"../Walkthrough"
 
 ## Full motion blur is only this much of the raw amount, so even 100% is gentle.
 const MOTION_SCALE := 0.05
@@ -23,11 +25,16 @@ const TONEMAPPERS: Array[int] = [Environment.TONE_MAPPER_FILMIC, Environment.TON
 var _dynamic := DynamicResolution.new()
 var _attributes := CameraAttributesPractical.new()
 var _dof_range := 45.0
+var _walking := false
+var _values := {}
 
 
 func _ready() -> void:
 	_dynamic.viewport = get_viewport()
 	add_child(_dynamic)
+	var walkthrough := get_node_or_null(walkthrough_path) as Walkthrough
+	if walkthrough != null:
+		walkthrough.active_changed.connect(_on_walk_changed)
 
 
 ## Keeps the far blur behind the house however far the camera is zoomed.
@@ -37,7 +44,15 @@ func _process(_delta: float) -> void:
 		_attributes.dof_blur_far_transition = maxf(_dof_range, 1.0)
 
 
+# The light is put on again for the walk, or for coming back from it.
+func _on_walk_changed(on: bool) -> void:
+	_walking = on
+	if not _values.is_empty():
+		_light(_values)
+
+
 func apply(v: Dictionary) -> void:
+	_values = v
 	_window(v)
 	_picture(v)
 	_light(v)
@@ -98,12 +113,15 @@ func _picture(v: Dictionary) -> void:
 func _light(v: Dictionary) -> void:
 	var env := world.environment
 	var gi: int = v.gi
-	env.ssil_enabled = gi == 1 or gi == 3
+	# Probe light (SDFGI) leaves closed rooms black and leaks sun round the ceiling, so a walk
+	# swaps it for the even room light and screen-space bounce.
+	var probes := gi >= 2 and not _walking
+	env.ssil_enabled = gi == 1 or gi == 3 or (gi == 2 and _walking)
 	env.ssil_intensity = 0.8 * v.gi_strength
 	var ssil_quality := RenderingServer.ENV_SSIL_QUALITY_ULTRA if gi == 3 \
 			else RenderingServer.ENV_SSIL_QUALITY_MEDIUM
 	RenderingServer.environment_set_ssil_quality(ssil_quality, gi != 3, 0.5, 4, 0.5, 4.0)
-	env.sdfgi_enabled = gi >= 2
+	env.sdfgi_enabled = probes
 	env.sdfgi_cascades = 6 if gi == 3 else 4
 	env.sdfgi_use_occlusion = true
 	env.sdfgi_read_sky_light = true
