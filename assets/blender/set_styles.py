@@ -644,10 +644,10 @@ def deco_armchair():
     pad("leather_tan", 0, -0.08, 0.3, 0.52, 0.66, 0.17, 0.55)
 
     def rise(t):
-        return 0.62 + 0.24 * max(math.sin(math.pi * t), 0.0) ** 1.5
+        return 0.61 + 0.15 * max(math.sin(math.pi * t), 0.0) ** 1.5
 
-    band("leather_tan", 0.3, 0.27, -5, 185, 0.28, rise, 0.15, 0.03)
-    tube("leather_tan", [(math.cos(a) * 0.375, 0.03 + math.sin(a) * 0.345, rise(i / 24))
+    band("leather_tan", 0.3, 0.22, -5, 185, 0.14, rise, 0.14, 0.02)
+    tube("leather_tan", [(math.cos(a) * 0.37, 0.02 + math.sin(a) * 0.29, rise(i / 24))
                          for i, a in [(i, math.radians(-5 + i * 190 / 24)) for i in range(25)]], 0.082, 14)
     for s in (-1, 1):
         rod("leather_tan", (s * 0.37, -0.39, 0.55), (s * 0.37, 0.06, 0.57), 0.12, 20)
