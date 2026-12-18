@@ -16,7 +16,10 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/hint_bar.tscn" id="19_hint"]
 [ext_resource type="Script" path="res://scripts/walkthrough/walkthrough.gd" id="95_walk"]
 [ext_resource type="Script" path="res://scripts/ui/toast.gd" id="98_toast"]
-[ext_resource type="Script" path="res://scripts/neighborhood/neighborhood.gd" id="96_street"]
+[ext_resource type="Script" path="res://scripts/world/world.gd" id="100_world"]
+[ext_resource type="Script" path="res://scripts/world/grass.gd" id="101_grass"]
+[ext_resource type="Script" path="res://scripts/world/road.gd" id="102_road"]
+[ext_resource type="Script" path="res://scripts/world/neighbors.gd" id="103_neighbors"]
 [ext_resource type="Script" path="res://scripts/timelapse/timelapse.gd" id="97_film"]
 [ext_resource type="PackedScene" path="res://scenes/ui/stats_bar.tscn" id="20_stats"]
 [ext_resource type="Script" uid="uid://4ekijcedlu2h" path="res://scripts/lot/scenery.gd" id="21_scenery"]
@@ -104,7 +107,6 @@ lot = ExtResource("3_lot")
 [node name="Scenery" type="Node3D" parent="." unique_id=1221588800]
 script = ExtResource("21_scenery")
 lot = ExtResource("3_lot")
-grass = ExtResource("10_mat")
 
 [node name="PlotTrees" type="Node3D" parent="." unique_id=906382133 node_paths=PackedStringArray("client")]
 script = ExtResource("99_plottrees")
@@ -227,6 +229,7 @@ house = NodePath("../House")
 
 [node name="ExampleHouse" type="Node" parent="." unique_id=1872054289 node_paths=PackedStringArray("controller", "client")]
 script = ExtResource("39_example")
+lot = ExtResource("3_lot")
 data = SubResource("house")
 controller = NodePath("../BuildController")
 layout = ExtResource("40_layout")
@@ -340,6 +343,27 @@ data = SubResource("house")
 controller = NodePath("../../BuildController")
 client = NodePath("../../ClientMode")
 
+[node name="Grass" type="Node3D" parent="."]
+script = ExtResource("101_grass")
+
+[node name="Road" type="Node3D" parent="."]
+script = ExtResource("102_road")
+
+[node name="Neighbors" type="Node3D" parent="."]
+script = ExtResource("103_neighbors")
+
+[node name="World" type="Node" parent="." node_paths=PackedStringArray("client", "ground", "scenery", "plot_trees", "grass", "road", "neighbors")]
+script = ExtResource("100_world")
+lot = ExtResource("3_lot")
+look = ExtResource("14_look")
+client = NodePath("../ClientMode")
+ground = NodePath("../LotGround")
+scenery = NodePath("../Scenery")
+plot_trees = NodePath("../PlotTrees")
+grass = NodePath("../Grass")
+road = NodePath("../Road")
+neighbors = NodePath("../Neighbors")
+
 [node name="Toast" type="CanvasLayer" parent="."]
 script = ExtResource("98_toast")
 
@@ -354,17 +378,6 @@ rig_camera = NodePath("../CameraRig/Camera3D")
 controller = NodePath("../BuildController")
 interface = NodePath("../UI")
 lens = NodePath("../CameraExtras/Lens")
-sun = NodePath("../Sun")
-
-[node name="Neighborhood" type="Node3D" parent="." node_paths=PackedStringArray("client", "rig", "rig_camera", "controller", "interface", "sun")]
-script = ExtResource("96_street")
-client = NodePath("../ClientMode")
-lot = ExtResource("3_lot")
-look = ExtResource("14_look")
-rig = NodePath("../CameraRig")
-rig_camera = NodePath("../CameraRig/Camera3D")
-controller = NodePath("../BuildController")
-interface = NodePath("../UI")
 sun = NodePath("../Sun")
 
 [node name="Timelapse" type="Node3D" parent="." node_paths=PackedStringArray("client", "rig", "rig_camera", "controller", "interface", "sun")]
@@ -389,4 +402,5 @@ sun = NodePath("../Sun")
 [connection signal="active_changed" from="Walkthrough" to="LotGround" method="set_walking"]
 [connection signal="time_changed" from="DayCycle" to="AmbientLife" method="_on_time_changed"]
 [connection signal="time_changed" from="DayCycle" to="Soundscape" method="_on_time_changed"]
+[connection signal="time_changed" from="DayCycle" to="Road" method="_on_time_changed"]
 

@@ -20,6 +20,8 @@ const LEAF_SHADER := preload("res://assets/shaders/leaves.gdshader")
 
 var _crown: ArrayMesh
 var _trunk := CylinderMesh.new()
+var _layout: WorldLayout
+var _trunks: Array[Vector2] = []
 
 
 func _ready() -> void:
@@ -27,12 +29,12 @@ func _ready() -> void:
 	_trunk.bottom_radius = 0.3
 	_trunk.height = 2.6
 	_crown = Foliage.ball(_seeded(1), 1.7, crown_leaves, 0.13)
-	client.land_changed.connect(_plant)
-	# The land is set up by the client mode, so wait until it has.
-	_plant.call_deferred()
 
 
-func _plant() -> void:
+## Plants the unsold plots again, clear of the road and neighbours.
+func rebuild(layout: WorldLayout) -> void:
+	_layout = layout
+	_trunks.clear()
 	for child in get_children():
 		child.queue_free()
 	var trunks: Array = []
@@ -49,6 +51,10 @@ func _plant() -> void:
 				continue
 			var at := _tile_corner(tile) + Vector3(random.randf_range(0.5, lot.tile_size - 0.5), 0.0,
 					random.randf_range(0.5, lot.tile_size - 0.5))
+			if _layout.taken(lot, at.x, at.z, 2.0):
+				continue
+			at.y = Terrain.height(at.x, at.z)
+			_trunks.append(Vector2(at.x, at.z))
 			# The same tree as the ones round the lot: a trunk and three crowns.
 			var scale := random.randf_range(0.7, 1.4)
 			var turn := Basis(Vector3.UP, random.randf_range(0.0, TAU))
@@ -63,6 +69,11 @@ func _plant() -> void:
 	Foliage.plant(self, _trunk, _plain(trunk_color), trunks, chunk_size)
 	for i in leaf_colors.size():
 		Foliage.plant(self, _crown, _leafy(leaf_colors[i]), crowns[i], chunk_size)
+
+
+func add_solids(world: WalkWorld) -> void:
+	for at in _trunks:
+		world.add_post(at, 0.28)
 
 
 func _tile_corner(tile: Vector2i) -> Vector3:

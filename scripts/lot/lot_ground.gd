@@ -1,9 +1,15 @@
-# The flat ground of the lot: sized from LotSettings, with grid lines and a hovered tile highlight.
+# The ground: level on your land and the road, bumpy elsewhere (see Terrain), with the grid
+# lines and hovered tile highlight over the lot.
 # Land that is not owned is dimmed, and plots that can be bought shine while buying.
 class_name LotGround
 extends MeshInstance3D
 
 @export var lot: LotSettings
+## How far the ground runs from the middle, and how finely it is shaped near and far.
+@export var reach: float = 420.0
+@export var fine_reach: float = 66.0
+@export var fine_step: float = 1.0
+@export var coarse_step: float = 10.0
 
 @onready var _material := (mesh as PlaneMesh).material as ShaderMaterial
 
@@ -13,10 +19,44 @@ var _was := {}
 
 
 func _ready() -> void:
-	(mesh as PlaneMesh).size = lot.size_m()
+	material_override = _material
 	_material.set_shader_parameter(&"lot_size", lot.size_m())
 	_material.set_shader_parameter(&"tile_size", lot.tile_size)
 	show_hovered_tile(GridService.NO_TILE)
+
+
+## Shapes the ground again from the terrain.
+func rebuild() -> void:
+	var lines := PackedFloat32Array()
+	var at := -reach
+	while at < reach:
+		lines.append(at)
+		at += fine_step if at >= -fine_reach and at < fine_reach else coarse_step
+	lines.append(reach)
+	var count := lines.size()
+	var points := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var triangles := PackedInt32Array()
+	for iz in count:
+		for ix in count:
+			var x := lines[ix]
+			var z := lines[iz]
+			points.append(Vector3(x, Terrain.height(x, z), z))
+			normals.append(Vector3(Terrain.height(x - 0.5, z) - Terrain.height(x + 0.5, z), 1.0,
+					Terrain.height(x, z - 0.5) - Terrain.height(x, z + 0.5)).normalized())
+	for iz in count - 1:
+		for ix in count - 1:
+			var a := iz * count + ix
+			triangles.append_array(PackedInt32Array(
+					[a, a + 1, a + count, a + 1, a + count + 1, a + count]))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_INDEX] = triangles
+	var shaped := ArrayMesh.new()
+	shaped.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh = shaped
 
 
 func _unhandled_input(event: InputEvent) -> void:

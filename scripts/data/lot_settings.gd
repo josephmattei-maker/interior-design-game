@@ -3,6 +3,8 @@ class_name LotSettings
 extends Resource
 
 @export var lot_tiles: Vector2i = Vector2i(20, 20)
+## The last row of tiles that can be built on. The road runs just past it.
+@export var road_row: int = 10
 ## Width of one square building tile in meters.
 @export var tile_size: float = 4.0
 ## Width of one furniture snapping cell in meters.

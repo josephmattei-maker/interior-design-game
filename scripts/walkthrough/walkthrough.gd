@@ -7,8 +7,6 @@ extends Node3D
 
 ## Walkthrough mode began or ended.
 signal active_changed(on: bool)
-## A walk round the neighborhood ended at this spot on the street.
-signal street_left(spot: Vector2)
 
 ## Keys that keep working while walking: photo, time of day and sound.
 const PASS_THROUGH: Array[StringName] = [&"take_photo", &"time_of_day", &"toggle_sound"]
@@ -80,16 +78,13 @@ static var fov_choice := DEFAULT_FOV
 @export var reach: float = 2.2
 ## Shadows are drawn this far, which is plenty inside a house.
 @export var shadow_distance: float = 45.0
-## Outdoors in the neighborhood they reach further.
-@export var street_shadow_distance: float = 90.0
+## The world round the house, which says where you may walk outdoors.
+@export var world_path: NodePath = ^"../World"
 @export var fade_seconds: float = 0.3
 ## How long a note such as "step back first" stays on screen.
 @export var notice_seconds: float = 2.0
 
 var _active := false
-# True when the walk is round the neighborhood, and where that street is in the game.
-var _outside := false
-var _origin := Vector3.ZERO
 var _busy := false
 var _world: WalkWorld
 var _doors: WalkDoors
@@ -167,33 +162,6 @@ func start() -> void:
 	_busy = true
 	await _fade_to(1.0)
 	_enter(spawn)
-	await _fade_to(0.0)
-	_busy = false
-
-
-## Walks the neighborhood from a spot on the street, whose origin is given. False if a walk
-## cannot start now. street_left is sent when it ends.
-func start_street(world: StreetWorld, spot: Vector2, yaw: float, origin: Vector3) -> bool:
-	if _active or _busy:
-		return false
-	_busy = true
-	_walk_street(world, spot, yaw, origin)
-	return true
-
-
-func _walk_street(world: StreetWorld, spot: Vector2, yaw: float, origin: Vector3) -> void:
-	await _fade_to(1.0)
-	_outside = true
-	_origin = origin
-	_world = world
-	_was_lens = lens.visible
-	_was_shadow = sun.directional_shadow_max_distance
-	lens.visible = false
-	sun.directional_shadow_max_distance = street_shadow_distance
-	# Far enough for the hills round the street.
-	_begin(spot, yaw, 0.0, 1500.0)
-	_story.visible = false
-	_help.text = _help_text("", "back to the overview")
 	await _fade_to(0.0)
 	_busy = false
 
@@ -281,8 +249,7 @@ func _process(delta: float) -> void:
 	_walk(delta)
 	_stance(delta)
 	_place_camera()
-	if not _outside:
-		_show_prompt()
+	_show_prompt()
 
 
 func _look_around(relative: Vector2) -> void:
@@ -392,9 +359,8 @@ func _place_camera() -> void:
 	var height := (lerpf(eye_height, crouch_height, _crouch) + bob) * _size + _lift - _step_lag
 	if _board.riding:
 		height += Skateboard.DECK_HEIGHT
-		_board.place(_origin + Vector3(_position.x, _ground + _lift,
-				_position.y), _yaw)
-	_camera.position = _origin + Vector3(_position.x, _ground + height, _position.y)
+		_board.place(Vector3(_position.x, _ground + _lift, _position.y), _yaw)
+	_camera.position = Vector3(_position.x, _ground + height, _position.y)
 	_camera.rotation = Vector3(_pitch, _yaw, 0.0)
 
 
@@ -443,7 +409,7 @@ func _show_prompt() -> void:
 
 ## E or a click on whatever is in the middle of the view.
 func _use() -> void:
-	if _busy or _outside:
+	if _busy:
 		return
 	if _aimed == 0:
 		if not _used.is_empty():
@@ -547,8 +513,6 @@ func win_pool() -> void:
 
 
 func _enter(spawn: Dictionary) -> void:
-	_outside = false
-	_origin = Vector3.ZERO
 	_was_exterior = house.is_exterior()
 	_was_interface = interface.visible
 	_was_lens = lens.visible
@@ -562,13 +526,16 @@ func _enter(spawn: Dictionary) -> void:
 	controller.process_mode = Node.PROCESS_MODE_DISABLED
 	rig.process_mode = Node.PROCESS_MODE_DISABLED
 	_world = WalkWorld.new(data, house, look)
+	var outdoors := get_node(world_path) as World
+	_world.open_to(outdoors.walkable())
+	outdoors.add_solids(_world)
 	_doors.build()
 	_things.begin()
 	_ceiling.build(data, house)
 	_story.text = "Floor 1"
 	_story.visible = HouseData.MAX_FLOORS > 1 and not data.get_floor(1).tiles.is_empty()
 	_help.text = _help_text("E or click: use things   ·   ", "leave")
-	_begin(spawn["position"], spawn["yaw"], house.floor_top(0), 400.0)
+	_begin(spawn["position"], spawn["yaw"], house.floor_top(0), 1600.0)
 	get_tree().call_group(&"soundscape", &"walking", true)
 
 
@@ -609,19 +576,15 @@ func _leave() -> void:
 	_overlay.visible = false
 	lens.visible = _was_lens
 	sun.directional_shadow_max_distance = _was_shadow
-	if _outside:
-		# The neighborhood had the editor put away already, and takes the view back.
-		street_left.emit(_position)
-	else:
-		_things.reset()
-		_doors.clear()
-		_ceiling.clear()
-		house.set_exterior(_was_exterior)
-		interface.visible = _was_interface
-		controller.process_mode = Node.PROCESS_MODE_INHERIT
-		rig.process_mode = Node.PROCESS_MODE_INHERIT
-		rig_camera.make_current()
-		get_tree().call_group(&"soundscape", &"walking", false)
+	_things.reset()
+	_doors.clear()
+	_ceiling.clear()
+	house.set_exterior(_was_exterior)
+	interface.visible = _was_interface
+	controller.process_mode = Node.PROCESS_MODE_INHERIT
+	rig.process_mode = Node.PROCESS_MODE_INHERIT
+	rig_camera.make_current()
+	get_tree().call_group(&"soundscape", &"walking", false)
 	active_changed.emit(false)
 
 

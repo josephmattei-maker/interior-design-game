@@ -23,10 +23,14 @@ How the code fits together, and how to change things by hand. Claude updates thi
 Main (Node)
   WorldEnvironment        sky light, reflections and camera effects, data/environment.tres
   Sun (DirectionalLight3D)  simple light and shadows until ticket 601, scripts/lighting/sun.gd
-  LotGround               flat ground with grid and highlight, scripts/lot/lot_ground.gd
+  LotGround               ground mesh with grid and highlight, scripts/lot/lot_ground.gd
   Grid                    finds the tile under the mouse, scripts/lot/grid_service.gd
   House                   draws the house data in 3D, scripts/house/house_view.gd
-  Scenery                 grass, stone edge, trees and bushes around the lot, scripts/lot/scenery.gd
+  Scenery                 trees and bushes around the lot, scripts/lot/scenery.gd
+  Grass                   thick grass and flowers, scripts/world/grass.gd
+  Road                    road, pavements, lamps, poles and wires, scripts/world/road.gd
+  Neighbors               finished client houses along the road, scripts/world/neighbors.gd
+  World                   levels the land and rebuilds the above, scripts/world/world.gd (layout in world_layout.gd, heights in terrain.gd)
   Feedback                sounds and dust when the house changes, scripts/house/build_feedback.gd
   Ghost                   preview of what the tool will do, scripts/house/house_ghost.gd
   Objects                 shows placed things, scripts/items/object_view.gd
@@ -204,6 +208,10 @@ Note for later tickets: some keys overlap (Ctrl+scroll and scroll, Ctrl+D and D,
 | `fov_degrees` | CameraRig | 20 | Lens: smaller is flatter, larger has more perspective |
 | `rotate_step_degrees` | CameraRig | 45 | Turn per key press or Ctrl+scroll notch |
 | `rotate_smoothing` | CameraRig | 12 | Higher turns faster |
+| `road_row` | `data/lot_settings.tres` | 10 | Last row of land that can be bought; the road is past it |
+| `verge_width`, `pavement_width`, `road_width`, `places` | WorldLayout | 1.5, 2, 7 | The street and where neighbours stand |
+| `BUMP_HEIGHT`, `HILL_HEIGHT`, `BLEND` | `scripts/world/terrain.gd` | 0.55, 9, 4 | How bumpy the ground is |
+| `near_density`, `far_density`, `lawn_height`, `wild_height` | Grass | 3, 0.45, 0.075, 0.3 | How thick and tall the grass is |
 | `play_save_seconds` | ClientMode | 20 | How often play time is written down |
 | `IN_SECONDS` / `OUT_SECONDS` | `scripts/ui/ui_fade.gd` | 0.16 / 0.12 | Menu and panel fades |
 | `rise`, `in_seconds`, `base_seconds`, `height_share` | Toast | 18, 0.22, 1.6, 0.42 | How popup messages move, last and where they sit |
@@ -236,6 +244,13 @@ Note for later tickets: some keys overlap (Ctrl+scroll and scroll, Ctrl+D and D,
 
 ## 8. Ticket journal (plain language, newest first)
 Written for Joseph to read. One entry per completed ticket, added in the same commit as the work. Keep it short and avoid jargon; explain any term you must use.
+
+### [Extra] The road, the neighbourhood and the ground: 2026-12-18
+- **Your land starts against a road** and can only grow away from it (`road_row` in `data/lot_settings.tres`). Plots already in that spot keep working.
+- **The neighbourhood view is gone.** Finished client houses now stand along the road, always visible, and you can walk out to the street from your house.
+- **The ground is bumpy** away from your land, level under it, and covered in grass: short lawn on land you own or can buy, long grass beyond.
+- **Street:** poles with sagging wires, street lamps that light up at sunset and night, pavements and a yellow centre line.
+- **The example house** is built further back, with its front-garden things moved behind it.
 
 ### [Extra] Interface rework: 2026-12-18
 - **Side panel:** no title; four tabs, Structure, Furniture, Outdoor and Colors (Wall styles and Paint). Plants moved to Furniture.

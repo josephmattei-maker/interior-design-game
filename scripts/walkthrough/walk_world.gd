@@ -34,6 +34,8 @@ const SOFT: Array[StringName] = [&"shrub", &"rose_bush", &"hydrangea", &"lavende
 		&"sunflowers", &"grass_clump", &"vegetable_bed", &"topiary"]
 ## Only the trunk of a tree is solid.
 const TREE_TRUNK := 0.22
+## Things in a neighbour's garden lower than this are stepped over.
+const YARD_SOLID_HEIGHT := 0.6
 ## Walls of fences are thinner than house walls.
 const FENCE_THICKNESS := 0.12
 ## Doors this high or higher off the floor are windows and never open.
@@ -49,6 +51,9 @@ var _solids: Array[Array] = [[], []]
 var _ramps: Array[Ramp] = []
 # Low decks that lift the walker: [story, centre, radius, height].
 var _decks: Array[Array] = []
+# How far the walker may go out of doors, and what stands out there.
+var _outside := Rect2()
+var _yard: Array[Box] = []
 
 
 func _init(data: HouseData, house: HouseView, look: HouseLook) -> void:
@@ -64,6 +69,7 @@ func rebuild() -> void:
 	_solids.clear()
 	_ramps.clear()
 	_decks.clear()
+	_outside = Rect2(-HouseSpace.half_lot, HouseSpace.half_lot * 2.0).grow(-0.3)
 	for floor_index in HouseData.MAX_FLOORS:
 		_boxes.append([])
 		_solids.append([])
@@ -73,6 +79,36 @@ func rebuild() -> void:
 		_add_walls(floor_index)
 		_add_furniture(floor_index)
 		_add_rails(floor_index)
+	_boxes[0].append_array(_yard)
+
+
+## A post or tree trunk out of doors.
+func add_post(at: Vector2, radius: float) -> void:
+	var box := Box.new()
+	box.centre = at
+	box.half = Vector2.ONE * radius
+	add_box(box)
+
+
+## Something solid out of doors, on the ground.
+func add_box(box: Box) -> void:
+	_yard.append(box)
+	_boxes[0].append(box)
+
+
+## A model in a neighbour's garden. turn is in radians on the ground plan.
+func add_outdoor_prop(item: ItemDef, at: Vector2, turn: float, size: float) -> void:
+	if item == null or item.flat or item.size.y * size < YARD_SOLID_HEIGHT \
+			or item.category == "Plants" or SOFT.has(item.id):
+		return
+	if String(item.id).contains("tree"):
+		add_post(at, TREE_TRUNK * size)
+		return
+	var box := Box.new()
+	box.centre = at
+	box.turn = turn
+	box.half = Vector2(item.size.x, item.size.z) * size / 2.0
+	add_box(box)
 
 
 ## The story and feet height a walker at this spot stands on. Walking onto stairs from below
@@ -85,7 +121,11 @@ func stand(position: Vector2, floor_index: int, ramp: Ramp) -> Dictionary:
 			return {"floor": candidate.low, "y": _climb_height(candidate, position), "ramp": candidate}
 	if ramp != null:
 		floor_index = ramp.low + (1 if _progress(ramp, position) > 0.5 else 0)
-	return {"floor": floor_index, "y": _house.floor_top(floor_index), "ramp": null}
+	var y := _house.floor_top(floor_index)
+	# Off the floors the ground story follows the lie of the land.
+	if floor_index == 0 and not _data.get_floor(0).tiles.has(HouseSpace.cell_at(position)):
+		y = Terrain.height(position.x, position.y)
+	return {"floor": floor_index, "y": y, "ramp": null}
 
 
 ## The feet height here, up on a deck such as the gazebo's if the spot is on one.
@@ -96,11 +136,15 @@ func raised(position: Vector2, floor_index: int, height: float) -> float:
 	return height
 
 
-## True if there is floor to stand on: lawn on the ground story, a tile above it.
+## Lets the walker out as far as the road and its pavements.
+func open_to(area: Rect2) -> void:
+	_outside = _outside.merge(area)
+
+
+## True if there is floor to stand on: ground on the ground story, a tile above it.
 func has_floor(position: Vector2, floor_index: int) -> bool:
 	if floor_index == 0:
-		return absf(position.x) < HouseSpace.half_lot.x - 0.3 \
-				and absf(position.y) < HouseSpace.half_lot.y - 0.3
+		return _outside.has_point(position)
 	return _data.get_floor(floor_index).tiles.has(HouseSpace.cell_at(position))
 
 

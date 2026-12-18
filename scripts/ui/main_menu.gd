@@ -9,7 +9,6 @@ signal resumed
 @export var client: ClientMode
 @export var settings: SettingsPanel
 @export var shop: ShopPanel
-@export var neighborhood_path: NodePath = ^"../../Neighborhood"
 @export var show_on_start := true
 @export var shade_color := Color(0.09, 0.11, 0.17, 0.55)
 
@@ -120,9 +119,6 @@ func _show_home() -> void:
 	_button("Shop").pressed.connect(func() -> void:
 			close()
 			shop.open())
-	_button("Neighborhood").pressed.connect(func() -> void:
-			close()
-			(get_node(neighborhood_path) as Neighborhood).start())
 	_button("Settings").pressed.connect(func() -> void:
 			close()
 			UiFade.open(settings))

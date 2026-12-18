@@ -1,4 +1,4 @@
-# Dresses one plot of the neighborhood: boundary hedge or fence, front path, drive with a car,
+# Dresses one neighbour's plot: boundary hedge or fence, front path, drive with a car,
 # planting and a few garden things. Seeded by the plot number, so a street always looks the same.
 # Nothing is put where the house or the player's own garden pieces already stand.
 class_name Yard
@@ -17,7 +17,7 @@ var _house: NeighborHouse
 var _centre := Vector3.ZERO
 # Which way is into the plot: -1 on the far side of the road, 1 on the near side.
 var _away := -1.0
-var _layout: StreetLayout
+var _layout: WorldLayout
 # The drive (middle and length) and what is planted already, as x, z and room, so nothing overlaps.
 var _drive_at := Vector2.ZERO
 var _taken: Array[Vector3] = []
@@ -38,16 +38,14 @@ static func prop(parent: Node3D, id: StringName, at: Vector3, yaw := 0.0, size :
 	return node
 
 
-## house is null on an empty plot.
-func build(layout: StreetLayout, slot: int, house: NeighborHouse) -> void:
+func build(layout: WorldLayout, lot: LotSettings, slot: int, house: NeighborHouse) -> void:
 	_layout = layout
 	_house = house
 	_random.seed = 4211 + slot * 97
-	_centre = layout.plot_centre(slot)
-	_away = -1.0 if slot % 2 == 0 else 1.0
-	if house == null:
-		_empty_plot()
-		return
+	var middle := layout.plot(lot, slot).get_center()
+	_centre = Vector3(middle.x, 0.0, middle.y)
+	# Which way leads from the road into the plot.
+	_away = -layout.facing(slot).y
 	var door := house.door()
 	var door_u := clampf(door.x - _centre.x, -12.0, 12.0)
 	var door_v := clampf(_into(door.z), 4.0, _layout.plot_depth - 4.0)
@@ -165,17 +163,6 @@ func _planting(door_u: float, door_v: float, drive_u: float) -> void:
 		var id := EXTRAS[_random.randi() % EXTRAS.size()]
 		_place(id, side * _random.randf_range(9.0, half - 3.0), _random.randf_range(6.0, back - 5.0),
 				_random.randf() * TAU, 1.25, 1.8)
-
-
-func _empty_plot() -> void:
-	_box(_at(0.0, 3.0, 0.6), Vector3(0.12, 1.2, 0.12), Color(0.35, 0.24, 0.15))
-	_box(_at(0.0, 3.0, 1.5), Vector3(1.7, 0.9, 0.08), Color(0.93, 0.9, 0.82))
-	for i in 5:
-		_place(TREES[_random.randi() % TREES.size()], _random.randf_range(-14.0, 14.0),
-				_random.randf_range(14.0, _layout.plot_depth - 2.0), 0.0, _random.randf_range(0.7, 1.1))
-	for i in 14:
-		_place(FLOWERS[_random.randi() % 3], _random.randf_range(-15.0, 15.0),
-				_random.randf_range(2.0, 14.0), _random.randf() * TAU, _random.randf_range(0.5, 0.8))
 
 
 func _slab(at: Vector3, size: Vector3, color: Color) -> void:

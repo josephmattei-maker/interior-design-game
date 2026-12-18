@@ -13,10 +13,10 @@ func _init(new_lot: LotSettings) -> void:
 	lot = new_lot
 
 
-## Starts over with a block of plots in the middle of the lot.
+## Starts over with a block of plots against the road.
 func start(block: Vector2i) -> void:
 	_owned.clear()
-	var corner := (lot.lot_tiles - block) / 2
+	var corner := Vector2i((lot.lot_tiles.x - block.x) / 2, lot.road_row - block.y + 1)
 	for x in block.x:
 		for y in block.y:
 			_owned[corner + Vector2i(x, y)] = true
@@ -26,7 +26,7 @@ func start(block: Vector2i) -> void:
 ## Owns every tile, for tests and for a free lot.
 func own_all() -> void:
 	for x in lot.lot_tiles.x:
-		for y in lot.lot_tiles.y:
+		for y in lot.road_row + 1:
 			_owned[Vector2i(x, y)] = true
 	changed.emit()
 
@@ -35,7 +35,9 @@ func own_all() -> void:
 func set_tiles(tiles: Array) -> void:
 	_owned.clear()
 	for tile: Vector2i in tiles:
-		_owned[tile] = true
+		# Land bought before the road came may lie where the road now runs.
+		if tile.y <= lot.road_row:
+			_owned[tile] = true
 	changed.emit()
 
 
@@ -66,7 +68,7 @@ func has_point(point: Vector2) -> bool:
 
 ## True if a tile next to owned land could be bought.
 func can_buy(tile: Vector2i) -> bool:
-	if _owned.has(tile) or not Rect2i(Vector2i.ZERO, lot.lot_tiles).has_point(tile):
+	if _owned.has(tile) or tile.y > lot.road_row or not Rect2i(Vector2i.ZERO, lot.lot_tiles).has_point(tile):
 		return false
 	for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 		if _owned.has(tile + step):

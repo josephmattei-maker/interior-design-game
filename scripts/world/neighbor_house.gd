@@ -123,7 +123,7 @@ func _front() -> Vector2:
 
 
 ## Puts the house's walls and garden things in the way of someone walking the street.
-func add_solids(world: StreetWorld) -> void:
+func add_solids(world: WalkWorld) -> void:
 	var turn := -rotation.y
 	var shrink := scale.x
 	# One box along each row of floor, so an L-shaped house keeps its open corner.
@@ -149,7 +149,8 @@ func add_solids(world: StreetWorld) -> void:
 		if item == null or item.placement_type != ItemDef.PlacementType.FLOOR \
 				or _data.indoor(0, HouseSpace.cell_at(object.position)):
 			continue
-		world.add_prop(item, _on_street(object.position), turn - deg_to_rad(object.rotation), shrink)
+		world.add_outdoor_prop(item, _on_street(object.position), turn - deg_to_rad(object.rotation),
+				shrink)
 
 
 # A spot of the house's own ground plan, on the street's.
