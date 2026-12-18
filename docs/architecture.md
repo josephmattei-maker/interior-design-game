@@ -643,3 +643,6 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
 - RETRO leaves all text sharp: `scripts/effects/retro_text.gd` draws the 3D labels again on top.
 - Walking: Space jumps and holding Ctrl or C crouches. The heights and speeds are exports on the
   Walkthrough node (Body group). Jumping does not get you over walls or onto furniture.
+- Menus: Land is a button on the top bar. My houses is a panel down the left in free build (the
+  Houses button shows or hides it). The main menu has Neighborhood; it no longer has Land, My
+  houses or Keys (F1 still lists the keys).

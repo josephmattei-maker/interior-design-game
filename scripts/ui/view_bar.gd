@@ -1,5 +1,5 @@
 # The bar along the top of the screen: how the house is looked at. Inside or outside, which
-# floor, the time of day, undo and redo, and the button that starts a walk through the house.
+# floor, the time of day, undo and redo, buying land, and the walk and street views.
 class_name ViewBar
 extends PanelContainer
 
@@ -8,6 +8,7 @@ extends PanelContainer
 @export var day: DayCycle
 @export var walkthrough: Walkthrough
 @export var neighborhood: Neighborhood
+@export var land_path: NodePath = ^"../LandBuyer"
 
 var _interior := Button.new()
 var _exterior := Button.new()
@@ -24,6 +25,8 @@ func _ready() -> void:
 	_add_views(_group(row))
 	_add_floors(_group(row))
 	_add_times(_group(row))
+	var land := get_node(land_path) as LandBuyer
+	_button(_group(row), "Land", "Chip", false).pressed.connect(land.begin)
 	var visits := _group(row)
 	_button(visits, "Walk", "Chip", false).pressed.connect(walkthrough.start)
 	_button(visits, "Street", "Chip", false).pressed.connect(neighborhood.start)

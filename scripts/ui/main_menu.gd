@@ -1,14 +1,12 @@
-# The menu over the game: choose free build or a client, open a saved house, settings, or quit.
+# The menu over the game: choose free build or a client, the neighborhood, settings, or quit.
 # Escape with nothing in hand brings it back as the pause menu.
 class_name MainMenu
 extends Control
 
 @export var client: ClientMode
-@export var saves: SavesPanel
 @export var settings: SettingsPanel
 @export var shop: ShopPanel
-@export var land: LandBuyer
-@export var shortcuts: ShortcutsPanel
+@export var neighborhood_path: NodePath = ^"../../Neighborhood"
 @export var show_on_start := true
 @export var shade_color := Color(0.09, 0.11, 0.17, 0.55)
 
@@ -64,22 +62,15 @@ func _show_home() -> void:
 			client.leave()
 			close())
 	_button("Client work").pressed.connect(_show_clients)
-	_button("Land").pressed.connect(func() -> void:
-			close()
-			land.begin())
 	_button("Shop").pressed.connect(func() -> void:
 			close()
 			shop.open())
-	_button("My houses").pressed.connect(func() -> void:
-			client.leave()
+	_button("Neighborhood").pressed.connect(func() -> void:
 			close()
-			saves.toggle())
+			(get_node(neighborhood_path) as Neighborhood).start())
 	_button("Settings").pressed.connect(func() -> void:
 			close()
 			settings.show())
-	_button("Keys").pressed.connect(func() -> void:
-			close()
-			shortcuts.toggle())
 	_button("Quit").pressed.connect(func() -> void:
 			client.keep()
 			get_tree().quit())
