@@ -608,31 +608,19 @@ def rus_dining_chair():
 # ---------------------------------------------------------------- deco (curves, cherry, brass, marble)
 
 def deco_sofa():
-    """A channel-back sofa: a sweep of upright flutes that curve round into the arms."""
+    """A deco sofa on a brass plinth: rolled arms, a plain back and three standard cushions."""
     box("brass", 0, 0.02, 0, 1.76, 0.7, 0.07, 0.01)
-    pad("ivory_boucle", 0, 0.0, 0.07, 1.94, 0.86, 0.2, 0.05)
+    box("ivory_boucle", 0, 0, 0.07, 1.94, 0.86, 0.2, 0.06)
+    box("ivory_boucle", 0, 0.34, 0.2, 1.94, 0.18, 0.54, 0.08)
+    for s in (-1, 1):
+        box("ivory_boucle", s * 0.86, -0.08, 0.2, 0.22, 0.68, 0.3, 0.03)
+        rod("ivory_boucle", (s * 0.86, -0.43, 0.52), (s * 0.86, 0.28, 0.52), 0.12, 24)
+        ring = circle(s * 0.86, -0.432, 0.52, 0.09, True, 24)
+        tube("brass", ring, 0.008, 8)
     for i in range(3):
-        pad("ivory_boucle", -0.53 + i * 0.53, -0.09, 0.26, 0.53, 0.68, 0.17, 0.25)
-    # Evenly spaced flutes along a U: up one arm, round the corner, across the back and down.
-    corner = 0.26
-    path = [(-0.88, -0.36), (-0.88, 0.36 - corner)]
-    path += [(-0.88 + corner - math.cos(a) * corner, 0.36 - corner + math.sin(a) * corner)
-             for a in [math.radians(i * 15) for i in range(1, 7)]]
-    path += [(-x, y) for x, y in reversed(path)]
-    lengths = [math.dist(p, q) for p, q in zip(path, path[1:])]
-    count = 25
-    for i in range(count):
-        left = sum(lengths) * i / (count - 1)
-        n = 0
-        while n < len(lengths) - 1 and left > lengths[n]:
-            left -= lengths[n]
-            n += 1
-        (x0, y0), (x1, y1) = path[n], path[n + 1]
-        t = min(left / lengths[n], 1.0)
-        x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
-        tall = 0.62 + 0.3 * max(y, 0.0) / 0.36
-        rod("ivory_boucle", (x, y, 0.22), (x, y, tall), 0.074, 14)
-        ball("ivory_boucle", x, y, tall, 0.074)
+        x = -0.5 + i * 0.5
+        box("ivory_boucle", x, -0.09, 0.265, 0.495, 0.68, 0.17, 0.06)
+        box("ivory_boucle", x, 0.18, 0.43, 0.485, 0.16, 0.42, 0.07, (math.radians(-10), 0, 0))
 
 
 def deco_armchair():
