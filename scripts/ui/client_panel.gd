@@ -36,6 +36,7 @@ func _ready() -> void:
 	client.changed.connect(_show)
 	client.xp_gained.connect(_on_xp)
 	client.rated.connect(_on_rated)
+	client.rewarded.connect(_on_rewarded)
 	_show(client.brief, client.report)
 
 
@@ -183,6 +184,14 @@ func _add_line(text: String, color: Color, hint := "") -> void:
 	holder.add_child(note)
 	ask.pressed.connect(func() -> void: note.visible = not note.visible)
 	_lines.add_child(holder)
+
+
+## The promised item gets its own moment, over the result card.
+func _on_rewarded(items: Array[ItemDef]) -> void:
+	var reveal := UnlockReveal.new()
+	reveal.setup(items, "You unlocked a reward!")
+	reveal.closed.connect(reveal.queue_free)
+	add_child(reveal)
 
 
 func _on_xp(amount: int, level: int, leveled_up: bool) -> void:

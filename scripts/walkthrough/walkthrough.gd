@@ -1,5 +1,5 @@
 # Walkthrough mode: a first-person stroll through the finished house. You start just inside the
-# front door, walk with W A S D and the mouse, climb stairs, and open and close doors with E or a
+# front door, walk with W A S D and the mouse, climb stairs, and use doors and things with E or a
 # click. WalkWorld works out what you bump into, WalkDoors moves the doors, and this script is the
 # person: it reads the keys, steers the camera and puts the editor away while you walk.
 class_name Walkthrough
@@ -31,6 +31,13 @@ static var fov_choice := DEFAULT_FOV
 ## The miniature lens blur, which is made for the dollhouse view, so it is off while walking.
 @export var lens: CanvasItem
 @export var sun: DirectionalLight3D
+## Where money and gifts won on a walk go.
+@export var client_path: NodePath = ^"../ClientMode"
+@export_group("Rewards")
+## Seconds before the mailbox has post again, and before a pool win pays again.
+@export var mail_seconds: float = 600.0
+@export var pool_pay_seconds: float = 300.0
+@export var pool_prize: int = 150
 @export_group("Body")
 @export var eye_height: float = 1.62
 ## How close to a wall the middle of you can get.
@@ -75,6 +82,14 @@ var _was_interface := true
 var _was_lens := true
 var _was_shadow := 0.0
 
+var _things := WalkInteractions.new()
+var _used := {}
+var _modal: Control
+var _seated := false
+var _stand_at := Vector2.ZERO
+var _seat_height := 0.0
+var _resting := false
+
 var _camera := Camera3D.new()
 var _overlay := CanvasLayer.new()
 var _prompt := Label.new()
@@ -88,6 +103,8 @@ func _ready() -> void:
 	_doors.things = things
 	add_child(_doors)
 	add_child(_ceiling)
+	_things.walk = self
+	add_child(_things)
 	_camera.fov = fov_choice
 	_camera.near = 0.05
 	_camera.far = 400.0
@@ -131,6 +148,14 @@ func stop() -> void:
 func _input(event: InputEvent) -> void:
 	if not _active:
 		return
+	# A menu or a game on screen has the mouse to itself, and no key reaches the house behind it.
+	if _modal != null:
+		if event is InputEventKey:
+			get_viewport().set_input_as_handled()
+			if event.is_pressed() and not event.is_echo() \
+					and (event.is_action(&"cancel") or event.is_action(&"toggle_walkthrough")):
+				close_modal()
+		return
 	for action in PASS_THROUGH:
 		if event.is_action(action):
 			return
@@ -142,11 +167,11 @@ func _input(event: InputEvent) -> void:
 		stop()
 	elif event.is_action_pressed(&"interact", false, true) \
 			or (event is InputEventMouseButton and event.is_action_pressed(&"select_place")):
-		_use_door()
+		_use()
 
 
 func _process(delta: float) -> void:
-	if not _active:
+	if not _active or _modal != null or _resting:
 		return
 	delta = minf(delta, 0.05)
 	_walk(delta)
@@ -166,6 +191,10 @@ func _walk(delta: float) -> void:
 	var forward := Vector2(-sin(_yaw), -cos(_yaw))
 	var right := Vector2(cos(_yaw), -sin(_yaw))
 	var wish := (right * input.x + forward * input.y).limit_length(1.0) * speed
+	if _seated:
+		if wish == Vector2.ZERO:
+			return
+		_stand()
 	_velocity = _velocity.lerp(wish, 1.0 - exp(-acceleration * delta))
 	var before := _position
 	_move(_velocity * delta)
@@ -187,13 +216,14 @@ func _move(step: Vector2) -> void:
 	_position = target
 	_floor = story
 	_ramp = ramp
-	_ground = spot["y"]
+	_ground = _world.raised(_position, story, spot["y"])
 	_story.text = "Floor %d" % (_floor + 1)
 
 
 func _place_camera() -> void:
 	var bob := sin(_bob) * bob_height * clampf(_velocity.length() / walk_speed, 0.0, 1.5)
-	_camera.position = Vector3(_position.x, _ground + eye_height + bob, _position.y)
+	var height := _seat_height + 0.7 if _seated else eye_height + bob
+	_camera.position = Vector3(_position.x, _ground + height, _position.y)
 	_camera.rotation = Vector3(_pitch, _yaw, 0.0)
 
 
@@ -219,25 +249,172 @@ func _aim() -> int:
 
 func _show_prompt() -> void:
 	_aimed = _aim()
+	_used = {}
+	if _aimed == 0 and not _seated:
+		var origin := _camera.global_position
+		var direction := -_camera.global_basis.z
+		_used = _things.aim(_floor, origin, direction)
+		var wall := house.pick_face(_floor, origin, direction)
+		# A wall in between hides it; things hanging on that wall are just in front of it.
+		if not _used.is_empty() and not wall.is_empty() \
+				and origin.distance_to(wall["point"]) < float(_used.distance) - 0.25:
+			_used = {}
 	if Time.get_ticks_msec() / 1000.0 < _notice_until:
 		_prompt.text = _notice
 		return
+	if _seated:
+		_prompt.text = "Move to stand up"
+		return
 	if _aimed == 0:
-		_prompt.text = ""
+		_prompt.text = "" if _used.is_empty() \
+				else "%s to %s the %s" % [_key_of(&"interact"), _used.verb, _used.name]
 		return
 	var verb := "close" if _doors.open.get(_aimed, false) else "open"
 	_prompt.text = "%s to %s the %s" % [_key_of(&"interact"), verb, _doors.name_of(_aimed)]
 
 
-func _use_door() -> void:
-	if _aimed == 0 or _busy:
+## E or a click on whatever is in the middle of the view.
+func _use() -> void:
+	if _busy or _resting:
+		return
+	if _aimed == 0:
+		if not _used.is_empty():
+			_things.use(_used.id, _floor)
 		return
 	if _doors.open.get(_aimed, false) \
 			and _world.touches_door(_aimed, _position, radius + 0.2, _floor):
-		_notice = "Step back first, you are in the way."
-		_notice_until = Time.get_ticks_msec() / 1000.0 + notice_seconds
+		tell("Step back first, you are in the way.")
 		return
 	_doors.toggle(_aimed, _camera.global_position)
+
+
+## Shows a line under the middle of the screen for a moment.
+func tell(text: String) -> void:
+	_notice = text
+	_notice_until = Time.get_ticks_msec() / 1000.0 + notice_seconds + text.length() * 0.02
+
+
+## A sound coming from a spot in the house. The caller frees it, unless it plays just once.
+func add_sound(stream: AudioStreamWAV, at: Vector3, looping: bool) -> AudioStreamPlayer3D:
+	var player := AudioStreamPlayer3D.new()
+	player.bus = &"Effects"
+	player.stream = stream
+	player.position = at
+	player.unit_size = 5.0
+	player.max_distance = 30.0
+	add_child(player)
+	if looping:
+		player.finished.connect(player.play)
+	player.play()
+	return player
+
+
+## Frees the mouse for a menu or game. setup gets the control before it is shown.
+func open_modal(control: Control, setup: Callable) -> void:
+	close_modal()
+	_modal = control
+	setup.call(control)
+	control.connect(&"closed", close_modal)
+	# A click beside a small menu must not reach the build tools.
+	if control is PianoMenu:
+		var shade := Control.new()
+		shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_overlay.add_child(shade)
+		control.tree_exited.connect(shade.queue_free)
+	_overlay.add_child(control)
+	if control is PianoMenu:
+		control.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		control.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		control.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_velocity = Vector2.ZERO
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func close_modal() -> void:
+	if _modal == null:
+		return
+	_modal.queue_free()
+	_modal = null
+	if _active:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## Sits down at a spot, eyes at a chair's height, facing the way the seat does.
+func sit(at: Vector2, seat: float, facing: float) -> void:
+	_stand_at = _position
+	_position = at
+	_seat_height = seat
+	_yaw = facing
+	_pitch = 0.0
+	_velocity = Vector2.ZERO
+	_seated = true
+	_place_camera()
+
+
+func _stand() -> void:
+	_seated = false
+	_position = _stand_at
+
+
+## A short nap behind closed eyes.
+func sleep() -> void:
+	_resting = true
+	await _fade_to(1.0)
+	await get_tree().create_timer(2.2).timeout
+	await _fade_to(0.0)
+	_resting = false
+	tell("Zzz...  you feel rested.")
+
+
+## The telescope: a close look for a few seconds.
+func stargaze() -> void:
+	tell("So that is what the neighbors are up to.")
+	var tween := create_tween()
+	tween.tween_property(_camera, ^"fov", 18.0, 0.6)
+	tween.tween_interval(2.5)
+	tween.tween_property(_camera, ^"fov", fov_choice, 0.6)
+
+
+## The mailbox: money, now and then a free item, sometimes only junk.
+func check_mail(at: Vector3) -> void:
+	var client := get_node_or_null(client_path) as ClientMode
+	if client == null:
+		return
+	if not client.ready_again(&"mail", mail_seconds):
+		tell("Nothing new yet. Try again later.")
+		return
+	var roll := randf()
+	var gift: ItemDef = client.gift_item() if roll < 0.18 else null
+	if gift != null:
+		_things.celebrate(at)
+		tell("A parcel!")
+		open_modal(UnlockReveal.new(), func(reveal: UnlockReveal) -> void:
+				reveal.setup([gift], "A parcel for you!"))
+	elif roll < 0.65:
+		var money := randi_range(2, 12) * 10
+		client.earn(money)
+		_things.celebrate(at)
+		_extra_sound(&"coins", at)
+		tell("A letter with %s inside!" % MoneyText.of(money))
+	else:
+		_extra_sound(&"sad", at)
+		tell(["Just junk mail.", "A flyer for gutter cleaning.", "Someone else's postcard."].pick_random())
+
+
+func win_pool() -> void:
+	var client := get_node_or_null(client_path) as ClientMode
+	if client == null:
+		return
+	if client.ready_again(&"pool", pool_pay_seconds):
+		client.earn(pool_prize)
+		tell("You won %s!" % MoneyText.of(pool_prize))
+	else:
+		tell("A fine win. The prize pot fills up again in a few minutes.")
+
+
+func _extra_sound(sound: StringName, at: Vector3) -> void:
+	var player := add_sound(Sfx.stream(sound), at, false)
+	player.finished.connect(player.queue_free)
 
 
 func _enter(spawn: Dictionary) -> void:
@@ -265,6 +442,8 @@ func _enter(spawn: Dictionary) -> void:
 	_pitch = 0.0
 	_velocity = Vector2.ZERO
 	_bob = 0.0
+	_seated = false
+	_resting = false
 	_prompt.text = ""
 	_notice_until = 0.0
 	_story.text = "Floor 1"
@@ -279,6 +458,8 @@ func _enter(spawn: Dictionary) -> void:
 
 func _leave() -> void:
 	_active = false
+	close_modal()
+	_things.reset()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_overlay.visible = false
 	_doors.clear()
@@ -372,7 +553,7 @@ func _build_overlay() -> void:
 	bar.offset_bottom = -18.0
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var help := Label.new()
-	help.text = "W A S D walk   ·   Shift run   ·   Mouse look   ·   E or click: open a door   ·   %s or Esc: leave" \
+	help.text = "W A S D walk   ·   Shift run   ·   Mouse look   ·   E or click: use things   ·   %s or Esc: leave" \
 			% _key_of(&"toggle_walkthrough")
 	bar.add_child(help)
 	_overlay.add_child(bar)

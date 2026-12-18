@@ -359,13 +359,11 @@ func _fill() -> void:
 		items.append_array(by_tag)
 	var locked := client.locked_items()
 	for item in items:
-		# Things for sale that cannot be afforded yet stay out of sight, so the list is what can be used.
-		if client.is_for_sale(item) and not client.can_afford(item) and not locked.has(item.id):
+		# Locked things, and things for sale that cannot be afforded yet, stay out of the list.
+		if locked.has(item.id) or (client.is_for_sale(item) and not client.can_afford(item)):
 			continue
 		_add_tile(item, item.display_name, _picture(item))
-		if locked.has(item.id):
-			_tiles.back().lock("Make %s happy to unlock this." % locked[item.id])
-		elif client.is_for_sale(item):
+		if client.is_for_sale(item):
 			_tiles.back().offer(client.unlock_cost(item), true)
 	if _category == "Walls" and wanted.is_empty():
 		_add_tile(null, "Erase walls", _icon(ERASER_ICON))

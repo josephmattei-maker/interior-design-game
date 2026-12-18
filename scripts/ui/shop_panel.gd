@@ -3,6 +3,8 @@
 class_name ShopPanel
 extends PanelContainer
 
+const LOCK_ICON := preload("res://assets/icons/lock.svg")
+
 @export var client: ClientMode
 
 var _category := ""
@@ -103,11 +105,16 @@ func _fill() -> void:
 		_add_chip(category, category)
 	var wanted := _search.text.strip_edges().to_lower()
 	var shown := 0
+	var locked: Array[ItemDef] = []
 	var by_tag: Array[ItemDef] = []
 	for item in all:
 		if not _category.is_empty() and item.category != _category:
 			continue
-		if wanted.is_empty() or item.display_name.to_lower().contains(wanted):
+		if client.level() < client.item_level(item):
+			# A search never gives away what is behind a lock.
+			if wanted.is_empty():
+				locked.append(item)
+		elif wanted.is_empty() or item.display_name.to_lower().contains(wanted):
 			_add_row(item)
 			shown += 1
 		elif Catalog.has_tag(item, wanted):
@@ -116,11 +123,15 @@ func _fill() -> void:
 	for item in by_tag:
 		_add_row(item)
 		shown += 1
+	if wanted.is_empty():
+		_add_locks(locked)
 	var open_seconds := client.progress.unlock_seconds_left()
 	_count.text = "%d items for sale. Basics are free from the start. Level up to open more." % shown
+	if shown == 0 and not locked.is_empty():
+		_count.text = "Nothing to buy yet. Level up to open items."
 	if open_seconds > 0:
 		_count.text = "Everything is unlocked: %d:%02d left." % [open_seconds / 60, open_seconds % 60]
-	if shown == 0:
+	if shown == 0 and (locked.is_empty() or not wanted.is_empty()):
 		var none := Label.new()
 		none.text = "Nothing left to buy here." if all.is_empty() else "Nothing matches."
 		_list.add_child(none)
@@ -165,14 +176,51 @@ func _add_row(item: ItemDef) -> void:
 	kind.theme_type_variation = &"Caption"
 	names.add_child(kind)
 	var cost := client.unlock_cost(item)
-	var needed := client.item_level(item)
-	var level_ok := client.level() >= needed
 	var buy := Button.new()
-	buy.text = "Buy  %s" % MoneyText.of(cost) if level_ok else "Level %d" % needed
+	buy.text = "Buy  %s" % MoneyText.of(cost)
 	buy.focus_mode = Control.FOCUS_NONE
 	buy.custom_minimum_size.x = 150
 	buy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	buy.disabled = client.money() < cost or not level_ok
+	buy.disabled = client.money() < cost
 	buy.theme_type_variation = &"Primary"
 	buy.pressed.connect(client.buy.bind(item))
 	row.add_child(buy)
+
+
+## Locked things show only a padlock, with what opens it underneath. Client rewards are among them.
+func _add_locks(by_level: Array[ItemDef]) -> void:
+	var notes: Array[Array] = []
+	for item in by_level:
+		notes.append(["Level %d" % client.item_level(item), "Opens at level %d." % client.item_level(item)])
+	var rewards := client.locked_items()
+	for id in rewards:
+		var item := Catalog.get_item(id)
+		if item != null and (_category.is_empty() or item.category == _category):
+			notes.append(["Gift", "Make %s happy to unlock this." % rewards[id]])
+	if notes.is_empty():
+		return
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override(&"h_separation", 8)
+	flow.add_theme_constant_override(&"v_separation", 8)
+	_list.add_child(flow)
+	for note: Array in notes:
+		var card := PanelContainer.new()
+		card.theme_type_variation = &"Card"
+		card.custom_minimum_size = Vector2(84, 0)
+		card.tooltip_text = note[1]
+		flow.add_child(card)
+		var column := VBoxContainer.new()
+		column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(column)
+		var picture := TextureRect.new()
+		picture.texture = LOCK_ICON
+		picture.custom_minimum_size = Vector2(40, 40)
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		column.add_child(picture)
+		var caption := Label.new()
+		caption.text = note[0]
+		caption.theme_type_variation = &"Caption"
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(caption)

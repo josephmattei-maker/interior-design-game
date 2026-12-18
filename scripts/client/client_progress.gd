@@ -63,6 +63,16 @@ func save_plots(tiles: Array[Vector2i]) -> void:
 	_save()
 
 
+## When a timed thing such as the mailbox last paid out, in unix seconds.
+func last_time(what: StringName) -> float:
+	return _stars.get_value("times", String(what), 0.0)
+
+
+func mark_time(what: StringName, at: float) -> void:
+	_stars.set_value("times", String(what), at)
+	_save()
+
+
 ## Keeps an item as owned, as a gift or a reward.
 func give(id: StringName) -> void:
 	_stars.set_value("owned", String(id), true)

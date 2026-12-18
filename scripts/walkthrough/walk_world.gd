@@ -33,6 +33,8 @@ var _house: HouseView
 var _look: HouseLook
 var _boxes: Array[Array] = []
 var _ramps: Array[Ramp] = []
+# Low decks that lift the walker: [story, centre, radius, height].
+var _decks: Array[Array] = []
 
 
 func _init(data: HouseData, house: HouseView, look: HouseLook) -> void:
@@ -46,6 +48,7 @@ func _init(data: HouseData, house: HouseView, look: HouseLook) -> void:
 func rebuild() -> void:
 	_boxes.clear()
 	_ramps.clear()
+	_decks.clear()
 	for floor_index in HouseData.MAX_FLOORS:
 		_boxes.append([])
 	for floor_index in HouseData.MAX_FLOORS - 1:
@@ -67,6 +70,14 @@ func stand(position: Vector2, floor_index: int, ramp: Ramp) -> Dictionary:
 	if ramp != null:
 		floor_index = ramp.low + (1 if _progress(ramp, position) > 0.5 else 0)
 	return {"floor": floor_index, "y": _house.floor_top(floor_index), "ramp": null}
+
+
+## The feet height here, up on a deck such as the gazebo's if the spot is on one.
+func raised(position: Vector2, floor_index: int, height: float) -> float:
+	for deck in _decks:
+		if deck[0] == floor_index and position.distance_to(deck[1]) < deck[2]:
+			return height + deck[3]
+	return height
 
 
 ## True if there is floor to stand on: lawn on the ground story, a tile above it.
@@ -231,11 +242,39 @@ func _add_furniture(floor_index: int) -> void:
 		if item == null or item.placement_type != ItemDef.PlacementType.FLOOR \
 				or object.parent_id != 0 or item.flat or item.stairs or item.size.y < STEP_OVER:
 			continue
+		if item.id == &"gazebo":
+			_add_gazebo(floor_index, object)
+			continue
 		var box := Box.new()
 		box.centre = object.position
 		box.half = PlacementRules.half_size(item) - Vector2.ONE * PlacementRules.SLACK
 		box.turn = deg_to_rad(-object.rotation)
 		_boxes[floor_index].append(box)
+
+
+# Open inside: only the rails and posts round the edge are solid, with a way in on one side.
+# The numbers follow gazebo() in assets/blender/set_outdoor.py.
+func _add_gazebo(floor_index: int, object: PlacedObject) -> void:
+	var turn := deg_to_rad(-object.rotation)
+	var points: Array[Vector2] = []
+	for i in 8:
+		var angle := i * TAU / 8.0
+		points.append(object.position + Vector2(cos(angle), -sin(angle)).rotated(turn) * 1.4)
+	for i in 8:
+		var a := points[i]
+		var b := points[(i + 1) % 8]
+		var post := Box.new()
+		post.centre = a
+		post.half = Vector2.ONE * 0.06
+		_boxes[floor_index].append(post)
+		if i == 5:
+			continue
+		var rail := Box.new()
+		rail.centre = (a + b) / 2.0
+		rail.half = Vector2(a.distance_to(b) / 2.0, 0.04)
+		rail.turn = (b - a).angle()
+		_boxes[floor_index].append(rail)
+	_decks.append([floor_index, object.position, 1.3, 0.14])
 
 
 # Upstairs a stairwell has a railing on every side but the one you step off on. Downstairs the

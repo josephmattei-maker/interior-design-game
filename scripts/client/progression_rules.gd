@@ -10,10 +10,11 @@ extends Resource
 ## Total experience to reach level n is this times (n - 1) squared.
 @export var xp_scale: float = 40.0
 @export var max_level: int = 30
-## An item costing this much or less is open at level 1. Each step up in level raises the cost
-## an item may have by item_growth.
-@export var item_base_cost: int = 100
-@export var item_growth: float = 1.45
+## Shop items start opening at this level: those costing item_base_cost or less. Each level after
+## raises the cost an item may have by item_growth.
+@export var first_item_level: int = 2
+@export var item_base_cost: int = 450
+@export var item_growth: float = 1.35
 ## Plots owned when a first game starts, taken from the middle of the lot.
 @export var start_plots: Vector2i = Vector2i(3, 3)
 ## The first bought plot costs this much, and each one after costs plot_step more.
@@ -43,8 +44,9 @@ func level_of(xp: int) -> int:
 ## The level an item with this shop price opens at.
 func level_for_cost(cost: int) -> int:
 	if cost <= item_base_cost:
-		return 1
-	return mini(max_level, 1 + ceili(log(float(cost) / item_base_cost) / log(item_growth)))
+		return first_item_level
+	return mini(max_level,
+			first_item_level + ceili(log(float(cost) / item_base_cost) / log(item_growth)))
 
 
 ## The price of the next plot, when this many plots are owned.

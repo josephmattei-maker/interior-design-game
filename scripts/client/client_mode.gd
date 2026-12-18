@@ -14,6 +14,8 @@ signal xp_gained(amount: int, level: int, leveled_up: bool)
 signal land_changed
 ## The player asked to watch how a finished job was built.
 signal timelapse_requested(title: String, base: String, edits: Array[HouseEdit])
+## A job handed in won these items.
+signal rewarded(items: Array[ItemDef])
 
 @export var data: HouseData
 @export var lot: LotSettings
@@ -317,6 +319,43 @@ func submit() -> void:
 	wallet_changed.emit(progress.money())
 	xp_gained.emit(earned, level(), level() > level_before)
 	rated.emit(handed_in, stars, reaction, pay, notes)
+	if not handed_in.random and best == 0:
+		var won: Array[ItemDef] = []
+		for id in handed_in.unlocks:
+			var item := Catalog.get_item(id)
+			if item != null:
+				won.append(item)
+		if not won.is_empty():
+			rewarded.emit(won)
+
+
+## Money found or won outside of client work.
+func earn(amount: int) -> void:
+	progress.add_money(amount)
+	wallet_changed.emit(progress.money())
+
+
+## Gives away an item still for sale at about the player's level, or null if there is none.
+func gift_item() -> ItemDef:
+	var choices: Array[ItemDef] = []
+	for item: ItemDef in Catalog.all_items():
+		if is_for_sale(item) and item_level(item) <= level() + 1:
+			choices.append(item)
+	if choices.is_empty():
+		return null
+	var item: ItemDef = choices.pick_random()
+	progress.give(item.id)
+	wallet_changed.emit(progress.money())
+	return item
+
+
+## True at most once every so many seconds for each thing, also across restarts.
+func ready_again(what: StringName, seconds: float) -> bool:
+	var now := Time.get_unix_time_from_system()
+	if now - progress.last_time(what) < seconds:
+		return false
+	progress.mark_time(what, now)
+	return true
 
 
 func _queue() -> void:
