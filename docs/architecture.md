@@ -271,7 +271,8 @@ Entry template:
 
 ### [Extra] Second round: closed jobs, new sets, trees and a finished street
 
-- A handed-in job is closed for good, and its timelapse can be watched only from the hand-in screen.
+- A handed-in job is closed for good. Its timelapse is kept (`film_file.gd`, one `.film` file per
+  client) and "Watch build" in the client list replays it at any time. Random clients are not listed.
 - Walls are 3.4 m by default. Ceiling items now follow the ceiling, so houses saved with 2.8 m walls
   do not end up with lamps floating under it.
 - Settings, Misc has a field of view slider for walking (60 to 110 degrees).

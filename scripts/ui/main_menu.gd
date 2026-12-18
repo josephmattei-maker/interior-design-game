@@ -109,12 +109,21 @@ func _show_clients() -> void:
 			text += "    " + "★".repeat(stars) + "☆".repeat(5 - stars) + "   done"
 		elif not open_to_you:
 			text += "    (locked)"
-		var button := _button(text, false, list)
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override(&"separation", 6)
+		list.add_child(line)
+		var button := _button(text, false, line)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.disabled = not open_to_you or client.is_finished(brief)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.pressed.connect(func() -> void:
 				close()
 				client.start(brief))
+		if client.progress.has_film(brief):
+			var watch := _button("Watch build", false, line)
+			watch.pressed.connect(func() -> void:
+					close()
+					client.watch_film(brief))
 	var side := VBoxContainer.new()
 	side.custom_minimum_size.x = 260
 	side.add_theme_constant_override(&"separation", 8)

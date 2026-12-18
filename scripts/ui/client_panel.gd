@@ -117,7 +117,6 @@ func _build_result() -> void:
 	close.text = "Back to my house"
 	close.theme_type_variation = &"Primary"
 	close.pressed.connect(func() -> void:
-			client.forget_timelapse()
 			_result.hide())
 	column.add_child(close)
 

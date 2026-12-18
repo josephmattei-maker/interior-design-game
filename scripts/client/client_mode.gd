@@ -12,7 +12,7 @@ signal wallet_changed(money: int)
 signal xp_gained(amount: int, level: int, leveled_up: bool)
 ## A plot of land was bought, or the land was reset.
 signal land_changed
-## The player asked to watch the build of the job they just handed in.
+## The player asked to watch how a finished job was built.
 signal timelapse_requested(title: String, base: String, edits: Array[HouseEdit])
 
 @export var data: HouseData
@@ -218,17 +218,16 @@ func start(client: ClientBrief) -> void:
 
 
 ## Opens the timelapse of the job that was just handed in, if there was building to replay.
-## It can be watched this once: the film is gone afterwards.
 func watch_timelapse() -> void:
 	if has_timelapse():
-		var film := _film
-		_film = {}
-		timelapse_requested.emit(film.title, film.base, film.edits)
+		timelapse_requested.emit(_film.title, _film.base, _film.edits)
 
 
-## The hand-in screen was closed, so the chance to watch is over.
-func forget_timelapse() -> void:
-	_film = {}
+## Opens the kept film of a finished job, from the client menu.
+func watch_film(client: ClientBrief) -> void:
+	var film := progress.film_of(client)
+	if not film.is_empty():
+		timelapse_requested.emit(client.display_name, film.base, film.edits)
 
 
 ## True when the job just handed in has building to replay.
@@ -304,6 +303,8 @@ func submit() -> void:
 	var level_before := level()
 	progress.add_xp(earned)
 	if not handed_in.random:
+		if not _film.edits.is_empty():
+			progress.keep_film(handed_in, _film.base, _film.edits)
 		progress.record(handed_in, stars)
 		# The first time a client is happy, the item they promised is yours.
 		if best == 0:

@@ -89,7 +89,7 @@ func reset() -> void:
 	_unlocked_until_msec = 0
 	_save()
 	for file in DirAccess.get_files_at(folder):
-		if file.ends_with(".json"):
+		if file.ends_with(".json") or file.ends_with(".film"):
 			DirAccess.remove_absolute(folder.path_join(file))
 
 
@@ -118,6 +118,24 @@ func keep_house(brief: ClientBrief, text: String) -> void:
 	var file := FileAccess.open(_house_path(brief), FileAccess.WRITE)
 	if file != null:
 		file.store_string(text)
+
+
+func keep_film(brief: ClientBrief, base: String, edits: Array[HouseEdit]) -> void:
+	DirAccess.make_dir_recursive_absolute(folder)
+	FilmFile.save(_film_path(brief), base, edits)
+
+
+func has_film(brief: ClientBrief) -> bool:
+	return FileAccess.file_exists(_film_path(brief))
+
+
+## The kept build film {base, edits}, or empty.
+func film_of(brief: ClientBrief) -> Dictionary:
+	return FilmFile.load_film(_film_path(brief))
+
+
+func _film_path(brief: ClientBrief) -> String:
+	return folder.path_join("%s.film" % brief.id)
 
 
 func _house_path(brief: ClientBrief) -> String:
