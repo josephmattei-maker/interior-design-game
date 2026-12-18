@@ -250,6 +250,11 @@ Entry template:
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
 
+### [Extra] My houses starts tucked away: 2026-12-18
+- **What I did:** The My houses panel is now hidden when the game starts. A small house tab sticks out of the left edge; click it to open the panel, and Hide tucks it away again. The tab and panel now sit under the main menu and other windows instead of on top of them.
+- **Files added or changed:** `saves_panel.gd`, `assets/icons/houses.svg` (new).
+- **How to test:** Start the game, choose Free build, click the tab on the left.
+
 ### [Extra] Walking the neighborhood: 2026-12-18
 
 - **What I did:** In the neighborhood view you can now walk the street in first person. Press F2 or the "Walk here" button. F2 or Esc takes you back up to the overview, over the spot you stopped.
@@ -664,8 +669,9 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
 - The retro look leaves all text sharp: `scripts/effects/retro_text.gd` draws the 3D labels again on top.
 - Walking: Space jumps and holding Ctrl or C crouches. The heights and speeds are exports on the
   Walkthrough node (Body group). Jumping does not get you over walls or onto furniture.
-- Menus: Land is a button on the top bar. My houses is a panel down the left in free build (the
-  Houses button shows or hides it). The main menu has Neighborhood; it no longer has Land, My
+- Menus: Land is a button on the top bar. My houses is a panel down the left in free build. It
+  starts hidden behind a tab on the left edge (the tab, the Houses button and Hide all toggle it;
+  `scripts/ui/saves_panel.gd`). The main menu has Neighborhood; it no longer has Land, My
   houses or Keys (F1 still lists the keys).
 - Walking the street: F2 or "Walk here" in the neighborhood view (`Walkthrough.start_street`,
   `scripts/neighborhood/street_world.gd` for what you bump into). Houses on the street are solid;

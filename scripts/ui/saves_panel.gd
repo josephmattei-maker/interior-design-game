@@ -1,5 +1,6 @@
 # Your saved houses, with a picture of each, down the left side while you build freely. It steps
-# aside for client jobs. Ctrl + S saves to the house that is open.
+# aside for client jobs. It starts tucked away, with a small tab on the left edge to bring it out.
+# Ctrl + S saves to the house that is open.
 class_name SavesPanel
 extends PanelContainer
 
@@ -20,7 +21,9 @@ var current := ""
 
 var _list := VBoxContainer.new()
 # Whether the player wants it open; a client job hides it either way.
-var _wanted := true
+var _wanted := false
+# Sticks out of the left edge while the panel is tucked away.
+var _tab := Button.new()
 
 
 func _ready() -> void:
@@ -31,6 +34,7 @@ func _ready() -> void:
 	offset_bottom = -bottom_gap
 	grow_horizontal = Control.GROW_DIRECTION_END
 	grow_vertical = Control.GROW_DIRECTION_BOTH
+	_build_tab()
 	# Shown just below, once it is known this is free build, so the list gets filled.
 	visible = false
 	var column := VBoxContainer.new()
@@ -61,6 +65,40 @@ func _ready() -> void:
 	_show_if_free.call_deferred()
 
 
+# The tab is a neighbour of the panel, so it can show while the panel does not.
+func _build_tab() -> void:
+	_tab.theme = theme
+	_tab.icon = preload("res://assets/icons/houses.svg")
+	_tab.tooltip_text = "My houses"
+	_tab.focus_mode = Control.FOCUS_NONE
+	_tab.custom_minimum_size = Vector2(46, 58)
+	_tab.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tab.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	_tab.grow_vertical = Control.GROW_DIRECTION_BOTH
+	# Flat against the screen's edge, rounded where it sticks out.
+	for state: Array in [["normal", 0.94], ["hover", 1.0], ["pressed", 0.86]]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color(1, 1, 1, state[1])
+		box.corner_radius_top_right = 14
+		box.corner_radius_bottom_right = 14
+		box.shadow_color = Color(0, 0, 0, 0.18)
+		box.shadow_size = 6
+		box.set_content_margin_all(8)
+		_tab.add_theme_stylebox_override(state[0], box)
+	_tab.visible = false
+	_tab.pressed.connect(toggle)
+	_slot_in.call_deferred()
+
+
+# Under the menus and windows, which come after the bars in the screen's draw order.
+func _slot_in() -> void:
+	add_sibling(_tab)
+	var first_window := get_parent().get_node_or_null(^"ShortcutsPanel")
+	if first_window != null:
+		get_parent().move_child(self, first_window.get_index())
+		get_parent().move_child(_tab, first_window.get_index())
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"save", false, true):
 		save()
@@ -81,6 +119,7 @@ func _show_if_free() -> void:
 	if on and not visible:
 		_fill()
 	visible = on
+	_tab.visible = not _wanted and client.brief == null
 
 
 func save_new() -> void:
@@ -97,10 +136,13 @@ func save() -> void:
 		current = _path(number)
 	# The picture is taken before the list is drawn over the view.
 	var shown := visible
+	var tab_shown := _tab.visible
 	visible = false
+	_tab.visible = false
 	await RenderingServer.frame_post_draw
 	var picture := get_viewport().get_texture().get_image()
 	visible = shown
+	_tab.visible = tab_shown
 	# Written beside the old file first, so a failed save cannot spoil a good one.
 	var temporary := current + ".tmp"
 	var file := FileAccess.open(temporary, FileAccess.WRITE)
