@@ -223,7 +223,6 @@ func _add_tabs(column: VBoxContainer) -> void:
 		tab.toggle_mode = true
 		tab.button_group = group_buttons
 		tab.pressed.connect(_show_group.bind(group))
-		tab.mouse_entered.connect(feedback.play_tick)
 		_group_tabs[group] = tab
 	_chips.add_theme_constant_override(&"h_separation", 6)
 	_chips.add_theme_constant_override(&"v_separation", 6)
@@ -237,7 +236,6 @@ func _add_tabs(column: VBoxContainer) -> void:
 			tab.focus_mode = Control.FOCUS_NONE
 			tab.toggle_mode = true
 			tab.button_group = chip_buttons
-			tab.mouse_entered.connect(feedback.play_tick)
 			tab.pressed.connect(_show_category.bind(category))
 			_chips.add_child(tab)
 			_tabs[category] = tab
@@ -395,7 +393,6 @@ func _add_tile(item: ItemDef, title: String, picture: Control) -> void:
 	tile.setup(item, title, picture)
 	tile.chosen.connect(_choose)
 	tile.dragged_out.connect(_drag_out)
-	tile.button.mouse_entered.connect(feedback.play_tick)
 	_grid.add_child(tile)
 	tile.set_selected(_key_of(tile) == _selected)
 	_tiles.append(tile)

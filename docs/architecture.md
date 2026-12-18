@@ -624,3 +624,4 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
   presets). Reset all graphics lives there now.
 - Placement previews draw models solid with a colour wash. Doors and windows also show through the
   wall, since it is not cut until they are down.
+- Building, placing and pointing at tiles are silent (Joseph asked for the tone to go).

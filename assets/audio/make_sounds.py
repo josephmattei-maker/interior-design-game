@@ -135,16 +135,24 @@ def effects():
     roll = noise(0.45, 90, 700) * np.exp(-t_of(0.45) / 0.16) * (0.6 + 0.4 * np.sin(2 * np.pi * 26 * t_of(0.45)))
     save("pocket", mix(0.65, (0, thud, 1.0), (0.05, roll, 0.45), (0.33, ball, 0.18)), 0.7)
 
-    creak_t = t_of(0.45)
-    pitch = 310 + 90 * np.sin(np.pi * creak_t / 0.45) + noise(0.45, 5, 40) * 35
-    creak = np.sin(np.cumsum(pitch) * 2 * np.pi / RATE * 1.0)
-    creak = (creak + 0.4 * creak ** 3) * np.sin(np.pi * creak_t / 0.45) ** 2
-    creak *= np.clip(noise(0.45, 20, 70) * 2.5, 0, 1)
-    save("door_open", room(mix(0.7, (0, click(900), 0.7), (0.06, creak, 0.12),
-                               (0.03, noise(0.5, 80, 500) * np.sin(np.pi * t_of(0.5) / 0.5) ** 2, 0.16)), 0.18, 0.6), 0.55)
-    bump = ring(0.3, [(95, 1.0, 0.05), (180, 0.5, 0.03), (420, 0.15, 0.015)])
-    save("door_close", room(mix(0.45, (0, bump, 1.0), (0, noise(0.03, 200, 2500) * np.exp(-t_of(0.03) / 0.006), 0.5),
-                                (0.07, click(1300), 0.45)), 0.15, 0.6), 0.6)
+    def metal(hz, die):
+        return mix(0.12, (0, ring(0.1, [(hz, 0.5, die), (hz * 1.71, 0.35, die * 0.7),
+                                        (hz * 2.93, 0.2, die * 0.5)]), 0.8),
+                   (0, noise(0.012, 1500, 8000) * np.exp(-t_of(0.012) / 0.0025), 0.9))
+
+    def wood(loud):
+        return ring(0.3, [(88, 1.0, 0.055), (143, 0.6, 0.04), (262, 0.35, 0.025),
+                          (431, 0.2, 0.016), (690, 0.1, 0.01)]) * loud
+
+    air = noise(0.7, 60, 700) * np.sin(np.pi * t_of(0.7) / 0.7) ** 2
+    handle = noise(0.09, 600, 3000) * np.sin(np.pi * t_of(0.09) / 0.09)
+    save("door_open", room(mix(1.0, (0, handle, 0.25), (0.07, metal(1150, 0.012), 0.7),
+                               (0.16, metal(820, 0.018), 1.0), (0.17, wood(0.35), 1.0),
+                               (0.22, air, 0.22)), 0.14, 0.5), 0.65)
+    slap = noise(0.05, 150, 3500) * np.exp(-t_of(0.05) / 0.009)
+    save("door_close", room(mix(0.9, (0, air[: int(0.3 * RATE)], 0.14), (0.26, wood(1.0), 1.0),
+                                (0.26, slap, 0.6), (0.285, metal(980, 0.014), 0.55),
+                                (0.34, metal(1400, 0.008), 0.25)), 0.16, 0.6), 0.75)
 
     save("win", notes([(0.0, 523, 0.7), (0.12, 659, 0.8), (0.24, 784, 0.9), (0.36, 1047, 1.0)], 1.8), 0.6)
     save("lose", notes([(0.0, 392, 0.8), (0.22, 311, 0.8), (0.44, 233, 1.0)], 1.8), 0.55)
