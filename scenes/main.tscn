@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://d11g3xucg5521"]
 
-[ext_resource type="Environment" path="res://data/environment.tres" id="1_env"]
+[ext_resource type="Environment" uid="uid://2ritmrbn7poe" path="res://data/environment.tres" id="1_env"]
 [ext_resource type="Resource" path="res://data/lot_settings.tres" id="3_lot"]
 [ext_resource type="Script" uid="uid://dd1grs6y8nv7s" path="res://scripts/camera/camera_rig.gd" id="4_cam"]
 [ext_resource type="Script" uid="uid://bk3s3il6udyuw" path="res://scripts/lot/lot_ground.gd" id="5_ground"]
@@ -14,15 +14,6 @@
 [ext_resource type="Script" uid="uid://b84i2egroeg5g" path="res://scripts/tools/build_controller.gd" id="17_build"]
 [ext_resource type="PackedScene" path="res://scenes/ui/side_panel.tscn" id="18_bar"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hint_bar.tscn" id="19_hint"]
-[ext_resource type="Script" path="res://scripts/walkthrough/walkthrough.gd" id="95_walk"]
-[ext_resource type="Script" path="res://scripts/ui/toast.gd" id="98_toast"]
-[ext_resource type="Script" path="res://scripts/ui/command_console.gd" id="105_console"]
-[ext_resource type="Script" path="res://scripts/world/world.gd" id="100_world"]
-[ext_resource type="Script" path="res://scripts/world/grass.gd" id="101_grass"]
-[ext_resource type="Script" path="res://scripts/world/road.gd" id="102_road"]
-[ext_resource type="Script" path="res://scripts/world/neighbors.gd" id="103_neighbors"]
-[ext_resource type="Script" path="res://scripts/world/horizon.gd" id="104_horizon"]
-[ext_resource type="Script" path="res://scripts/timelapse/timelapse.gd" id="97_film"]
 [ext_resource type="PackedScene" path="res://scenes/ui/stats_bar.tscn" id="20_stats"]
 [ext_resource type="Script" uid="uid://4ekijcedlu2h" path="res://scripts/lot/scenery.gd" id="21_scenery"]
 [ext_resource type="Script" uid="uid://dmwxgisdrqri4" path="res://scripts/house/build_feedback.gd" id="22_feedback"]
@@ -42,27 +33,36 @@
 [ext_resource type="Script" uid="uid://djv5h18t2wak0" path="res://scripts/house/house_roof.gd" id="41_roof"]
 [ext_resource type="Script" uid="uid://b28oclxmqskn3" path="res://scripts/house/house_chimneys.gd" id="42_chimneys"]
 [ext_resource type="Script" uid="uid://s8fuafwgtiou" path="res://scripts/ui/saves_panel.gd" id="43_saves"]
-[ext_resource type="Theme" path="res://data/ui_theme.tres" id="44_theme"]
+[ext_resource type="Theme" uid="uid://6ool5oaisbr2" path="res://data/ui_theme.tres" id="44_theme"]
 [ext_resource type="Script" uid="uid://b6e3527s7rry" path="res://scripts/client/client_mode.gd" id="50_cm"]
 [ext_resource type="Script" uid="uid://xq4p8ssvl7bo" path="res://scripts/client/room_labels.gd" id="51_rl"]
 [ext_resource type="Script" uid="uid://imagu4c2ga7n" path="res://scripts/ui/client_panel.gd" id="52_cp"]
 [ext_resource type="Script" uid="uid://bgysq58ecygk7" path="res://scripts/ui/main_menu.gd" id="53_menu"]
 [ext_resource type="Script" uid="uid://dibrtvpjcrqhs" path="res://scripts/ui/settings_panel.gd" id="54_set"]
 [ext_resource type="Resource" path="res://data/cost_rules.tres" id="55_costs"]
-[ext_resource type="Resource" path="res://data/room_rules.tres" id="56_rooms"]
+[ext_resource type="Resource" uid="uid://c5dkk7pd45i1s" path="res://data/room_rules.tres" id="56_rooms"]
 [ext_resource type="Resource" path="res://data/client_rating.tres" id="57_rating"]
 [ext_resource type="Script" uid="uid://col2ch7xlieyp" path="res://scripts/client/client_brief.gd" id="58_brief"]
-[ext_resource type="Resource" path="res://data/clients/1_nia.tres" id="60_c"]
-[ext_resource type="Resource" path="res://data/clients/2_okafor.tres" id="61_c"]
-[ext_resource type="Resource" path="res://data/clients/3_marco.tres" id="62_c"]
-[ext_resource type="Resource" path="res://data/clients/4_rosa.tres" id="63_c"]
-[ext_resource type="Resource" path="res://data/clients/5_vale.tres" id="64_c"]
+[ext_resource type="Resource" uid="uid://ewm3kop4f1nn" path="res://data/clients/1_nia.tres" id="60_c"]
+[ext_resource type="Resource" uid="uid://bjjy70rh075lf" path="res://data/clients/2_okafor.tres" id="61_c"]
+[ext_resource type="Resource" uid="uid://c5xtrao75e5iv" path="res://data/clients/3_marco.tres" id="62_c"]
+[ext_resource type="Resource" uid="uid://b7wiiaq8ehyo" path="res://data/clients/4_rosa.tres" id="63_c"]
+[ext_resource type="Resource" uid="uid://dclsaf3bjxhs6" path="res://data/clients/5_vale.tres" id="64_c"]
 [ext_resource type="PackedScene" path="res://scenes/ui/view_bar.tscn" id="70_view"]
 [ext_resource type="Resource" path="res://data/shop_rules.tres" id="71_shop"]
 [ext_resource type="Script" uid="uid://o7gppri4a52j" path="res://scripts/ui/shop_panel.gd" id="72_shop"]
 [ext_resource type="Script" uid="uid://dqyg2xw8yid6d" path="res://scripts/settings/graphics_applier.gd" id="73_gfx"]
 [ext_resource type="Script" uid="uid://bgpunhjalk5nm" path="res://scripts/ui/land_buyer.gd" id="80_land"]
+[ext_resource type="Script" uid="uid://ljrf4rmpqgra" path="res://scripts/walkthrough/walkthrough.gd" id="95_walk"]
+[ext_resource type="Script" uid="uid://gwafsjjtvnn3" path="res://scripts/timelapse/timelapse.gd" id="97_film"]
+[ext_resource type="Script" uid="uid://bvxgr5752moip" path="res://scripts/ui/toast.gd" id="98_toast"]
 [ext_resource type="Script" uid="uid://d0tcsgodnk21" path="res://scripts/lot/plot_trees.gd" id="99_plottrees"]
+[ext_resource type="Script" uid="uid://b563vgduh8ixb" path="res://scripts/world/world.gd" id="100_world"]
+[ext_resource type="Script" uid="uid://dp6awdpoo15oa" path="res://scripts/world/grass.gd" id="101_grass"]
+[ext_resource type="Script" uid="uid://m7mt425rpmm1" path="res://scripts/world/road.gd" id="102_road"]
+[ext_resource type="Script" uid="uid://o3oju8038yqj" path="res://scripts/world/neighbors.gd" id="103_neighbors"]
+[ext_resource type="Script" uid="uid://fsg678q68hpy" path="res://scripts/world/horizon.gd" id="104_horizon"]
+[ext_resource type="Script" uid="uid://chwk2t7itd6xk" path="res://scripts/ui/command_console.gd" id="105_console"]
 
 [sub_resource type="PlaneMesh" id="mesh_ground"]
 material = ExtResource("10_mat")
@@ -170,7 +170,7 @@ lot = ExtResource("3_lot")
 
 [node name="Camera3D" type="Camera3D" parent="CameraRig" unique_id=459649751]
 
-[node name="Horizon" type="Node3D" parent="."]
+[node name="Horizon" type="Node3D" parent="." unique_id=39752278]
 script = ExtResource("104_horizon")
 
 [node name="DayCycle" type="Node" parent="." unique_id=343880148 node_paths=PackedStringArray("sun", "world", "things", "horizon")]
@@ -235,14 +235,13 @@ house = NodePath("../House")
 
 [node name="ExampleHouse" type="Node" parent="." unique_id=1872054289 node_paths=PackedStringArray("controller", "client")]
 script = ExtResource("39_example")
-lot = ExtResource("3_lot")
 data = SubResource("house")
 controller = NodePath("../BuildController")
 layout = ExtResource("40_layout")
 client = NodePath("../ClientMode")
+lot = ExtResource("3_lot")
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=2032416361]
-
 
 [node name="SidePanel" parent="UI" unique_id=2026475131 node_paths=PackedStringArray("controller", "house", "shortcuts", "feedback", "view", "example", "saves", "client", "menu", "labels") instance=ExtResource("18_bar")]
 controller = NodePath("../../BuildController")
@@ -292,22 +291,21 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("44_theme")
 script = ExtResource("52_cp")
 client = NodePath("../../ClientMode")
 
-[node name="MainMenu" type="Control" parent="UI" unique_id=103986158 node_paths=PackedStringArray("client", "saves", "settings", "shop", "land", "shortcuts")]
+[node name="MainMenu" type="Control" parent="UI" unique_id=103986158 node_paths=PackedStringArray("client", "settings", "shop")]
 layout_mode = 3
 anchors_preset = 0
 theme = ExtResource("44_theme")
 script = ExtResource("53_menu")
 client = NodePath("../../ClientMode")
-saves = NodePath("../SavesPanel")
 settings = NodePath("../SettingsPanel")
 shop = NodePath("../ShopPanel")
-land = NodePath("../LandBuyer")
-shortcuts = NodePath("../ShortcutsPanel")
 
 [node name="SettingsPanel" type="PanelContainer" parent="UI" unique_id=1994944999 node_paths=PackedStringArray("applier", "client", "rig")]
 anchors_preset = 8
@@ -349,16 +347,16 @@ data = SubResource("house")
 controller = NodePath("../../BuildController")
 client = NodePath("../../ClientMode")
 
-[node name="Grass" type="Node3D" parent="."]
+[node name="Grass" type="Node3D" parent="." unique_id=1862518664]
 script = ExtResource("101_grass")
 
-[node name="Road" type="Node3D" parent="."]
+[node name="Road" type="Node3D" parent="." unique_id=98560274]
 script = ExtResource("102_road")
 
-[node name="Neighbors" type="Node3D" parent="."]
+[node name="Neighbors" type="Node3D" parent="." unique_id=381206636]
 script = ExtResource("103_neighbors")
 
-[node name="World" type="Node" parent="." node_paths=PackedStringArray("client", "ground", "scenery", "plot_trees", "grass", "road", "neighbors")]
+[node name="World" type="Node" parent="." unique_id=868959590 node_paths=PackedStringArray("client", "ground", "scenery", "plot_trees", "grass", "road", "neighbors")]
 script = ExtResource("100_world")
 lot = ExtResource("3_lot")
 look = ExtResource("14_look")
@@ -370,10 +368,10 @@ grass = NodePath("../Grass")
 road = NodePath("../Road")
 neighbors = NodePath("../Neighbors")
 
-[node name="Toast" type="CanvasLayer" parent="."]
+[node name="Toast" type="CanvasLayer" parent="." unique_id=107141760]
 script = ExtResource("98_toast")
 
-[node name="Walkthrough" type="Node3D" parent="." node_paths=PackedStringArray("house", "things", "rig", "rig_camera", "controller", "interface", "lens")]
+[node name="Walkthrough" type="Node3D" parent="." unique_id=391003112 node_paths=PackedStringArray("house", "things", "rig", "rig_camera", "controller", "interface", "lens")]
 script = ExtResource("95_walk")
 data = SubResource("house")
 house = NodePath("../House")
@@ -385,7 +383,7 @@ controller = NodePath("../BuildController")
 interface = NodePath("../UI")
 lens = NodePath("../CameraExtras/Lens")
 
-[node name="Timelapse" type="Node3D" parent="." node_paths=PackedStringArray("client", "rig", "rig_camera", "controller", "interface", "sun")]
+[node name="Timelapse" type="Node3D" parent="." unique_id=1701474178 node_paths=PackedStringArray("client", "rig", "rig_camera", "controller", "interface", "sun")]
 script = ExtResource("97_film")
 client = NodePath("../ClientMode")
 lot = ExtResource("3_lot")
@@ -396,7 +394,7 @@ controller = NodePath("../BuildController")
 interface = NodePath("../UI")
 sun = NodePath("../Sun")
 
-[node name="CommandConsole" type="CanvasLayer" parent="."]
+[node name="CommandConsole" type="CanvasLayer" parent="." unique_id=1026101060]
 script = ExtResource("105_console")
 
 [connection signal="hovered_tile_changed" from="Grid" to="LotGround" method="show_hovered_tile"]
@@ -406,9 +404,8 @@ script = ExtResource("105_console")
 [connection signal="menu_asked" from="BuildController" to="UI/MainMenu" method="open"]
 [connection signal="camera_rotated" from="CameraRig" to="House" method="set_camera_yaw"]
 [connection signal="view_depth_changed" from="CameraRig" to="Sun" method="_on_view_depth_changed"]
-
-[connection signal="active_changed" from="Walkthrough" to="LotGround" method="set_walking"]
 [connection signal="time_changed" from="DayCycle" to="AmbientLife" method="_on_time_changed"]
 [connection signal="time_changed" from="DayCycle" to="Soundscape" method="_on_time_changed"]
 [connection signal="time_changed" from="DayCycle" to="Road" method="_on_time_changed"]
 [connection signal="time_changed" from="DayCycle" to="Neighbors" method="_on_time_changed"]
+[connection signal="active_changed" from="Walkthrough" to="LotGround" method="set_walking"]
