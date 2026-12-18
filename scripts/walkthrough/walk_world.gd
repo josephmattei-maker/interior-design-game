@@ -24,6 +24,7 @@ class Solid extends RefCounted:
 	var field: WalkShapes.Field
 	## Turns a ground offset from the middle into model space.
 	var into := Basis.IDENTITY
+	var mirrored := false
 	var centre := Vector2.ZERO
 	## Height of the model's feet, and a circle that holds all of it.
 	var base := 0.0
@@ -163,7 +164,7 @@ func push_out(position: Vector2, radius: float, floor_index: int,
 ## True if the circle touches the box of a door, so the door must not close on it.
 func touches_door(door: int, position: Vector2, radius: float, floor_index: int) -> bool:
 	for box: Box in _boxes[floor_index]:
-		if box.door == door and _push(box, position, radius) != Vector2.ZERO:
+		if door != 0 and box.door == door and _push(box, position, radius) != Vector2.ZERO:
 			return true
 	return false
 
@@ -315,6 +316,7 @@ func _add_furniture(floor_index: int) -> void:
 		var solid := Solid.new()
 		solid.field = WalkShapes.of(item)
 		solid.centre = object.position
+		solid.mirrored = object.mirrored
 		solid.into = Basis(Vector3.UP, deg_to_rad(object.rotation)).inverse()
 		var feet := _house.floor_top(floor_index)
 		if floor_index == 0 and not _data.get_floor(0).tiles.has(HouseSpace.cell_at(object.position)):
@@ -353,6 +355,8 @@ func _tops(solid: Solid, position: Vector2, radius: float) -> PackedFloat32Array
 	if away.length() > solid.reach + radius:
 		return found
 	var turned := solid.into * Vector3(away.x, 0.0, away.y)
+	if solid.mirrored:
+		turned.x = -turned.x
 	var field := solid.field
 	var middle := (Vector2(turned.x, turned.z) - field.origin) / WalkShapes.CELL
 	var cells := radius / WalkShapes.CELL

@@ -56,7 +56,7 @@ static func preset_values(name: String) -> Dictionary:
 static func _build() -> void:
 	var p := "Display"
 	var g := "Window"
-	_toggle(p, g, "fullscreen", "Fullscreen", false)
+	_toggle(p, g, "fullscreen", "Fullscreen", true)
 	_choice(p, g, "vsync", "Screen sync", ["Off", "V-Sync", "Adaptive", "Mailbox"], 1,
 			"Adaptive is the one for G-Sync and FreeSync screens. Mailbox is triple buffering.")
 	_slider(p, g, "max_fps", "Frame rate limit", 0.0, 240.0, 10.0, 0.0, "", 1.0, "Unlimited",
@@ -102,6 +102,8 @@ static func _build() -> void:
 	g = "Shadows"
 	_choice(p, g, "shadow_res", "Shadow sharpness", ["Low", "Medium", "High", "Ultra"], 2)
 	_choice(p, g, "shadow_soft", "Shadow edges", ["Hard", "Soft", "Softer", "Softest", "Ultra"], 2)
+	_choice(p, g, "shadow_dist", "Shadow distance", ["Low", "Medium", "High", "Ultra"], 2,
+			"How far away things still have shadows while walking. Further costs frames.")
 	_slider(p, g, "sun_softness", "Sun softness", 0.0, 3.0, 0.1, 1.2, "×")
 	g = "Fog and light shafts"
 	_choice(p, g, "fog", "Atmosphere", ["Off", "Haze", "Volumetric"], 0,

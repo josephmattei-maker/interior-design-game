@@ -8,7 +8,7 @@ extends Node
 @export var sun: DirectionalLight3D
 ## The lens layer: its shader gets the blur, grain, fringes, motion blur and flare.
 @export var lens: ColorRect
-## Walking, which closes rooms in and so needs different bounced light.
+## Walking, which closes rooms in and needs different bounced light and longer shadows.
 @export var walkthrough_path: NodePath = ^"../Walkthrough"
 
 ## Full motion blur is only this much of the raw amount, so even 100% is gentle.
@@ -16,6 +16,8 @@ const MOTION_SCALE := 0.05
 const LOWEST_FPS_LIMIT := 30
 ## The "Bounce count" slider is scaled by this, so even its top stays stable.
 const BOUNCE_FEEDBACK := 0.3
+## Meters of shadows on a walk for each "Shadow distance" choice.
+const SHADOW_DISTANCES: Array[float] = [30.0, 60.0, 120.0, 250.0]
 const SHADOW_SIZES: Array[int] = [1024, 2048, 4096, 8192]
 ## Soft shadow filter levels the "Shadow edges" choices stand for.
 const SHADOW_SOFTNESS: Array[int] = [0, 2, 3, 4, 5]
@@ -27,6 +29,9 @@ var _attributes := CameraAttributesPractical.new()
 var _dof_range := 45.0
 var _walking := false
 var _values := {}
+# The sun as it was before a walk.
+var _sun_distance := 0.0
+var _sun_mode := DirectionalLight3D.SHADOW_ORTHOGONAL
 
 
 func _ready() -> void:
@@ -47,6 +52,12 @@ func _process(_delta: float) -> void:
 # The light is put on again for the walk, or for coming back from it.
 func _on_walk_changed(on: bool) -> void:
 	_walking = on
+	if on:
+		_sun_distance = sun.directional_shadow_max_distance
+		_sun_mode = sun.directional_shadow_mode
+	else:
+		sun.directional_shadow_max_distance = _sun_distance
+		sun.directional_shadow_mode = _sun_mode
 	if not _values.is_empty():
 		_light(_values)
 
@@ -146,6 +157,10 @@ func _light(v: Dictionary) -> void:
 	RenderingServer.directional_soft_shadow_filter_set_quality(softness)
 	RenderingServer.positional_soft_shadow_filter_set_quality(softness)
 	sun.shadow_blur = v.sun_softness
+	# At eye level shadows are split in two, sharp close by and still there far off.
+	if _walking:
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		sun.directional_shadow_max_distance = SHADOW_DISTANCES[v.shadow_dist]
 	# The far haze is part of the look, so it stays on. The Haze choice thickens it.
 	env.fog_enabled = true
 	env.fog_density = 0.8 + (v.fog_density * 0.2 if v.fog == 1 else 0.0)

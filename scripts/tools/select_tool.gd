@@ -147,6 +147,18 @@ func turn(direction: int) -> HouseEdit:
 	return _checked(turned)
 
 
+## Alt+Q. Stairs are left alone, since the hole above them would not flip with them.
+func mirror() -> HouseEdit:
+	var edit := HouseEdit.new(floor_index)
+	for id in selected:
+		var other := _object(id).copy()
+		if Catalog.get_item(other.item_id).stairs:
+			continue
+		other.mirrored = not other.mirrored
+		edit.set_object(data, id, other)
+	return edit
+
+
 ## ] and [: moves selected windows and hanging items up or down the wall.
 func raise(meters: float) -> HouseEdit:
 	var moved: Array[PlacedObject] = []

@@ -23,7 +23,7 @@ signal object_dropped(item: ItemDef, at: Vector3)
 @export var light_limit: int = 24
 @export var light_range: float = 5.0
 ## Lamp shadows cost the most, so only the first few lamps cast them.
-@export var shadow_limit: int = 2
+@export var shadow_limit: int = 4
 @export var highlight_color := Color(0.35, 0.65, 1.0, 0.45)
 
 var _nodes: Dictionary[int, Node3D] = {}
@@ -150,7 +150,37 @@ func _on_objects_changed(floor_index: int, ids: Array[int]) -> void:
 		else:
 			_add(object, floor_index, target, delay)
 			delay += ripple_seconds
+	_update_flips(floor_index)
 	_update_visibility()
+
+
+## Mirrors what is flipped, and gives doors that stand side by side their paired shape.
+func _update_flips(floor_index: int) -> void:
+	var objects := data.get_floor(floor_index).objects
+	var pairs := DoorPairs.of(objects)
+	for object: PlacedObject in objects.values():
+		if not _nodes.has(object.id):
+			continue
+		var node := _nodes[object.id]
+		var flipped := object.mirrored
+		var paired := pairs.has(object.id)
+		if paired:
+			flipped = DoorPairs.mirrored(object, objects[pairs[object.id]])
+		if DoorPairs.JAMBS.has(object.item_id):
+			DoorPairs.shape(node, object.item_id, paired)
+		mirror(node, flipped)
+
+
+## Flips a model left to right inside its own node, or back again.
+static func mirror(node: Node3D, on: bool) -> void:
+	if on == node.get_meta(&"mirrored", false):
+		return
+	node.set_meta(&"mirrored", on)
+	for child in node.get_children():
+		if child is OmniLight3D:
+			child.position.x = -child.position.x
+		elif child is Node3D:
+			child.transform = Transform3D(Basis.from_scale(Vector3(-1.0, 1.0, 1.0))) * child.transform
 
 
 ## Stretches stairs to the height of the story they climb, so they meet the floor above even when
@@ -187,7 +217,8 @@ func _add(object: PlacedObject, floor_index: int, target: Transform3D, delay: fl
 		lamp.light_energy = item.light_energy * _lamp_strength
 		lamp.set_meta(&"energy", item.light_energy)
 		lamp.omni_range = light_range
-		lamp.shadow_enabled = item.light_energy >= 1.5 and _lights < shadow_limit
+		# Dim lamps do not use up a place among the lamps with shadows.
+		lamp.shadow_enabled = item.light_energy >= 1.5 and _shadowed() < shadow_limit
 		lamp.omni_shadow_mode = OmniLight3D.SHADOW_CUBE
 		# The model itself blocks none of it, or the shade cuts the light into two hard beams.
 		for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
@@ -208,6 +239,14 @@ func _add(object: PlacedObject, floor_index: int, target: Transform3D, delay: fl
 	tween.tween_property(node, ^"position:y", target.origin.y, drop_seconds) \
 			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
 	tween.tween_callback(object_dropped.emit.bind(item, target.origin))
+
+
+func _shadowed() -> int:
+	var count := 0
+	for node: Node3D in _nodes.values():
+		for lamp: OmniLight3D in node.find_children("*", "OmniLight3D", true, false):
+			count += int(lamp.shadow_enabled)
+	return count
 
 
 func _remove(id: int) -> void:

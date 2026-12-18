@@ -14,6 +14,8 @@ var height: float = 0.0
 var edge := Vector3i.ZERO
 ## Which face of that edge: -1 towards lower x or z, 1 towards higher, 0 if not on a wall.
 var side := 0
+## Flipped left to right (Alt+Q).
+var mirrored := false
 ## The object it stands on, or 0.
 var parent_id := 0
 ## A dye for the main material of the model. Alpha 0 means it keeps its own colour.
@@ -23,6 +25,7 @@ var tint := Color(0.0, 0.0, 0.0, 0.0)
 func copy() -> PlacedObject:
 	var other := PlacedObject.new()
 	for property in [&"id", &"item_id", &"position", &"rotation", &"height", &"edge", &"side",
-			&"parent_id", &"tint"]:
+			&"parent_id", &"tint",
+			&"mirrored"]:
 		other.set(property, get(property))
 	return other

@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/hint_bar.tscn" id="19_hint"]
 [ext_resource type="Script" path="res://scripts/walkthrough/walkthrough.gd" id="95_walk"]
 [ext_resource type="Script" path="res://scripts/ui/toast.gd" id="98_toast"]
+[ext_resource type="Script" path="res://scripts/ui/command_console.gd" id="105_console"]
 [ext_resource type="Script" path="res://scripts/world/world.gd" id="100_world"]
 [ext_resource type="Script" path="res://scripts/world/grass.gd" id="101_grass"]
 [ext_resource type="Script" path="res://scripts/world/road.gd" id="102_road"]
@@ -372,7 +373,7 @@ neighbors = NodePath("../Neighbors")
 [node name="Toast" type="CanvasLayer" parent="."]
 script = ExtResource("98_toast")
 
-[node name="Walkthrough" type="Node3D" parent="." node_paths=PackedStringArray("house", "things", "rig", "rig_camera", "controller", "interface", "lens", "sun")]
+[node name="Walkthrough" type="Node3D" parent="." node_paths=PackedStringArray("house", "things", "rig", "rig_camera", "controller", "interface", "lens")]
 script = ExtResource("95_walk")
 data = SubResource("house")
 house = NodePath("../House")
@@ -383,7 +384,6 @@ rig_camera = NodePath("../CameraRig/Camera3D")
 controller = NodePath("../BuildController")
 interface = NodePath("../UI")
 lens = NodePath("../CameraExtras/Lens")
-sun = NodePath("../Sun")
 
 [node name="Timelapse" type="Node3D" parent="." node_paths=PackedStringArray("client", "rig", "rig_camera", "controller", "interface", "sun")]
 script = ExtResource("97_film")
@@ -395,6 +395,9 @@ rig_camera = NodePath("../CameraRig/Camera3D")
 controller = NodePath("../BuildController")
 interface = NodePath("../UI")
 sun = NodePath("../Sun")
+
+[node name="CommandConsole" type="CanvasLayer" parent="."]
+script = ExtResource("105_console")
 
 [connection signal="hovered_tile_changed" from="Grid" to="LotGround" method="show_hovered_tile"]
 [connection signal="object_dropped" from="Objects" to="Feedback" method="play_drop"]
@@ -409,4 +412,3 @@ sun = NodePath("../Sun")
 [connection signal="time_changed" from="DayCycle" to="Soundscape" method="_on_time_changed"]
 [connection signal="time_changed" from="DayCycle" to="Road" method="_on_time_changed"]
 [connection signal="time_changed" from="DayCycle" to="Neighbors" method="_on_time_changed"]
-

@@ -79,6 +79,11 @@ func turn(_direction: int) -> HouseEdit:
 	return null
 
 
+## Alt+Q: flips left to right.
+func mirror() -> HouseEdit:
+	return null
+
+
 ## True while wall faces should show their placement grid.
 func wants_wall_grid() -> bool:
 	return false

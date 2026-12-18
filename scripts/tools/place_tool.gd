@@ -5,6 +5,7 @@ extends BuildTool
 var item: ItemDef
 ## Stays for the next copies.
 var rotation := 0.0
+var mirrored := false
 
 var _current := {}
 # Copies laid down by the drag in progress, under temporary negative ids.
@@ -14,6 +15,8 @@ var _dragging := false
 
 func move(_point: Vector3, _keep_walls: bool) -> void:
 	_current = placer.candidate(item, ray_origin, ray_direction, rotation, _stroke)
+	if not _current.is_empty():
+		_current.object.mirrored = mirrored
 	if _dragging:
 		_add_current()
 
@@ -53,9 +56,14 @@ func turn(direction: int) -> HouseEdit:
 	return null
 
 
+func mirror() -> HouseEdit:
+	mirrored = not mirrored and not item.stairs
+	return null
+
+
 func preview() -> GhostShape:
 	var shape := GhostShape.new()
-	var key := str(item.id, rotation, _stroke.size())
+	var key := str(item.id, rotation, mirrored, _stroke.size())
 	if not _current.is_empty():
 		var object: PlacedObject = _current.object
 		key += str(object.position, object.height, object.rotation, _current.valid)

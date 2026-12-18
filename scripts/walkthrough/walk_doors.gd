@@ -69,7 +69,7 @@ func build() -> void:
 	for floor_index in HouseData.MAX_FLOORS:
 		for object: PlacedObject in data.get_floor(floor_index).objects.values():
 			if KINDS.has(object.item_id) and things.node_of(object.id) != null:
-				_build_rig(object)
+				_build_rig(object, floor_index)
 
 
 ## Puts the editor's door models back and forgets every door.
@@ -84,11 +84,23 @@ func clear() -> void:
 	open.clear()
 
 
-## Opens a closed door or closes an open one. `from` is where the walker stands, so the door
+## The other half of a paired door, or 0.
+func partner(id: int) -> int:
+	return _rigs[id].partner if _rigs.has(id) else 0
+
+
+## Opens a closed door or closes an open one, and its paired door with it. `from` is where the walker stands, so the door
 ## swings away from them.
 func toggle(id: int, from: Vector3) -> void:
-	var rig := _rigs[id]
 	var opening: bool = not open.get(id, false)
+	var other := partner(id)
+	_swing(id, from, opening)
+	if _rigs.has(other):
+		_swing(other, from, opening)
+
+
+func _swing(id: int, from: Vector3, opening: bool) -> void:
+	var rig := _rigs[id]
 	if opening:
 		var local: Vector3 = (rig.root as Node3D).to_local(from)
 		rig.sign = 1.0 if local.z > 0.0 else -1.0
@@ -107,21 +119,36 @@ func toggle(id: int, from: Vector3) -> void:
 	door_moved.emit(id, opening)
 
 
-func _build_rig(object: PlacedObject) -> void:
+func _build_rig(object: PlacedObject, floor_index: int) -> void:
 	var kind: Dictionary = KINDS[object.item_id]
 	var item := Catalog.get_item(object.item_id)
 	var original := things.node_of(object.id)
 	var root := Node3D.new()
 	add_child(root)
 	root.global_transform = original.global_transform
+	var objects := data.get_floor(floor_index).objects
+	var other: int = DoorPairs.of(objects).get(object.id, 0)
+	var flipped := object.mirrored
+	# A paired leaf is longer, since it reaches across where the jamb was.
+	var long := 1.0
+	if other != 0:
+		flipped = DoorPairs.mirrored(object, objects[other])
+		var jamb := DoorPairs.JAMBS[object.item_id]
+		long = (item.size.x - jamb) / (item.size.x - jamb * 2.0)
 	if kind.get("frame", true):
-		root.add_child(_part("%s_frame" % object.item_id))
+		var frame := _part("%s_frame" % object.item_id)
+		if other != 0:
+			DoorPairs.shape(frame, object.item_id, true)
+		if flipped:
+			frame.scale.x = -1.0
+		root.add_child(frame)
 	var leaves: Array[Node3D] = []
+	var mirrors: Array[bool] = []
 	for leaf_data: Array in kind.leaves:
 		var leaf := _part("%s_leaf" % object.item_id)
-		leaf.position.x = leaf_data[0]
-		if leaf_data[1]:
-			leaf.scale.x = -1.0
+		leaf.position.x = -leaf_data[0] if flipped else leaf_data[0]
+		mirrors.append(leaf_data[1] != flipped)
+		leaf.scale.x = -long if mirrors.back() else long
 		if object.tint.a > 0.0:
 			Tinting.apply(leaf, object.tint)
 		root.add_child(leaf)
@@ -132,7 +159,7 @@ func _build_rig(object: PlacedObject) -> void:
 			_hidden.append(mesh)
 	_rigs[object.id] = {"root": root, "leaves": leaves, "motion": kind.motion,
 			"height": item.size.y, "progress": 0.0, "item": object.item_id, "sign": 1.0, "tween": null,
-			"mirrors": kind.leaves.map(func(entry: Array) -> bool: return entry[1])}
+			"mirrors": mirrors, "partner": other}
 
 
 func _part(file: String) -> Node3D:
@@ -158,7 +185,7 @@ func _set_progress(progress: float, id: int) -> void:
 				var turn := -1.0 if rig.mirrors[i] else 1.0
 				leaf.rotation.y = deg_to_rad(swing_degrees) * progress * rig.sign * turn
 			Motion.SLIDE:
-				leaf.position.x = -slide_meters * progress
+				leaf.position.x = slide_meters * progress * (1.0 if rig.mirrors[i] else -1.0)
 			Motion.ROLL:
 				# Rolls up into the top of the opening, so the bottom edge rises.
 				var squash := lerpf(1.0, roll_fraction, progress)

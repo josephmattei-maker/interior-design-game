@@ -17,6 +17,9 @@ const DEFAULT_FOV := 78.0
 const FOV_RANGE := Vector2(60.0, 110.0)
 static var tiny_next := false
 static var fov_choice := DEFAULT_FOV
+## Set from the command console (F4).
+static var speed_scale := 1.0
+static var flying := false
 
 @export var data: HouseData
 @export var house: HouseView
@@ -29,7 +32,6 @@ static var fov_choice := DEFAULT_FOV
 @export var interface: CanvasLayer
 ## The miniature lens blur, which is made for the dollhouse view, so it is off while walking.
 @export var lens: CanvasItem
-@export var sun: DirectionalLight3D
 ## Where money and gifts won on a walk go.
 @export var client_path: NodePath = ^"../ClientMode"
 ## The menu Escape opens on a walk.
@@ -76,8 +78,6 @@ static var fov_choice := DEFAULT_FOV
 @export var max_pitch_degrees: float = 85.0
 ## How far away a door can be to open it, in meters.
 @export var reach: float = 2.2
-## Shadows are drawn this far, which is plenty inside a house.
-@export var shadow_distance: float = 45.0
 ## The world round the house, which says where you may walk outdoors.
 @export var world_path: NodePath = ^"../World"
 @export var fade_seconds: float = 0.3
@@ -112,7 +112,6 @@ var _notice_until := 0.0
 var _was_exterior := false
 var _was_interface := true
 var _was_lens := true
-var _was_shadow := 0.0
 
 var _things := WalkInteractions.new()
 ## The walker's size: 1, or 0.5 for a tiny walk after the TINYPLAYER code.
@@ -200,7 +199,8 @@ func _paused() -> bool:
 
 
 func _input(event: InputEvent) -> void:
-	if not _active:
+	# The command box has the keys and the mouse while it is open.
+	if not _active or CommandConsole.is_open:
 		return
 	if _paused():
 		# The menu has the mouse and keys. Escape carries on, unless settings are open over it.
@@ -243,7 +243,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if not _active or _modal != null or _paused():
+	if not _active or _modal != null or _paused() or CommandConsole.is_open:
 		return
 	delta = minf(delta, 0.05)
 	_walk(delta)
@@ -266,12 +266,16 @@ func _walk(delta: float) -> void:
 		speed = skate_boost_speed if running else skate_speed
 	elif _crouching():
 		speed = crouch_speed
+	speed *= speed_scale
 	var forward := Vector2(-sin(_yaw), -cos(_yaw))
 	var right := Vector2(cos(_yaw), -sin(_yaw))
 	var wish := (right * input.x + forward * input.y).limit_length(1.0) * speed * _size
 	# A board takes a moment to get going and rolls on after you let go.
 	var grip := skate_acceleration if _board.riding else acceleration
 	_velocity = _velocity.lerp(wish, 1.0 - exp(-grip * delta))
+	if flying:
+		_fly(delta, speed)
+		return
 	var before := _position
 	_move(_velocity * delta)
 	var covered := _position.distance_to(before)
@@ -283,19 +287,43 @@ func _walk(delta: float) -> void:
 		_footsteps.walked(covered / _size, _crouching(), running)
 
 
+# Straight through walls and over roofs. The floor underneath is kept track of, so turning flying
+# off drops you onto whatever is below.
+func _fly(delta: float, speed: float) -> void:
+	_board.stow()
+	var rise := float(Input.is_physical_key_pressed(KEY_SPACE)) - float(Input.is_physical_key_pressed(KEY_CTRL)
+			or Input.is_physical_key_pressed(KEY_C))
+	var height := _ground + _lift + rise * speed * _size * delta
+	var target := _position + _velocity * delta
+	if _world.has_floor(target, 0):
+		_position = target
+	_ramp = null
+	_floor = 0
+	var upstairs := house.floor_top(1)
+	if height >= upstairs - 0.3 and _world.has_floor(_position, 1):
+		_floor = 1
+	_ground = upstairs if _floor == 1 else float(_world.stand(_position, 0, null)["y"])
+	_lift = maxf(height - _ground, 0.0)
+	_rise = 0.0
+	_step_lag = 0.0
+	_story.text = "Floor %d" % (_floor + 1)
+
+
 func _crouching() -> bool:
+	if flying:
+		return false
 	return Input.is_physical_key_pressed(KEY_CTRL) or Input.is_physical_key_pressed(KEY_C)
 
 
 # Only from the floor, and not from a crouch.
 func _jump() -> void:
-	if _lift == 0.0 and not _busy and not _crouching():
+	if _lift == 0.0 and not _busy and not flying and not _crouching():
 		_rise = sqrt(2.0 * gravity * jump_height * _size)
 
 
 # The up and down of you: the arc of a jump, and easing into and out of a crouch.
 func _stance(delta: float) -> void:
-	if _rise != 0.0 or _lift > 0.0:
+	if not flying and (_rise != 0.0 or _lift > 0.0):
 		_rise -= gravity * delta
 		_lift += _rise * delta
 		if _lift <= 0.0:
@@ -415,8 +443,9 @@ func _use() -> void:
 		if not _used.is_empty():
 			_things.use(_used.id, _floor)
 		return
-	if _doors.open.get(_aimed, false) \
-			and _world.touches_door(_aimed, _position, radius * _size + 0.2, _floor):
+	var in_way := _world.touches_door(_aimed, _position, radius * _size + 0.2, _floor) \
+			or _world.touches_door(_doors.partner(_aimed), _position, radius * _size + 0.2, _floor)
+	if _doors.open.get(_aimed, false) and in_way:
 		tell("Step back first, you are in the way.")
 		get_tree().call_group(&"ui_sounds", &"refuse")
 		return
@@ -516,12 +545,10 @@ func _enter(spawn: Dictionary) -> void:
 	_was_exterior = house.is_exterior()
 	_was_interface = interface.visible
 	_was_lens = lens.visible
-	_was_shadow = sun.directional_shadow_max_distance
 	# Full walls, every story and the roof, so rooms are closed in.
 	house.set_exterior(true)
 	interface.visible = false
 	lens.visible = false
-	sun.directional_shadow_max_distance = shadow_distance
 	controller.put_tools_away()
 	controller.process_mode = Node.PROCESS_MODE_DISABLED
 	rig.process_mode = Node.PROCESS_MODE_DISABLED
@@ -575,7 +602,6 @@ func _leave() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_overlay.visible = false
 	lens.visible = _was_lens
-	sun.directional_shadow_max_distance = _was_shadow
 	_things.reset()
 	_doors.clear()
 	_ceiling.clear()

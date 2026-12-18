@@ -303,6 +303,15 @@ Entry template:
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
 
+### [Extra] Mirroring, paired doors, command box and shadows: 2026-12-18
+- **Alt+Q** flips the selection or the thing being placed left to right (`mirrored` on `PlacedObject`, saved with the house). Stairs are left alone.
+- **Two single doors side by side** (two doors or two glass doors, touching) face their handles inwards, lose the jambs between them and open together (`items/door_pairs.gd`). It is worked out from where they stand, so deleting one restores the other.
+- **F4** opens the command box (`ui/command_console.gd`): `playerspeed 2`, `fly on` / `fly off`, `cash +500` / `cash -500`. Flying passes through walls.
+- **Shadow distance** (Settings, Lighting, Shadows) sets how far shadows reach on a walk, 30 to 250 m, default High (120 m). It was fixed at 45 m. Up to four lamps now cast shadows, not two.
+- **Sky:** the clouds now join up all the way round (there was a seam due north). **Fullscreen** is on by default.
+- **How to test it:** place two doors touching, walk up and open one. Press F4 while walking and type `fly on`.
+- **Watch out for:** the far woods, grass and wires still cast no shadows, to keep the frame rate.
+
 ### [Extra] Black rooms on a walk: 2026-12-18
 - **Rooms were nearly black inside** with Bounced light on Dynamic or Path-traced style. That light (SDFGI) takes over the even room light, gets very little into a closed room and leaks sun round the ceiling.
 - **A walk now turns it off** and uses the even room light with screen-space bounce. It comes back when you leave (`graphics_applier.gd`, `_on_walk_changed`).

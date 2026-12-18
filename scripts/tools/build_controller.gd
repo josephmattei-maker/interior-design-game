@@ -275,6 +275,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		history.commit(_tool.turn(-1))
 	elif event.is_action_pressed(&"rotate_right", false, true):
 		history.commit(_tool.turn(1))
+	elif event.is_action_pressed(&"mirror", false, true):
+		history.commit(_tool.mirror())
 	elif event.is_action_pressed(&"raise_item", false, true) and _tool == _select:
 		history.commit(_select.raise(Placer.PROP_STEP))
 	elif event.is_action_pressed(&"lower_item", false, true) and _tool == _select:
@@ -340,7 +342,7 @@ func _duplicate() -> void:
 	if _tool != _select or _select.selected.is_empty():
 		return
 	var object := data.get_floor(active_floor).objects[_select.selected[0]]
-	_pick_up(Catalog.get_item(object.item_id), object.rotation)
+	_pick_up(Catalog.get_item(object.item_id), object.rotation, object.mirrored)
 
 
 ## I: picks up the object, floor covering, wall finish or wall piece under the mouse.
@@ -356,7 +358,7 @@ func _eyedrop() -> void:
 	var id := things.pick(active_floor, origin, direction)
 	if id != 0:
 		var object := data.get_floor(active_floor).objects[id]
-		_pick_up(Catalog.get_item(object.item_id), object.rotation)
+		_pick_up(Catalog.get_item(object.item_id), object.rotation, object.mirrored)
 		return
 	var face := house.pick_face(active_floor, origin, direction)
 	if not face.is_empty():
@@ -375,10 +377,11 @@ func _eyedrop() -> void:
 		_pick_up(Catalog.get_item(tile.floor_style), 0.0)
 
 
-func _pick_up(item: ItemDef, rotation: float) -> void:
+func _pick_up(item: ItemDef, rotation: float, mirrored := false) -> void:
 	choose(item)
 	if _tool is PlaceTool:
 		(_tool as PlaceTool).rotation = rotation
+		(_tool as PlaceTool).mirrored = mirrored
 	item_picked.emit(item.id)
 
 

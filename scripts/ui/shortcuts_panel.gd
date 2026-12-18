@@ -6,6 +6,8 @@ extends PanelContainer
 const ACTIONS := [
 	["select_place", "Select, place, or drag to paint copies"], ["cancel", "Cancel, deselect"],
 	["rotate_left", "Turn left 90°"], ["rotate_right", "Turn right 90°"],
+	["mirror", "Mirror the selection or what you are placing"],
+	["toggle_console", "Command box: playerspeed, fly, cash"],
 	["rotation_wheel", "Rotation ring on the selection"], ["keep_wall", "Hold: keep the wall between rooms"],
 	["free_place", "Hold: place freely"], ["toggle_snap", "Snapping on or off"],
 	["multi_select", "Hold (or Ctrl): add things or rooms to the selection, or drag a box"],

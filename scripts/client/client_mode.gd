@@ -404,6 +404,12 @@ func earn(amount: int) -> void:
 	wallet_changed.emit(progress.money())
 
 
+## The console's cash command. Money never goes below nothing.
+func adjust_money(amount: int) -> void:
+	progress.add_money(maxi(amount, -progress.money()))
+	wallet_changed.emit(progress.money())
+
+
 ## Gives away an item still for sale at about the player's level, or null if there is none.
 func gift_item() -> ItemDef:
 	var choices: Array[ItemDef] = []

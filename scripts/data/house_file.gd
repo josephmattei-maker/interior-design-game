@@ -49,7 +49,7 @@ static func _floor_to_dictionary(data: HouseData, floor_index: int) -> Dictionar
 		objects.append([object.id, object.item_id, object.position.x, object.position.y,
 				object.rotation, object.height, object.edge.x, object.edge.y, object.edge.z,
 				object.side, object.parent_id,
-				object.tint.to_html() if object.tint.a > 0.0 else ""])
+				object.tint.to_html() if object.tint.a > 0.0 else "", int(object.mirrored)])
 	return {"tiles": tiles, "walls": walls, "objects": objects}
 
 
@@ -91,5 +91,6 @@ static func _floor_to_edit(data: HouseData, floor_index: int, saved: Dictionary)
 		object.parent_id = ids.get(int(entry[10]), 0)
 		if entry.size() > 11 and not String(entry[11]).is_empty():
 			object.tint = Color.html(entry[11])
+		object.mirrored = entry.size() > 12 and int(entry[12]) == 1
 		edit.set_object(data, object.id, object)
 	return edit
