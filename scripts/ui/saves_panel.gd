@@ -31,6 +31,8 @@ func _ready() -> void:
 	offset_bottom = -bottom_gap
 	grow_horizontal = Control.GROW_DIRECTION_END
 	grow_vertical = Control.GROW_DIRECTION_BOTH
+	# Shown just below, once it is known this is free build, so the list gets filled.
+	visible = false
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override(&"separation", 10)
 	add_child(column)
