@@ -385,7 +385,9 @@ func _fill() -> void:
 	# Locked things, and things for sale that cannot be afforded yet, stay out of the list.
 	items = items.filter(func(item: ItemDef) -> bool:
 			return not locked.has(item.id) and (not client.is_for_sale(item) or client.can_afford(item)))
-	_offer_collections(items if wanted.is_empty() else [])
+	# A bare [] would not do here: it has no type, which stops the game with an error.
+	var none: Array[ItemDef] = []
+	_offer_collections(items if wanted.is_empty() else none)
 	if wanted.is_empty() and _collections.visible and not _collection.is_empty():
 		var name_wanted := "" if _collection == ORIGINALS else _collection
 		items = items.filter(func(item: ItemDef) -> bool: return item.collection == name_wanted)
