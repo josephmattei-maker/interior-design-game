@@ -11,6 +11,7 @@ extends Node
 
 ## Full motion blur is only this much of the raw amount, so even 100% is gentle.
 const MOTION_SCALE := 0.05
+const LOWEST_FPS_LIMIT := 30
 const SHADOW_SIZES: Array[int] = [1024, 2048, 4096, 8192]
 ## Soft shadow filter levels the "Shadow edges" choices stand for.
 const SHADOW_SOFTNESS: Array[int] = [0, 2, 3, 4, 5]
@@ -53,7 +54,9 @@ func _window(v: Dictionary) -> void:
 			DisplayServer.VSYNC_ENABLED, DisplayServer.VSYNC_ADAPTIVE, DisplayServer.VSYNC_MAILBOX]
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED if v.unlimited_fps
 			else syncs[v.vsync])
-	Engine.max_fps = 0 if v.unlimited_fps else int(v.max_fps)
+	var limit := int(v.max_fps)
+	# A limit this low only makes the game look broken, so it is raised.
+	Engine.max_fps = 0 if v.unlimited_fps or limit <= 0 else maxi(limit, LOWEST_FPS_LIMIT)
 
 
 # Smoothing, scaling and texture detail: everything on the viewport.

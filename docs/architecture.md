@@ -209,7 +209,7 @@ Note for later tickets: some keys overlap (Ctrl+scroll and scroll, Ctrl+D and D,
 | Slider size and look | `scenes/ui/rotation_slider.tscn` | 600 wide, dark rounded bar | Appearance |
 | `key_pan_speed` | CameraRig | 0.8 | WASD/arrow speed in screen heights per second |
 | `pan_margin` | CameraRig | 4 | How far past the lot edge you can pan, in meters |
-| `focus_smoothing` | CameraRig | 10 | Higher glides faster with F |
+| `pan_smoothing` | CameraRig, Neighborhood | 10 | Higher follows drag, keys and F faster |
 | `cell_size` | `data/lot_settings.tres` | 0.4 m | Furniture snapping cell |
 | `line_color`, `line_width` | `data/lot_ground_material.tres` | faint blue-grey, 1.5 px | Grid lines |
 | `highlight_color` | same file | soft blue | Hovered tile |
@@ -249,6 +249,14 @@ Entry template:
 - **How to change it by hand:** which value or file to edit for the most likely tweaks.
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
+
+### [Extra] Performance pass and stiffer panning: 2026-12-18
+- **What I did:** Got High and Ultra close to 60 fps on your PC, and made the camera stiffness slider work on panning too. The full write-up is `docs/performance.md`.
+- **Why I did it this way:** Measuring showed the graphics card was spending most of its time on grass and trees you could not see, and on Ultra's very wide shadow blur.
+- **How it works:** `Foliage.plant` splits plants into squares (`chunk_size` on Scenery, PlotTrees and Street) that are skipped when out of view. The camera glides towards a target spot instead of jumping to it.
+- **Files added or changed:** `foliage.gd`, `scenery.gd`, `plot_trees.gd`, `street.gd`, `camera_rig.gd`, `neighborhood.gd`, `house_view.gd`, `wall_view_rules.gd`, `graphics_options.gd`, `graphics_applier.gd`, `project.godot`.
+- **How to test:** Reopen Godot, pick Ultra, then drag the view with the stiffness slider low and high.
+- **How to change it by hand:** `pan_smoothing` on the CameraRig; the Ultra line in `graphics_options.gd`.
 
 ### [605] [606] All-new sound and music from your examples: 2026-12-18
 - **What I did:** Replaced the game's audio with new versions of the clips you sent. Footsteps are now 12 single steps picked at random, the music is four slow pad songs played in random order with silence between, and day changes to night through a stretch of silence. The RETRO code no longer blurs any text.
@@ -330,7 +338,7 @@ Matching furniture now earns a style bonus. There are five sets: Mid-century, No
 - **Items:** the hedge line is gone. Concrete floor now has slabs with joints and cracks, gravel now looks like pebbles.
 - **Settings:** each card has a Reset button, each graphics page has "Reset this page", and Sound and Keys have their own reset.
 - **Frame rate and looks:** an "Unlimited frame rate" switch next to Target frame rate (no limit, V-Sync off). Motion blur now spans a gentle range, 100% is only a twentieth of the old strength (`MOTION_SCALE` in `GraphicsApplier`). The code `horror` in Misc sets a dark, grainy, low-contrast look (`CheatCodes.LOOKS`); Reset graphics undoes it.
-- **Hedges and camera:** the hedge model is now square-ended and slightly longer than its place, so hedges set end to end grow into one long hedge. Misc has a Camera card with a Stiffness slider (`CameraRig.stiffness` scales all three smoothings; default 1.5, a little snappier than before but still glides). It is kept in settings.cfg.
+- **Hedges and camera:** the hedge model is now square-ended and slightly longer than its place, so hedges set end to end grow into one long hedge. Misc has a Camera card with a Stiffness slider (`CameraRig.stiffness` scales all the smoothings; default 1.5, a little snappier than before but still glides). It is kept in settings.cfg.
 - **How to test it:** select a room and press Q. Build four big rooms and one small one. Open Settings, change a slider, press the card's Reset.
 - **Watch out for:** 36 squares is 5.8 m², so a 6 by 6 room is still small.
 
@@ -554,7 +562,7 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
 - **Files added or changed:**
   - `scripts/camera/camera_rig.gd`: key panning, focus and the limit
 - **How to test it:** Reload the project, press F5. Hold W, A, S, D and the arrows, rotate the view and try again. Hold one until it stops at the edge. F does nothing yet because nothing can be selected.
-- **How to change it by hand:** `key_pan_speed`, `pan_margin` and `focus_smoothing` on the CameraRig node.
+- **How to change it by hand:** `key_pan_speed`, `pan_margin` and `pan_smoothing` (was `focus_smoothing`) on the CameraRig node.
 - **Watch out for:** F can only be tried once selection exists (ticket 308).
 
 ### [102] Camera rotation slider: 2026-12-16

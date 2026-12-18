@@ -149,8 +149,11 @@ func set_inner_half_walls(on: bool) -> void:
 
 
 func set_camera_yaw(yaw: float) -> void:
+	var before := _rules.facing()
 	_rules.camera_yaw = yaw
-	_queue_update()
+	# This is called on every frame of a turn, so the walls are left alone until one must change.
+	if _rules.facing() != before and not _rules.exterior:
+		_queue_update()
 
 
 ## Shows the snapping grid on room floors.

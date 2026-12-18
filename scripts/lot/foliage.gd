@@ -3,6 +3,34 @@ class_name Foliage
 extends RefCounted
 
 
+## Adds a MultiMesh for each square of ground that holds some of the places. One MultiMesh for the
+## whole garden is always drawn in full, but small ones are skipped when out of view.
+static func plant(parent: Node, mesh: Mesh, material: Material, places: Array, chunk: float,
+		shadows := true) -> void:
+	var squares: Dictionary[Vector2i, Array] = {}
+	for place: Transform3D in places:
+		var square := Vector2i((Vector2(place.origin.x, place.origin.z) / chunk).floor())
+		if not squares.has(square):
+			squares[square] = []
+		squares[square].append(place)
+	for square in squares:
+		var here := squares[square]
+		var many := MultiMesh.new()
+		many.transform_format = MultiMesh.TRANSFORM_3D
+		many.mesh = mesh
+		many.instance_count = here.size()
+		for i in here.size():
+			many.set_instance_transform(i, here[i])
+		var node := MultiMeshInstance3D.new()
+		node.multimesh = many
+		node.material_override = material
+		# Leaves sway a little past where they stand.
+		node.extra_cull_margin = 0.5
+		if not shadows:
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		parent.add_child(node)
+
+
 ## A ball of leaves. Leaves deeper inside are darker, which gives it depth.
 static func ball(random: RandomNumberGenerator, radius: float, count: int, leaf: float) -> ArrayMesh:
 	var tool := SurfaceTool.new()

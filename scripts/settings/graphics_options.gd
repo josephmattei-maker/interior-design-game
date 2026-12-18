@@ -20,8 +20,8 @@ const OVERRIDES := {
 	"Medium": {},
 	"High": {"msaa": 2, "aniso": 3, "lod": 1.0, "ao": 2, "reflection_steps": 64, "shadow_soft": 3,
 			"sss": 2},
-	"Ultra": {"msaa": 2, "screen_aa": 2, "aniso": 4, "lod": 0.5, "gi": 2, "reflections": 2,
-			"reflection_steps": 96, "ao": 2, "shadow_res": 3, "shadow_soft": 4, "fog": 2, "sss": 3},
+	"Ultra": {"msaa": 1, "screen_aa": 2, "aniso": 4, "lod": 0.5, "gi": 2, "reflections": 2,
+			"reflection_steps": 96, "ao": 2, "shadow_res": 2, "shadow_soft": 3, "fog": 2, "sss": 3},
 	"Epic": {"msaa": 3, "screen_aa": 2, "taa": true, "aniso": 4, "lod": 0.0, "gi": 3,
 			"gi_bounce": 1.0, "reflections": 2, "reflection_steps": 160, "ao": 2, "shadow_res": 3,
 			"shadow_soft": 4, "fog": 2, "sss": 3, "dof": true, "motion_blur": 0.6,
@@ -59,7 +59,8 @@ static func _build() -> void:
 	_toggle(p, g, "fullscreen", "Fullscreen", false)
 	_choice(p, g, "vsync", "Screen sync", ["Off", "V-Sync", "Adaptive", "Mailbox"], 1,
 			"Adaptive is the one for G-Sync and FreeSync screens. Mailbox is triple buffering.")
-	_slider(p, g, "max_fps", "Frame rate limit", 0.0, 240.0, 10.0, 0.0, "", 1.0, "Unlimited")
+	_slider(p, g, "max_fps", "Frame rate limit", 0.0, 240.0, 10.0, 0.0, "", 1.0, "Unlimited",
+			"Anything under 30 counts as 30.")
 	g = "Resolution and sharpness"
 	_choice(p, g, "scaling", "Upscaling", ["Native", "Bilinear", "FSR 1.0", "FSR 2.2"], 0,
 			"Renders smaller and stretches it back. FSR 1.0 is the spatial one; 2.2 is temporal.")

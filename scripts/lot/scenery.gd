@@ -15,6 +15,8 @@ const LEAF_SHADER := preload("res://assets/shaders/leaves.gdshader")
 @export var flower_count: int = 900
 ## The same seed always plants the same garden.
 @export var planting_seed: int = 7
+## Plants are drawn in squares of ground this wide, in meters, so the unseen ones are skipped.
+@export var chunk_size: float = 32.0
 @export var trunk_color := Color(0.3, 0.22, 0.16)
 @export var leaf_colors: Array[Color] = [
 	Color(0.24, 0.42, 0.14), Color(0.34, 0.49, 0.16), Color(0.17, 0.34, 0.17)]
@@ -146,15 +148,4 @@ func _leafy(color: Color, sway: float) -> ShaderMaterial:
 
 
 func _add_many(mesh: Mesh, material: Material, places: Array, shadows := true) -> void:
-	var many := MultiMesh.new()
-	many.transform_format = MultiMesh.TRANSFORM_3D
-	many.mesh = mesh
-	many.instance_count = places.size()
-	for i in places.size():
-		many.set_instance_transform(i, places[i])
-	var node := MultiMeshInstance3D.new()
-	node.multimesh = many
-	node.material_override = material
-	if not shadows:
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(node)
+	Foliage.plant(self, mesh, material, places, chunk_size, shadows)

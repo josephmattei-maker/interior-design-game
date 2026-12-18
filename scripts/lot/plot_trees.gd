@@ -15,6 +15,8 @@ const LEAF_SHADER := preload("res://assets/shaders/leaves.gdshader")
 	Color(0.24, 0.42, 0.14), Color(0.34, 0.49, 0.16), Color(0.17, 0.34, 0.17)]
 @export var crown_leaves: int = 900
 @export var planting_seed: int = 11
+## Trees are drawn in squares of ground this wide, in meters, so the unseen ones are skipped.
+@export var chunk_size: float = 32.0
 
 var _crown: ArrayMesh
 var _trunk := CylinderMesh.new()
@@ -58,9 +60,9 @@ func _plant() -> void:
 					at + turn * Vector3(0.9, 4.3, 0.2) * scale))
 			crown.append(Transform3D(basis.scaled(Vector3.ONE * 0.6),
 					at + turn * Vector3(-0.9, 3.9, -0.4) * scale))
-	_add_many(_trunk, _plain(trunk_color), trunks)
+	Foliage.plant(self, _trunk, _plain(trunk_color), trunks, chunk_size)
 	for i in leaf_colors.size():
-		_add_many(_crown, _leafy(leaf_colors[i]), crowns[i])
+		Foliage.plant(self, _crown, _leafy(leaf_colors[i]), crowns[i], chunk_size)
 
 
 func _tile_corner(tile: Vector2i) -> Vector3:
@@ -87,18 +89,3 @@ func _leafy(color: Color) -> ShaderMaterial:
 	material.set_shader_parameter(&"leaf_color", color)
 	material.set_shader_parameter(&"sway", 0.05)
 	return material
-
-
-func _add_many(mesh: Mesh, material: Material, places: Array) -> void:
-	if places.is_empty():
-		return
-	var many := MultiMesh.new()
-	many.transform_format = MultiMesh.TRANSFORM_3D
-	many.mesh = mesh
-	many.instance_count = places.size()
-	for i in places.size():
-		many.set_instance_transform(i, places[i])
-	var node := MultiMeshInstance3D.new()
-	node.multimesh = many
-	node.material_override = material
-	add_child(node)

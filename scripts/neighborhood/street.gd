@@ -28,6 +28,8 @@ const LEAF_SHADER := preload("res://assets/shaders/leaves.gdshader")
 @export var wood_trees: int = 2200
 ## Length of the park before the first plot.
 @export var park_length: float = 34.0
+## Plants are drawn in squares of ground this wide, in meters, so the unseen ones are skipped.
+@export var chunk_size: float = 32.0
 
 var _random := RandomNumberGenerator.new()
 var _materials: Dictionary[Color, StandardMaterial3D] = {}
@@ -260,15 +262,4 @@ func _leafy(color: Color, sway: float) -> ShaderMaterial:
 
 
 func _many(mesh: Mesh, material: Material, places: Array, shadows: bool) -> void:
-	var many := MultiMesh.new()
-	many.transform_format = MultiMesh.TRANSFORM_3D
-	many.mesh = mesh
-	many.instance_count = places.size()
-	for i in places.size():
-		many.set_instance_transform(i, places[i])
-	var node := MultiMeshInstance3D.new()
-	node.multimesh = many
-	node.material_override = material
-	if not shadows:
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(node)
+	Foliage.plant(self, mesh, material, places, chunk_size, shadows)

@@ -26,7 +26,7 @@ signal yaw_target_changed(yaw: float)
 @export var rotate_step_degrees: float = 45.0
 ## Higher values reach the requested angle faster.
 @export var rotate_smoothing: float = 12.0
-## Scales all three smoothings: higher is stiffer, lower is more slippery. The settings set it.
+## Scales all the smoothings: higher is stiffer, lower is more slippery. The settings set it.
 var stiffness := 1.0
 
 @export_group("Pan")
@@ -34,8 +34,8 @@ var stiffness := 1.0
 @export var key_pan_speed: float = 0.8
 ## How far past the lot edge the screen center may go, in meters.
 @export var pan_margin: float = 4.0
-## Higher values reach a focused object faster.
-@export var focus_smoothing: float = 10.0
+## Higher values reach the panned-to spot or the focused object faster.
+@export var pan_smoothing: float = 10.0
 
 @export_group("Zoom")
 ## Zoom is the height of the view in meters at the screen center: smaller means closer.
@@ -55,8 +55,8 @@ var _pitch: float
 var _yaw: float
 var _target_yaw: float
 var _focus_target: Node3D
-var _focus_point: Vector3
-var _focusing := false
+# Where the pivot is gliding to.
+var _target_position: Vector3
 
 @onready var _camera: Camera3D = $Camera3D
 
@@ -69,6 +69,7 @@ func _ready() -> void:
 	_target_size = clampf(start_size, min_size, max_size)
 	_size = _target_size
 	_camera.fov = fov_degrees
+	_target_position = position
 	_place_camera()
 
 
@@ -83,14 +84,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"camera_rotate_right", false, true):
 		_step_yaw(1)
 	elif event.is_action_pressed(&"focus_selected") and is_instance_valid(_focus_target):
-		_focus_point = _focus_target.global_position
-		_focusing = true
-	elif event is InputEventMouseMotion:		_drag(event as InputEventMouseMotion)
+		_move_to(_focus_target.global_position)
+	elif event is InputEventMouseMotion:
+		_drag(event as InputEventMouseMotion)
 
 
 func _process(delta: float) -> void:
 	_pan_with_keys(delta)
-	_ease_focus(delta)
+	_ease_pan(delta)
 	_ease_yaw(delta)
 	_ease_zoom(delta)
 
@@ -170,8 +171,7 @@ func _place_camera() -> void:
 
 ## Drags the ground with the mouse.
 func _pan(from: Vector2, to: Vector2) -> void:
-	_focusing = false
-	_move_to(position + _ground_point(from) - _ground_point(to))
+	_move_to(_target_position + _ground_point(from) - _ground_point(to))
 
 
 ## WASD and arrows, relative to the way the camera faces.
@@ -183,24 +183,22 @@ func _pan_with_keys(delta: float) -> void:
 	var input := Input.get_vector(&"pan_left", &"pan_right", &"pan_up", &"pan_down")
 	if input == Vector2.ZERO:
 		return
-	_focusing = false
-	_move_to(position + basis * Vector3(input.x, 0.0, input.y) * _size * key_pan_speed * delta)
+	_move_to(_target_position
+			+ basis * Vector3(input.x, 0.0, input.y) * _size * key_pan_speed * delta)
 
 
-func _ease_focus(delta: float) -> void:
-	if not _focusing:
+func _ease_pan(delta: float) -> void:
+	if position == _target_position:
 		return
-	var before := position
-	_move_to(position.lerp(_focus_point, 1.0 - exp(-focus_smoothing * stiffness * delta)))
-	# Stops on arrival, or when the pan limit blocks the rest of the way.
-	_focusing = position.distance_to(before) > 0.001
+	var next := position.lerp(_target_position, 1.0 - exp(-pan_smoothing * stiffness * delta))
+	position = _target_position if next.distance_to(_target_position) < 0.005 else next
 
 
-## Moves the pivot along the ground, never far off the lot.
+## Sends the pivot to a spot on the ground, never far off the lot.
 func _move_to(point: Vector3) -> void:
 	var limit := lot.size_m() / 2.0 + Vector2(pan_margin, pan_margin)
-	position.x = clampf(point.x, -limit.x, limit.x)
-	position.z = clampf(point.z, -limit.y, limit.y)
+	_target_position.x = clampf(point.x, -limit.x, limit.x)
+	_target_position.z = clampf(point.z, -limit.y, limit.y)
 
 ## Where the view ray through a screen point meets the ground.
 func _ground_point(screen_point: Vector2) -> Vector3:

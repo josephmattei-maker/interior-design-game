@@ -28,6 +28,7 @@ const PASS_THROUGH: Array[StringName] = [&"take_photo", &"time_of_day", &"toggle
 @export var start_distance: float = 110.0
 @export var zoom_step: float = 1.15
 @export var zoom_smoothing: float = 10.0
+@export var pan_smoothing: float = 10.0
 ## Pan speed in screen heights per second.
 @export var key_pan_speed: float = 0.8
 ## Past this far out the names are hidden.
@@ -40,6 +41,8 @@ var _street := Street.new()
 var _houses := Node3D.new()
 var _camera := Camera3D.new()
 var _focus := Vector3.ZERO
+# Where the view is gliding to.
+var _target_focus := Vector3.ZERO
 var _distance := 80.0
 var _target_distance := 80.0
 # How far the view may drift: x along the street, y across it.
@@ -118,7 +121,9 @@ func _process(delta: float) -> void:
 		return
 	var keys := Input.get_vector(&"pan_left", &"pan_right", &"pan_up", &"pan_down")
 	_move_focus(Vector3(keys.x, 0.0, keys.y) * _distance * key_pan_speed * delta)
-	_distance = lerpf(_distance, _target_distance, 1.0 - exp(-zoom_smoothing * delta))
+	_distance = lerpf(_distance, _target_distance,
+			1.0 - exp(-zoom_smoothing * rig.stiffness * delta))
+	_focus = _focus.lerp(_target_focus, 1.0 - exp(-pan_smoothing * rig.stiffness * delta))
 	_place_camera()
 	# Names would pile on top of each other from far away.
 	for child in _houses.get_children():
@@ -134,9 +139,9 @@ func _pan_by_mouse(relative: Vector2) -> void:
 
 
 func _move_focus(step: Vector3) -> void:
-	_focus += step
-	_focus.x = clampf(_focus.x, _from.x, _to.x)
-	_focus.z = clampf(_focus.z, _from.y, _to.y)
+	_target_focus += step
+	_target_focus.x = clampf(_target_focus.x, _from.x, _to.x)
+	_target_focus.z = clampf(_target_focus.z, _from.y, _to.y)
 
 
 func _place_camera() -> void:
@@ -158,6 +163,7 @@ func _enter() -> void:
 	_distance = start_distance
 	_target_distance = start_distance
 	_focus = Vector3(clampf(layout.plot_centre(_occupied - 1).x / 2.0, _from.x, _to.x), 0.0, 0.0)
+	_target_focus = _focus
 	_place_camera()
 	_camera.make_current()
 	_overlay.visible = true
