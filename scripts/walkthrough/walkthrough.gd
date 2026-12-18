@@ -35,10 +35,13 @@ static var fov_choice := DEFAULT_FOV
 ## Where money and gifts won on a walk go.
 @export var client_path: NodePath = ^"../ClientMode"
 @export_group("Rewards")
-## Seconds before the mailbox has post again, and before a pool win pays again.
+## Seconds before the post can hold money again, and before a pool win pays again.
 @export var mail_seconds: float = 600.0
 @export var pool_pay_seconds: float = 300.0
 @export var pool_prize: int = 150
+## How often fresh post holds money or a parcel.
+@export var money_chance: float = 0.35
+@export var gift_chance: float = 0.12
 @export_group("Body")
 @export var eye_height: float = 1.62
 ## How close to a wall the middle of you can get.
@@ -87,11 +90,8 @@ var _things := WalkInteractions.new()
 ## The walker's size: 1, or 0.5 for a tiny walk after the TINYPLAYER code.
 var _size := 1.0
 var _used := {}
+var _mail := Mail.new()
 var _modal: Control
-var _seated := false
-var _stand_at := Vector2.ZERO
-var _seat_height := 0.0
-var _resting := false
 
 var _camera := Camera3D.new()
 var _overlay := CanvasLayer.new()
@@ -155,8 +155,10 @@ func _input(event: InputEvent) -> void:
 	if _modal != null:
 		if event is InputEventKey:
 			get_viewport().set_input_as_handled()
+			# E also puts a letter away, the way it opened the box.
 			if event.is_pressed() and not event.is_echo() \
-					and (event.is_action(&"cancel") or event.is_action(&"toggle_walkthrough")):
+					and (event.is_action(&"cancel") or event.is_action(&"toggle_walkthrough")
+					or (_modal is LetterView and event.is_action(&"interact"))):
 				close_modal()
 		return
 	for action in PASS_THROUGH:
@@ -174,7 +176,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if not _active or _modal != null or _resting:
+	if not _active or _modal != null:
 		return
 	delta = minf(delta, 0.05)
 	_walk(delta)
@@ -194,10 +196,6 @@ func _walk(delta: float) -> void:
 	var forward := Vector2(-sin(_yaw), -cos(_yaw))
 	var right := Vector2(cos(_yaw), -sin(_yaw))
 	var wish := (right * input.x + forward * input.y).limit_length(1.0) * speed * _size
-	if _seated:
-		if wish == Vector2.ZERO:
-			return
-		_stand()
 	_velocity = _velocity.lerp(wish, 1.0 - exp(-acceleration * delta))
 	var before := _position
 	_move(_velocity * delta)
@@ -225,7 +223,7 @@ func _move(step: Vector2) -> void:
 
 func _place_camera() -> void:
 	var bob := sin(_bob) * bob_height * clampf(_velocity.length() / walk_speed, 0.0, 1.5)
-	var height := _seat_height + 0.7 * _size if _seated else (eye_height + bob) * _size
+	var height := (eye_height + bob) * _size
 	_camera.position = Vector3(_position.x, _ground + height, _position.y)
 	_camera.rotation = Vector3(_pitch, _yaw, 0.0)
 
@@ -253,7 +251,7 @@ func _aim() -> int:
 func _show_prompt() -> void:
 	_aimed = _aim()
 	_used = {}
-	if _aimed == 0 and not _seated:
+	if _aimed == 0:
 		var origin := _camera.global_position
 		var direction := -_camera.global_basis.z
 		_used = _things.aim(_floor, origin, direction)
@@ -265,9 +263,6 @@ func _show_prompt() -> void:
 	if Time.get_ticks_msec() / 1000.0 < _notice_until:
 		_prompt.text = _notice
 		return
-	if _seated:
-		_prompt.text = "Move to stand up"
-		return
 	if _aimed == 0:
 		_prompt.text = "" if _used.is_empty() \
 				else "%s to %s the %s" % [_key_of(&"interact"), _used.verb, _used.name]
@@ -278,7 +273,7 @@ func _show_prompt() -> void:
 
 ## E or a click on whatever is in the middle of the view.
 func _use() -> void:
-	if _busy or _resting:
+	if _busy:
 		return
 	if _aimed == 0:
 		if not _used.is_empty():
@@ -342,66 +337,35 @@ func close_modal() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-## Sits down at a spot, eyes at a chair's height, facing the way the seat does.
-func sit(at: Vector2, seat: float, facing: float) -> void:
-	_stand_at = _position
-	_position = at
-	_seat_height = seat
-	_yaw = facing
-	_pitch = 0.0
-	_velocity = Vector2.ZERO
-	_seated = true
-	_place_camera()
-
-
-func _stand() -> void:
-	_seated = false
-	_position = _stand_at
-
-
-## A short nap behind closed eyes.
-func sleep() -> void:
-	_resting = true
-	await _fade_to(1.0)
-	await get_tree().create_timer(2.2).timeout
-	await _fade_to(0.0)
-	_resting = false
-	tell("Zzz...  you feel rested.")
-
-
-## The telescope: a close look for a few seconds.
-func stargaze() -> void:
-	tell("So that is what the neighbors are up to.")
-	var tween := create_tween()
-	tween.tween_property(_camera, ^"fov", 18.0, 0.6)
-	tween.tween_interval(2.5)
-	tween.tween_property(_camera, ^"fov", fov_choice, 0.6)
-
-
-## The mailbox: money, now and then a free item, sometimes only junk.
+## The mailbox: always something to read, now and then with money or a parcel inside.
 func check_mail(at: Vector3) -> void:
 	var client := get_node_or_null(client_path) as ClientMode
 	if client == null:
 		return
-	if not client.ready_again(&"mail", mail_seconds):
-		tell("Nothing new yet. Try again later.")
-		return
-	var roll := randf()
-	var gift: ItemDef = client.gift_item() if roll < 0.18 else null
+	var letter := _mail.next_letter(client)
+	var gift: ItemDef = null
+	if client.ready_again(&"mail", mail_seconds):
+		var roll := randf()
+		if roll < gift_chance:
+			gift = client.gift_item()
+		elif roll < gift_chance + money_chance:
+			var money := randi_range(2, 12) * 10
+			client.earn(money)
+			letter["enclosed"] = money
 	if gift != null:
-		_things.celebrate(at)
-		tell("A parcel!")
-		open_modal(UnlockReveal.new(), func(reveal: UnlockReveal) -> void:
-				reveal.setup([gift], "A parcel for you!"))
-	elif roll < 0.65:
-		var money := randi_range(2, 12) * 10
-		client.earn(money)
-		_things.celebrate(at)
+		letter["gift"] = true
+	open_modal(LetterView.new(), func(view: LetterView) -> void:
+			view.setup(letter)
+			view.parcel_opened.connect(_open_parcel.bind(gift, at)))
+	_extra_sound(&"paper", at)
+	if letter.has("enclosed"):
 		_extra_sound(&"coins", at)
-		tell("A letter with %s inside!" % MoneyText.of(money))
-	else:
-		_extra_sound(&"sad", at)
-		tell(["Just junk mail.", "A flyer for gutter cleaning.", "Someone else's postcard."].pick_random())
+
+
+func _open_parcel(gift: ItemDef, at: Vector3) -> void:
+	_things.celebrate(at)
+	open_modal(UnlockReveal.new(), func(reveal: UnlockReveal) -> void:
+			reveal.setup([gift], "A parcel for you!"))
 
 
 func win_pool() -> void:
@@ -447,8 +411,6 @@ func _enter(spawn: Dictionary) -> void:
 	_bob = 0.0
 	_size = 0.5 if tiny_next else 1.0
 	tiny_next = false
-	_seated = false
-	_resting = false
 	_prompt.text = ""
 	_notice_until = 0.0
 	_story.text = "Floor 1"

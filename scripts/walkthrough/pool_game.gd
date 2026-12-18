@@ -197,7 +197,7 @@ func _end_turn() -> void:
 		if score[side] >= WIN_AT and not over:
 			over = true
 			_text = "You win!" if side == 0 else "The computer wins. Try again."
-			_play(&"fanfare" if side == 0 else &"sad")
+			_play(&"win" if side == 0 else &"lose")
 			if side == 0:
 				won.emit()
 	if over:

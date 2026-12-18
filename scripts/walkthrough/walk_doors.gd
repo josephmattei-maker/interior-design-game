@@ -45,8 +45,8 @@ var _rigs: Dictionary[int, Dictionary] = {}
 var _hidden: Array[MeshInstance3D] = []
 var _scenes: Dictionary[String, PackedScene] = {}
 var _player := AudioStreamPlayer3D.new()
-var _open_sound := BuildFeedback.tone(300.0, 170.0, 0.22, 0.7)
-var _shut_sound := BuildFeedback.tone(190.0, 80.0, 0.16, 0.55)
+var _open_sound := Sfx.stream(&"door_open")
+var _shut_sound := Sfx.stream(&"door_close")
 
 
 func _ready() -> void:

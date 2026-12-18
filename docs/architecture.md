@@ -605,14 +605,15 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
 - **How to test it:** In Godot's Project Manager choose Import and pick `C:\Users\josep\interior-design-game\project.godot`. Press F5. You should see the blue-grey gradient and no errors in the bottom panel. Check Project > Project Settings > Input Map for the actions.
 - **How to change it by hand:** Open `data/background_gradient.tres` in Godot and edit the two colors.
 - **Watch out for:** The controls do nothing yet. Open the project from the repo folder, not the old OneDrive one.
-- Using things while walking: `scripts/walkthrough/interactions.gd` says which items can be used
-  and what each does (add an item id to `KINDS` to make it usable). Sounds are recipes in `sfx.gd`
-  and tunes are note strings in `songs.gd`, so there are no sound files. The piano menu and the pool
-  game are screens the walkthrough shows while it holds the keys back from the house. Walking never
-  changes the house: anything moved or switched is put back when you leave.
+- Using things while walking: only the piano, pool table, mailbox, lamps and fireplaces
+  (`KINDS` in `scripts/walkthrough/interactions.gd`). Walking never changes the house.
+- Sounds and piano pieces are `.wav` files in `assets/audio/walk`, made by
+  `assets/audio/make_sounds.py` (needs numpy). Edit the script and run it again to change them.
+- The mailbox always has a letter. In a client's house it is mostly their post; at home it is
+  thank-you notes from finished clients. Letters are data in `data/mail_book.tres`.
 - The gazebo is solid only at its rails and posts, so you can walk in through its open side.
-- The mailbox pays money or a free item, and beating the computer at pool pays a prize; both have a
-  wait between payouts, kept in the progress file.
+- Fresh post sometimes holds money or a parcel, and beating the computer at pool pays a prize; both
+  have a wait between payouts, kept in the progress file.
 - Shop items open from level 2 (`data` numbers in `progression_rules.gd`). Locked things are left
   out of the build menu and show as a padlock in the shop. A client's promised item is revealed
   right after hand-in (`scripts/ui/unlock_reveal.gd`).

@@ -109,7 +109,7 @@ func _show_item() -> void:
 	var tween := create_tween().set_parallel().set_ease(Tween.EASE_OUT)
 	tween.tween_property(_picture, ^"scale", Vector2.ONE, 0.8).set_trans(Tween.TRANS_ELASTIC)
 	tween.tween_property(_picture, ^"rotation", 0.0, 0.6).set_trans(Tween.TRANS_BACK)
-	_player.stream = Sfx.stream(&"fanfare")
+	_player.stream = Sfx.stream(&"reveal")
 	_player.play()
 
 
