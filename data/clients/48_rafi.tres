@@ -73,7 +73,7 @@ count = 2
 [resource]
 script = ExtResource("2_4l4te")
 id = &"client_48"
-order = 48
+order = 142
 display_name = "Rafi, the magician"
 emoji_color = Color(0.3825, 0.7940503, 0.85, 1)
 story = "We're moving in next month, so there's no time to waste!

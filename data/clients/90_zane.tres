@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_omt8o"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_hlb6i"]
+
+[sub_resource type="Resource" id="Resource_omt8o"]
+script = ExtResource("1_omt8o")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_hlb6i"]
+script = ExtResource("1_omt8o")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_svtw3"]
+script = ExtResource("1_omt8o")
+text = "A dining room"
+kind = 4
+matches = PackedStringArray("dining")
+
+[sub_resource type="Resource" id="Resource_5ndr7"]
+script = ExtResource("1_omt8o")
+text = "A porch"
+kind = 4
+matches = PackedStringArray("porch")
+
+[sub_resource type="Resource" id="Resource_q7a22"]
+script = ExtResource("1_omt8o")
+text = "A study"
+kind = 4
+matches = PackedStringArray("study")
+
+[sub_resource type="Resource" id="Resource_ci3mx"]
+script = ExtResource("1_omt8o")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_41fn4"]
+script = ExtResource("1_omt8o")
+text = "Some garden"
+kind = 1
+matches = PackedStringArray("Garden")
+count = 3
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_omt8o")
+text = "4 pieces from the Farmhouse collection"
+kind = 6
+matches = PackedStringArray("Farmhouse")
+count = 4
+
+[resource]
+script = ExtResource("2_hlb6i")
+id = &"client_90"
+order = 60
+display_name = "Zane, the radio host"
+emoji_color = Color(0.662, 0.723, 0.784, 1)
+story = "My whole moodboard is Farmhouse. Show me."
+budget = 22900
+needs = Array[ExtResource("1_omt8o")]([SubResource("Resource_omt8o"), SubResource("Resource_hlb6i"), SubResource("Resource_svtw3"), SubResource("Resource_5ndr7"), SubResource("Resource_q7a22"), SubResource("Resource_ci3mx")])
+wishes = Array[ExtResource("1_omt8o")]([SubResource("Resource_set"), SubResource("Resource_41fn4")])
+reactions = PackedStringArray("It will do. Thank you.", "This is lovely, thank you!", "Better than I imagined!")
+unlocks = Array[StringName]([&"timber_chaise"])
+min_plots = 3

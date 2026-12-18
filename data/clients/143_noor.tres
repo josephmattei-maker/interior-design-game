@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_8r4v8"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_dbj03"]
+
+[sub_resource type="Resource" id="Resource_8r4v8"]
+script = ExtResource("1_8r4v8")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_dbj03"]
+script = ExtResource("1_8r4v8")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_qfedk"]
+script = ExtResource("1_8r4v8")
+text = "A kitchen"
+kind = 4
+matches = PackedStringArray("kitchen")
+
+[sub_resource type="Resource" id="Resource_a706d"]
+script = ExtResource("1_8r4v8")
+text = "A porch"
+kind = 4
+matches = PackedStringArray("porch")
+
+[sub_resource type="Resource" id="Resource_vgqj2"]
+script = ExtResource("1_8r4v8")
+text = "A living room"
+kind = 4
+matches = PackedStringArray("living")
+
+[sub_resource type="Resource" id="Resource_ny4dw"]
+script = ExtResource("1_8r4v8")
+text = "A dining room"
+kind = 4
+matches = PackedStringArray("dining")
+
+[sub_resource type="Resource" id="Resource_pasga"]
+script = ExtResource("1_8r4v8")
+text = "A study"
+kind = 4
+matches = PackedStringArray("study")
+
+[sub_resource type="Resource" id="Resource_v52ph"]
+script = ExtResource("1_8r4v8")
+text = "A games room"
+kind = 4
+matches = PackedStringArray("games")
+
+[sub_resource type="Resource" id="Resource_6k3xh"]
+script = ExtResource("1_8r4v8")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_1w8yq"]
+script = ExtResource("1_8r4v8")
+text = "Some plants"
+kind = 1
+matches = PackedStringArray("Plants")
+count = 4
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_8r4v8")
+text = "7 pieces from the Colonial collection"
+kind = 6
+matches = PackedStringArray("Colonial")
+count = 7
+
+[resource]
+script = ExtResource("2_dbj03")
+id = &"client_143"
+order = 140
+display_name = "Noor, the ranger"
+emoji_color = Color(0.483, 0.690, 0.427, 1)
+story = "I've saved for this. It has to be Colonial."
+budget = 118300
+needs = Array[ExtResource("1_8r4v8")]([SubResource("Resource_8r4v8"), SubResource("Resource_dbj03"), SubResource("Resource_qfedk"), SubResource("Resource_a706d"), SubResource("Resource_vgqj2"), SubResource("Resource_ny4dw"), SubResource("Resource_pasga"), SubResource("Resource_v52ph"), SubResource("Resource_6k3xh")])
+wishes = Array[ExtResource("1_8r4v8")]([SubResource("Resource_set"), SubResource("Resource_1w8yq")])
+reactions = PackedStringArray("It will do. Thank you.", "This is lovely, thank you!", "Better than I imagined!")
+unlocks = Array[StringName]([&"riviera_island"])
+min_plots = 6

@@ -73,7 +73,7 @@ count = 4
 [resource]
 script = ExtResource("2_o1v8s")
 id = &"client_45"
-order = 45
+order = 133
 display_name = "Noor, the surgeon"
 emoji_color = Color(0.3825, 0.85, 0.50855356, 1)
 story = "I've found the spot and I'd love a home to match.

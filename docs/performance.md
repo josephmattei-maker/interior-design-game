@@ -38,7 +38,8 @@ The processor was fine (about 2 ms a frame). The graphics card was the limit.
 - `scripts/lot/foliage.gd` has one `plant` function that splits plants into 32 m squares, so
   squares out of view are skipped. `scenery.gd`, `plot_trees.gd` and `street.gd` use it. The same
   plants stand in the same places. Triangles went from about 11.4 million to 2.7 million.
-- `project.godot` uses Vulkan on Windows.
+- `project.godot` used Vulkan on Windows. **Changed back on 2026-12-18:** with 8x edge smoothing
+  plus bounced light, Vulkan drew a black background on your card, so it uses D3D12 again.
 - `graphics_options.gd`: Ultra now uses 2x edge smoothing (with SMAA), and the same shadow map
   and shadow blur as High. It keeps its bounced light, fog, reflections and corner shading.
 - `house_view.gd` and `wall_view_rules.gd`: walls are only rebuilt when a turn changes which
@@ -63,8 +64,7 @@ The processor was fine (about 2 ms a frame). The graphics card was the limit.
 - **Ultra** has very slightly harder edges and shadow edges. I could not see it side by side.
 - **Memory** is about the same. Draw calls went up a little (about 1,360 to 1,540), which your
   processor has plenty of room for.
-- **Vulkan** looked identical in screenshots. To go back, set `rendering_device/driver.windows`
-  to `"d3d12"` in `project.godot`.
+- **D3D12** is 1 to 2 ms slower than Vulkan was, and does not go black with 8x edge smoothing.
 - **Epic** was left alone. It is the "screenshot" setting and will not hold 60 on this card.
 - With screen sync set to **V-Sync**, a frame that takes just over 16.7 ms drops to 30 fps.
   **Adaptive** or **Off** avoids that.

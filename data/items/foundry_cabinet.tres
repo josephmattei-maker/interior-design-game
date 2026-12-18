@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"foundry_cabinet"
+display_name = "Foundry display cabinet"
+category = "Furniture"
+footprint = Vector2i(3, 1)
+size = Vector3(0.950, 1.798, 0.456)
+placement_type = 0
+price = 515
+material_sound = 0
+model_path = "res://assets/models/foundry_cabinet.glb"
+picture_path = "res://assets/thumbnails/foundry_cabinet.png"
+collection = "Foundry"
+level = 22

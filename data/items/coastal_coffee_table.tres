@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"coastal_coffee_table"
+display_name = "Coastal coffee table"
+category = "Furniture"
+footprint = Vector2i(3, 2)
+size = Vector3(1.100, 0.527, 0.600)
+placement_type = 0
+price = 200
+material_sound = 0
+room_type_tags = Array[StringName]([&"living_room"])
+model_path = "res://assets/models/coastal_coffee_table.glb"
+picture_path = "res://assets/thumbnails/coastal_coffee_table.png"
+collection = "Coastal"
+level = 12

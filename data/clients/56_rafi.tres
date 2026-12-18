@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" uid="uid://col2ch7xlieyp" path="res://scripts/client/client_brief.gd" id="1"]
+[ext_resource type="Script" uid="uid://3h4e3ulsgskk" path="res://scripts/client/client_wish.gd" id="2"]
+
+[sub_resource type="Resource" id="needs0"]
+script = ExtResource("2")
+text = "A kitchen"
+kind = 4
+matches = PackedStringArray("kitchen")
+
+[sub_resource type="Resource" id="needs1"]
+script = ExtResource("2")
+text = "A stove, fridge and sink"
+matches = PackedStringArray("stove", "fridge", "kitchen_sink")
+count = 3
+
+[sub_resource type="Resource" id="needs2"]
+script = ExtResource("2")
+text = "3 counters or islands"
+matches = PackedStringArray("counter", "corner_counter", "island", "bar_counter")
+count = 3
+
+[sub_resource type="Resource" id="needs3"]
+script = ExtResource("2")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="needs4"]
+script = ExtResource("2")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="needs5"]
+script = ExtResource("2")
+text = "3 bar stools"
+matches = PackedStringArray("bar_stool")
+count = 3
+
+[sub_resource type="Resource" id="wishes0"]
+script = ExtResource("2")
+text = "Tiled floors"
+kind = 2
+matches = PackedStringArray("floor_tile", "floor_hex", "floor_black_white", "floor_terrazzo", "floor_slate")
+count = 100
+
+[sub_resource type="Resource" id="wishes1"]
+script = ExtResource("2")
+text = "Kitchen tools on the counters"
+matches = PackedStringArray("cooking_pots", "knife_block", "stand_mixer", "coffee_machine", "cutting_board", "toaster", "kettle")
+count = 4
+
+[sub_resource type="Resource" id="wishes2"]
+script = ExtResource("2")
+text = "A herb box"
+matches = PackedStringArray("herb_planter")
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("2")
+text = "3 pieces from the Bubble collection"
+kind = 6
+matches = PackedStringArray("Bubble")
+count = 3
+
+[resource]
+script = ExtResource("1")
+id = &"client_56"
+order = 9
+display_name = "Rafi, the translator"
+emoji_color = Color(0.493, 0.469, 0.446, 1)
+story = "I saw the Bubble catalog and I can't stop thinking about it."
+budget = 16600
+needs = Array[ExtResource("2")]([SubResource("needs0"), SubResource("needs1"), SubResource("needs2"), SubResource("needs3"), SubResource("needs4"), SubResource("needs5")])
+wishes = Array[ExtResource("2")]([SubResource("Resource_set"), SubResource("wishes0")])
+reactions = PackedStringArray("Good bones. I can cook here.", "Magnifico. Come for dinner.", "The finest kitchen I have ever stood in!")
+unlocks = Array[StringName]([&"scandi_desk"])

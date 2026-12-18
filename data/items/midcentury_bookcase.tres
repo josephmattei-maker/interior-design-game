@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"midcentury_bookcase"
+display_name = "Teak bookcase"
+category = "Furniture"
+footprint = Vector2i(3, 1)
+size = Vector3(1.115, 1.912, 0.340)
+placement_type = 0
+price = 335
+material_sound = 0
+model_path = "res://assets/models/midcentury_bookcase.glb"
+picture_path = "res://assets/thumbnails/midcentury_bookcase.png"
+collection = "Teak"
+level = 16

@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_bxkfv"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_inmos"]
+
+[sub_resource type="Resource" id="Resource_bxkfv"]
+script = ExtResource("1_bxkfv")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_inmos"]
+script = ExtResource("1_bxkfv")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_e5863"]
+script = ExtResource("1_bxkfv")
+text = "A games room"
+kind = 4
+matches = PackedStringArray("games")
+
+[sub_resource type="Resource" id="Resource_ym4dn"]
+script = ExtResource("1_bxkfv")
+text = "A study"
+kind = 4
+matches = PackedStringArray("study")
+
+[sub_resource type="Resource" id="Resource_25ber"]
+script = ExtResource("1_bxkfv")
+text = "A porch"
+kind = 4
+matches = PackedStringArray("porch")
+
+[sub_resource type="Resource" id="Resource_gxxno"]
+script = ExtResource("1_bxkfv")
+text = "A living room"
+kind = 4
+matches = PackedStringArray("living")
+
+[sub_resource type="Resource" id="Resource_mm37h"]
+script = ExtResource("1_bxkfv")
+text = "A dining room"
+kind = 4
+matches = PackedStringArray("dining")
+
+[sub_resource type="Resource" id="Resource_11ita"]
+script = ExtResource("1_bxkfv")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_fic25"]
+script = ExtResource("1_bxkfv")
+text = "Some plants"
+kind = 1
+matches = PackedStringArray("Plants")
+count = 4
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_bxkfv")
+text = "6 pieces from the Timber collection"
+kind = 6
+matches = PackedStringArray("Timber")
+count = 6
+
+[resource]
+script = ExtResource("2_inmos")
+id = &"client_115"
+order = 98
+display_name = "Wes, the midwife"
+emoji_color = Color(0.427, 0.841, 0.784, 1)
+story = "The Timber look, in a home of my own."
+budget = 65300
+needs = Array[ExtResource("1_bxkfv")]([SubResource("Resource_bxkfv"), SubResource("Resource_inmos"), SubResource("Resource_e5863"), SubResource("Resource_ym4dn"), SubResource("Resource_25ber"), SubResource("Resource_gxxno"), SubResource("Resource_mm37h"), SubResource("Resource_11ita")])
+wishes = Array[ExtResource("1_bxkfv")]([SubResource("Resource_set"), SubResource("Resource_fic25")])
+reactions = PackedStringArray("That\'s a home.", "You listened. Thank you.", "I\'m speechless. In a good way!")
+unlocks = Array[StringName]([&"atelier_dining_table"])
+min_plots = 5

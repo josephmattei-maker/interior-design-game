@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"japandi_shelving"
+display_name = "Japandi low shelves"
+category = "Furniture"
+footprint = Vector2i(3, 1)
+size = Vector3(1.200, 0.860, 0.340)
+placement_type = 0
+price = 225
+material_sound = 0
+surfaces = Array[AABB]([AABB(-0.550, 0.900, -0.150, 1.100, 0.000, 0.300)])
+model_path = "res://assets/models/japandi_shelving.glb"
+picture_path = "res://assets/thumbnails/japandi_shelving.png"
+collection = "Japandi"
+level = 20

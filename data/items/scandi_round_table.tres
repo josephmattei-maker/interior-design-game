@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"scandi_round_table"
+display_name = "Scandi round table"
+category = "Furniture"
+footprint = Vector2i(3, 3)
+size = Vector3(1.100, 0.760, 1.100)
+placement_type = 0
+price = 300
+material_sound = 0
+room_type_tags = Array[StringName]([&"dining_room"])
+surfaces = Array[AABB]([AABB(-0.400, 0.760, -0.400, 0.800, 0.000, 0.800)])
+model_path = "res://assets/models/scandi_round_table.glb"
+picture_path = "res://assets/thumbnails/scandi_round_table.png"
+collection = "Scandi"
+level = 6

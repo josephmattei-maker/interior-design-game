@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"farmhouse_coffee_table"
+display_name = "Farmhouse coffee table"
+category = "Furniture"
+footprint = Vector2i(3, 2)
+size = Vector3(1.100, 0.510, 0.600)
+placement_type = 0
+price = 190
+material_sound = 0
+room_type_tags = Array[StringName]([&"living_room"])
+model_path = "res://assets/models/farmhouse_coffee_table.glb"
+picture_path = "res://assets/thumbnails/farmhouse_coffee_table.png"
+collection = "Farmhouse"
+level = 8

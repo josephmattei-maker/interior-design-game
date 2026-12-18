@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"colonial_vases"
+display_name = "Colonial vases"
+category = "Small props"
+footprint = Vector2i(1, 1)
+size = Vector3(0.322, 0.546, 0.224)
+placement_type = 8
+price = 60
+material_sound = 3
+model_path = "res://assets/models/colonial_vases.glb"
+picture_path = "res://assets/thumbnails/colonial_vases.png"
+collection = "Colonial"
+level = 28

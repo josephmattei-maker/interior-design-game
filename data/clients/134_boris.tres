@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_hu5w0"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_11tds"]
+
+[sub_resource type="Resource" id="Resource_hu5w0"]
+script = ExtResource("1_hu5w0")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_11tds"]
+script = ExtResource("1_hu5w0")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_miy0o"]
+script = ExtResource("1_hu5w0")
+text = "A porch"
+kind = 4
+matches = PackedStringArray("porch")
+
+[sub_resource type="Resource" id="Resource_d62sn"]
+script = ExtResource("1_hu5w0")
+text = "A games room"
+kind = 4
+matches = PackedStringArray("games")
+
+[sub_resource type="Resource" id="Resource_wv6t5"]
+script = ExtResource("1_hu5w0")
+text = "A dining room"
+kind = 4
+matches = PackedStringArray("dining")
+
+[sub_resource type="Resource" id="Resource_bgaa4"]
+script = ExtResource("1_hu5w0")
+text = "A living room"
+kind = 4
+matches = PackedStringArray("living")
+
+[sub_resource type="Resource" id="Resource_n7fhr"]
+script = ExtResource("1_hu5w0")
+text = "A kitchen"
+kind = 4
+matches = PackedStringArray("kitchen")
+
+[sub_resource type="Resource" id="Resource_swodv"]
+script = ExtResource("1_hu5w0")
+text = "A study"
+kind = 4
+matches = PackedStringArray("study")
+
+[sub_resource type="Resource" id="Resource_lucqj"]
+script = ExtResource("1_hu5w0")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_poha1"]
+script = ExtResource("1_hu5w0")
+text = "Some decor"
+kind = 1
+matches = PackedStringArray("Decor")
+count = 3
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_hu5w0")
+text = "7 pieces from the Foundry collection"
+kind = 6
+matches = PackedStringArray("Foundry")
+count = 7
+
+[resource]
+script = ExtResource("2_11tds")
+id = &"client_134"
+order = 126
+display_name = "Boris, the luthier"
+emoji_color = Color(0.549, 0.554, 0.559, 1)
+story = "I saw the Foundry catalog and I can't stop thinking about it."
+budget = 89500
+max_floor_m2 = 126
+needs = Array[ExtResource("1_hu5w0")]([SubResource("Resource_hu5w0"), SubResource("Resource_11tds"), SubResource("Resource_miy0o"), SubResource("Resource_d62sn"), SubResource("Resource_wv6t5"), SubResource("Resource_bgaa4"), SubResource("Resource_n7fhr"), SubResource("Resource_swodv"), SubResource("Resource_lucqj")])
+wishes = Array[ExtResource("1_hu5w0")]([SubResource("Resource_set"), SubResource("Resource_poha1")])
+reactions = PackedStringArray("That\'s a home.", "You listened. Thank you.", "I\'m speechless. In a good way!")
+unlocks = Array[StringName]([&"atelier_chandelier"])
+min_plots = 6

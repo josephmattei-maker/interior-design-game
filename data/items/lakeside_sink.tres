@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"lakeside_sink"
+display_name = "Lakeside kitchen sink"
+category = "Kitchen"
+footprint = Vector2i(2, 2)
+size = Vector3(0.800, 1.221, 0.674)
+placement_type = 0
+price = 320
+material_sound = 0
+room_type_tags = Array[StringName]([&"kitchen"])
+model_path = "res://assets/models/lakeside_sink.glb"
+picture_path = "res://assets/thumbnails/lakeside_sink.png"
+collection = "Lakeside"
+level = 3

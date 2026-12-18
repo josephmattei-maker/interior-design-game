@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_4asis"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_sexrn"]
+
+[sub_resource type="Resource" id="Resource_4asis"]
+script = ExtResource("1_4asis")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_sexrn"]
+script = ExtResource("1_4asis")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_1btd2"]
+script = ExtResource("1_4asis")
+text = "A living room"
+kind = 4
+matches = PackedStringArray("living")
+
+[sub_resource type="Resource" id="Resource_kpxwe"]
+script = ExtResource("1_4asis")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_lpcsy"]
+script = ExtResource("1_4asis")
+text = "Some garden"
+kind = 1
+matches = PackedStringArray("Garden")
+count = 4
+
+[sub_resource type="Resource" id="Resource_u1vko"]
+script = ExtResource("1_4asis")
+text = "Some lighting"
+kind = 1
+matches = PackedStringArray("Lighting")
+count = 2
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_4asis")
+text = "3 pieces from the Scandi collection"
+kind = 6
+matches = PackedStringArray("Scandi")
+count = 3
+
+[resource]
+script = ExtResource("2_sexrn")
+id = &"client_62"
+order = 18
+display_name = "Hattie, the watchmaker"
+emoji_color = Color(0.606, 0.404, 0.671, 1)
+story = "I saw the Scandi catalog and I can't stop thinking about it."
+budget = 7600
+needs = Array[ExtResource("1_4asis")]([SubResource("Resource_4asis"), SubResource("Resource_sexrn"), SubResource("Resource_1btd2"), SubResource("Resource_kpxwe")])
+wishes = Array[ExtResource("1_4asis")]([SubResource("Resource_set"), SubResource("Resource_lpcsy")])
+reactions = PackedStringArray("That\'s a home.", "You listened. Thank you.", "I\'m speechless. In a good way!")
+unlocks = Array[StringName]([&"farmhouse_chandelier"])
+min_plots = 3

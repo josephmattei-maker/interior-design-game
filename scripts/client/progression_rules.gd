@@ -9,7 +9,7 @@ extends Resource
 @export var repeat_share: float = 0.2
 ## Total experience to reach level n is this times (n - 1) squared.
 @export var xp_scale: float = 40.0
-@export var max_level: int = 30
+@export var max_level: int = 50
 ## Shop items start opening at this level: those costing item_base_cost or less. Each level after
 ## raises the cost an item may have by item_growth.
 @export var first_item_level: int = 2

@@ -43,7 +43,7 @@ count = 3
 [resource]
 script = ExtResource("2_53stw")
 id = &"client_10"
-order = 10
+order = 28
 display_name = "Elio, the chemist"
 emoji_color = Color(0.3825, 0.8290873, 0.85, 1)
 story = "Make it feel like mine, please. I trust you.

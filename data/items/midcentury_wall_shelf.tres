@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"midcentury_wall_shelf"
+display_name = "Teak wall shelves"
+category = "Decor"
+footprint = Vector2i(3, 1)
+size = Vector3(0.950, 0.605, 0.195)
+placement_type = 1
+price = 105
+material_sound = 0
+mount_height = 1.25
+model_path = "res://assets/models/midcentury_wall_shelf.glb"
+picture_path = "res://assets/thumbnails/midcentury_wall_shelf.png"
+collection = "Teak"
+level = 16

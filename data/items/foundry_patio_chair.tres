@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"foundry_patio_chair"
+display_name = "Foundry garden chair"
+category = "Outdoor"
+footprint = Vector2i(2, 2)
+size = Vector3(0.660, 0.848, 0.585)
+placement_type = 0
+price = 155
+material_sound = 0
+outdoor = true
+model_path = "res://assets/models/foundry_patio_chair.glb"
+picture_path = "res://assets/thumbnails/foundry_patio_chair.png"
+collection = "Foundry"
+level = 22

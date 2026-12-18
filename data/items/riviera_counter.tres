@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"riviera_counter"
+display_name = "Riviera kitchen counter"
+category = "Kitchen"
+footprint = Vector2i(2, 2)
+size = Vector3(0.800, 0.910, 0.687)
+placement_type = 0
+price = 365
+material_sound = 0
+room_type_tags = Array[StringName]([&"kitchen"])
+surfaces = Array[AABB]([AABB(-0.360, 0.910, -0.250, 0.720, 0.000, 0.500)])
+model_path = "res://assets/models/riviera_counter.glb"
+picture_path = "res://assets/thumbnails/riviera_counter.png"
+collection = "Riviera"
+level = 31

@@ -61,7 +61,7 @@ count = 4
 [resource]
 script = ExtResource("2_04j1m")
 id = &"client_24"
-order = 24
+order = 70
 display_name = "Soren, the mechanic"
 emoji_color = Color(0.85, 0.6295275, 0.3825, 1)
 story = "We're moving in next month, so there's no time to waste!

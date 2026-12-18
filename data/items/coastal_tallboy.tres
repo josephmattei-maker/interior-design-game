@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"coastal_tallboy"
+display_name = "Coastal tall chest"
+category = "Bedroom"
+footprint = Vector2i(2, 1)
+size = Vector3(0.700, 1.361, 0.537)
+placement_type = 0
+price = 350
+material_sound = 0
+room_type_tags = Array[StringName]([&"bedroom"])
+surfaces = Array[AABB]([AABB(-0.290, 1.350, -0.190, 0.580, 0.000, 0.380)])
+model_path = "res://assets/models/coastal_tallboy.glb"
+picture_path = "res://assets/thumbnails/coastal_tallboy.png"
+collection = "Coastal"
+level = 12

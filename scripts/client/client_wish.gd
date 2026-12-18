@@ -2,12 +2,12 @@
 class_name ClientWish
 extends Resource
 
-enum Kind { ITEMS, CATEGORY, FLOOR_STYLE, WALL_STYLE, ROOMS, STOREYS }
+enum Kind { ITEMS, CATEGORY, FLOOR_STYLE, WALL_STYLE, ROOMS, STOREYS, COLLECTION }
 
 @export var text: String
 @export var kind: Kind = Kind.ITEMS
 ## Item ids, a category name, the start of style ids, or a room type, depending on the kind.
-## STOREYS needs none: count is how many floors with rooms the house must have.
+## COLLECTION takes a furniture collection's name. STOREYS needs none: count is how many floors with rooms the house must have.
 @export var matches: PackedStringArray
 @export var count: int = 1
 
@@ -25,6 +25,10 @@ func have(data: HouseData, rooms: Array[Dictionary]) -> int:
 				for object: PlacedObject in story.objects.values():
 					var item := Catalog.get_item(object.item_id)
 					found += 1 if item != null and matches.has(item.category) else 0
+			Kind.COLLECTION:
+				for object: PlacedObject in story.objects.values():
+					var piece := Catalog.get_item(object.item_id)
+					found += 1 if piece != null and matches.has(piece.collection) else 0
 			Kind.FLOOR_STYLE:
 				for tile: HouseTile in story.tiles.values():
 					found += 1 if _starts(tile.floor_style) else 0
@@ -58,6 +62,8 @@ func hint(book: RoomRules) -> String:
 			return "Any of: " + _names(matches, 6)
 		Kind.CATEGORY:
 			return "Anything from the %s tab." % " or ".join(matches)
+		Kind.COLLECTION:
+			return "Anything from the %s collection. Choose it in the list above the furniture." % matches[0]
 		Kind.FLOOR_STYLE:
 			return "Lay a matching floor in a room."
 		Kind.WALL_STYLE:

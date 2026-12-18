@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"lookout_garden_lantern"
+display_name = "Lookout garden lantern"
+category = "Garden"
+footprint = Vector2i(1, 1)
+size = Vector3(0.252, 0.778, 0.252)
+placement_type = 0
+price = 75
+material_sound = 2
+outdoor = true
+light_energy = 0.90
+light_offset = Vector3(0.00, 0.70, 0.00)
+model_path = "res://assets/models/lookout_garden_lantern.glb"
+picture_path = "res://assets/thumbnails/lookout_garden_lantern.png"
+collection = "Lookout"
+level = 2

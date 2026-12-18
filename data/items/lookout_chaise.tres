@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"lookout_chaise"
+display_name = "Lookout chaise"
+category = "Furniture"
+footprint = Vector2i(2, 4)
+size = Vector3(0.820, 0.845, 1.650)
+placement_type = 0
+price = 380
+material_sound = 1
+room_type_tags = Array[StringName]([&"living_room"])
+model_path = "res://assets/models/lookout_chaise.glb"
+picture_path = "res://assets/thumbnails/lookout_chaise.png"
+collection = "Lookout"
+level = 2

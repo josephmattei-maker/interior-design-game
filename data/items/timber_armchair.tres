@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"timber_armchair"
+display_name = "Timber armchair"
+category = "Furniture"
+footprint = Vector2i(3, 3)
+size = Vector3(0.920, 0.880, 0.880)
+placement_type = 0
+price = 295
+material_sound = 1
+room_type_tags = Array[StringName]([&"living_room"])
+model_path = "res://assets/models/timber_armchair.glb"
+picture_path = "res://assets/thumbnails/timber_armchair.png"
+collection = "Timber"
+level = 14

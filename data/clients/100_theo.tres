@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_31e2g"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_nt1nw"]
+
+[sub_resource type="Resource" id="Resource_31e2g"]
+script = ExtResource("1_31e2g")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_nt1nw"]
+script = ExtResource("1_31e2g")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_gb1rc"]
+script = ExtResource("1_31e2g")
+text = "A dining room"
+kind = 4
+matches = PackedStringArray("dining")
+
+[sub_resource type="Resource" id="Resource_52n71"]
+script = ExtResource("1_31e2g")
+text = "A study"
+kind = 4
+matches = PackedStringArray("study")
+
+[sub_resource type="Resource" id="Resource_o4pa6"]
+script = ExtResource("1_31e2g")
+text = "A kitchen"
+kind = 4
+matches = PackedStringArray("kitchen")
+
+[sub_resource type="Resource" id="Resource_en8h0"]
+script = ExtResource("1_31e2g")
+text = "A porch"
+kind = 4
+matches = PackedStringArray("porch")
+
+[sub_resource type="Resource" id="Resource_wvytv"]
+script = ExtResource("1_31e2g")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_d5uvj"]
+script = ExtResource("1_31e2g")
+text = "Some small props"
+kind = 1
+matches = PackedStringArray("Small props")
+count = 3
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_31e2g")
+text = "5 pieces from the Farmhouse collection"
+kind = 6
+matches = PackedStringArray("Farmhouse")
+count = 5
+
+[resource]
+script = ExtResource("2_nt1nw")
+id = &"client_100"
+order = 75
+display_name = "Theo, the lighthouse keeper"
+emoji_color = Color(0.380, 0.770, 0.690, 1)
+story = "Build around the Farmhouse collection, please."
+budget = 36400
+needs = Array[ExtResource("1_31e2g")]([SubResource("Resource_31e2g"), SubResource("Resource_nt1nw"), SubResource("Resource_gb1rc"), SubResource("Resource_52n71"), SubResource("Resource_o4pa6"), SubResource("Resource_en8h0"), SubResource("Resource_wvytv")])
+wishes = Array[ExtResource("1_31e2g")]([SubResource("Resource_set"), SubResource("Resource_d5uvj")])
+reactions = PackedStringArray("Fine work.", "I\'m happy with this.", "Wow. Just wow.")
+unlocks = Array[StringName]([&"seventies_bed_double"])
+min_plots = 3

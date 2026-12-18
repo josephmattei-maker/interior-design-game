@@ -49,7 +49,7 @@ count = 4
 [resource]
 script = ExtResource("2_s6li6")
 id = &"client_13"
-order = 13
+order = 37
 display_name = "Hana, the dancer"
 emoji_color = Color(0.76170385, 0.85, 0.3825, 1)
 story = "Friends are always over, so it has to work for company.

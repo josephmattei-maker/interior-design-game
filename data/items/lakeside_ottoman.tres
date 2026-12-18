@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"lakeside_ottoman"
+display_name = "Lakeside ottoman"
+category = "Furniture"
+footprint = Vector2i(2, 2)
+size = Vector3(0.600, 0.445, 0.600)
+placement_type = 0
+price = 120
+material_sound = 1
+model_path = "res://assets/models/lakeside_ottoman.glb"
+picture_path = "res://assets/thumbnails/lakeside_ottoman.png"
+collection = "Lakeside"
+level = 3

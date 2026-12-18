@@ -43,7 +43,7 @@ count = 3
 [resource]
 script = ExtResource("2_dnfuq")
 id = &"client_9"
-order = 9
+order = 25
 display_name = "Dev, the farmer"
 emoji_color = Color(0.44101936, 0.3825, 0.85, 1)
 story = "Work has been wild. I want somewhere calm to come back to.

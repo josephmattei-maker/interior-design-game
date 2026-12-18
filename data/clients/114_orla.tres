@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_6ycat"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_djawf"]
+
+[sub_resource type="Resource" id="Resource_6ycat"]
+script = ExtResource("1_6ycat")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_djawf"]
+script = ExtResource("1_6ycat")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_uuc0k"]
+script = ExtResource("1_6ycat")
+text = "A living room"
+kind = 4
+matches = PackedStringArray("living")
+
+[sub_resource type="Resource" id="Resource_cd6gl"]
+script = ExtResource("1_6ycat")
+text = "A kitchen"
+kind = 4
+matches = PackedStringArray("kitchen")
+
+[sub_resource type="Resource" id="Resource_dpufo"]
+script = ExtResource("1_6ycat")
+text = "A dining room"
+kind = 4
+matches = PackedStringArray("dining")
+
+[sub_resource type="Resource" id="Resource_ay4xe"]
+script = ExtResource("1_6ycat")
+text = "A study"
+kind = 4
+matches = PackedStringArray("study")
+
+[sub_resource type="Resource" id="Resource_fvbgl"]
+script = ExtResource("1_6ycat")
+text = "A porch"
+kind = 4
+matches = PackedStringArray("porch")
+
+[sub_resource type="Resource" id="Resource_00i77"]
+script = ExtResource("1_6ycat")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_y70tu"]
+script = ExtResource("1_6ycat")
+text = "Some small props"
+kind = 1
+matches = PackedStringArray("Small props")
+count = 3
+
+[sub_resource type="Resource" id="Resource_a0ods"]
+script = ExtResource("1_6ycat")
+text = "Some garden"
+kind = 1
+matches = PackedStringArray("Garden")
+count = 4
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_6ycat")
+text = "6 pieces from the Timber collection"
+kind = 6
+matches = PackedStringArray("Timber")
+count = 6
+
+[resource]
+script = ExtResource("2_djawf")
+id = &"client_114"
+order = 96
+display_name = "Orla, the barista"
+emoji_color = Color(0.643, 0.460, 0.747, 1)
+story = "My whole moodboard is Timber. Show me."
+budget = 68200
+needs = Array[ExtResource("1_6ycat")]([SubResource("Resource_6ycat"), SubResource("Resource_djawf"), SubResource("Resource_uuc0k"), SubResource("Resource_cd6gl"), SubResource("Resource_dpufo"), SubResource("Resource_ay4xe"), SubResource("Resource_fvbgl"), SubResource("Resource_00i77")])
+wishes = Array[ExtResource("1_6ycat")]([SubResource("Resource_set"), SubResource("Resource_y70tu")])
+reactions = PackedStringArray("It will do. Thank you.", "This is lovely, thank you!", "Better than I imagined!")
+unlocks = Array[StringName]([&"japandi_chaise"])
+min_plots = 5

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"shaker_dressing_table"
+display_name = "Shaker dressing table"
+category = "Bedroom"
+footprint = Vector2i(3, 2)
+size = Vector3(1.542, 1.390, 1.542)
+placement_type = 0
+price = 365
+material_sound = 0
+room_type_tags = Array[StringName]([&"bedroom"])
+model_path = "res://assets/models/shaker_dressing_table.glb"
+picture_path = "res://assets/thumbnails/shaker_dressing_table.png"
+collection = "Shaker"
+level = 10

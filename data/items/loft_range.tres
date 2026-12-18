@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"loft_range"
+display_name = "Penthouse cooker"
+category = "Kitchen"
+footprint = Vector2i(2, 2)
+size = Vector3(0.800, 0.928, 0.676)
+placement_type = 0
+price = 755
+material_sound = 2
+room_type_tags = Array[StringName]([&"kitchen"])
+model_path = "res://assets/models/loft_range.glb"
+picture_path = "res://assets/thumbnails/loft_range.png"
+collection = "Penthouse"
+level = 34

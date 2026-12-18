@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_fc405"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_rc5xr"]
+
+[sub_resource type="Resource" id="Resource_fc405"]
+script = ExtResource("1_fc405")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_rc5xr"]
+script = ExtResource("1_fc405")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_go1js"]
+script = ExtResource("1_fc405")
+text = "A kitchen"
+kind = 4
+matches = PackedStringArray("kitchen")
+
+[sub_resource type="Resource" id="Resource_bxfti"]
+script = ExtResource("1_fc405")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_6xaih"]
+script = ExtResource("1_fc405")
+text = "Some garden"
+kind = 1
+matches = PackedStringArray("Garden")
+count = 3
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_fc405")
+text = "4 pieces from the Farmhouse collection"
+kind = 6
+matches = PackedStringArray("Farmhouse")
+count = 4
+
+[resource]
+script = ExtResource("2_rc5xr")
+id = &"client_71"
+order = 32
+display_name = "Ursa, the ferry pilot"
+emoji_color = Color(0.540, 0.540, 0.540, 1)
+story = "I've saved for this. It has to be Farmhouse."
+budget = 10800
+needs = Array[ExtResource("1_fc405")]([SubResource("Resource_fc405"), SubResource("Resource_rc5xr"), SubResource("Resource_go1js"), SubResource("Resource_bxfti")])
+wishes = Array[ExtResource("1_fc405")]([SubResource("Resource_set"), SubResource("Resource_6xaih")])
+reactions = PackedStringArray("It will do. Thank you.", "This is lovely, thank you!", "Better than I imagined!")
+unlocks = Array[StringName]([&"shaker_island"])
+min_plots = 2

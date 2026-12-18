@@ -73,7 +73,7 @@ count = 2
 [resource]
 script = ExtResource("2_5wamf")
 id = &"client_37"
-order = 37
+order = 109
 display_name = "Freya, the DJ"
 emoji_color = Color(0.42544794, 0.85, 0.3825, 1)
 story = "I know what I like, and I'd like to see it all in one place.

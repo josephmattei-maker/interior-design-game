@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"japandi_table_lamp"
+display_name = "Japandi table lamp"
+category = "Lighting"
+footprint = Vector2i(1, 1)
+size = Vector3(0.294, 0.481, 0.294)
+placement_type = 8
+price = 90
+material_sound = 3
+light_energy = 0.90
+light_offset = Vector3(0.00, 0.38, 0.00)
+model_path = "res://assets/models/japandi_table_lamp.glb"
+picture_path = "res://assets/thumbnails/japandi_table_lamp.png"
+collection = "Japandi"
+level = 20

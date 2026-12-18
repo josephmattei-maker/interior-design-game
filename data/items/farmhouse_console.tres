@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"farmhouse_console"
+display_name = "Farmhouse console table"
+category = "Furniture"
+footprint = Vector2i(4, 1)
+size = Vector3(1.300, 0.820, 0.400)
+placement_type = 0
+price = 220
+material_sound = 0
+surfaces = Array[AABB]([AABB(-0.600, 0.820, -0.150, 1.200, 0.000, 0.300)])
+model_path = "res://assets/models/farmhouse_console.glb"
+picture_path = "res://assets/thumbnails/farmhouse_console.png"
+collection = "Farmhouse"
+level = 8

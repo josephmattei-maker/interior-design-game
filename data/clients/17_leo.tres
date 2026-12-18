@@ -42,7 +42,7 @@ count = 2
 [resource]
 script = ExtResource("2_vr647")
 id = &"client_17"
-order = 17
+order = 49
 display_name = "Leo, the nurse"
 emoji_color = Color(0.3825, 0.85, 0.6603793, 1)
 story = "I know what I like, and I'd like to see it all in one place.

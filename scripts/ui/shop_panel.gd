@@ -3,6 +3,10 @@
 class_name ShopPanel
 extends PanelContainer
 
+## Rows and padlocks built at once, however big the catalog grows.
+const ROW_LIMIT := 80
+const LOCK_LIMIT := 12
+
 const LOCK_ICON := preload("res://assets/icons/lock.svg")
 
 @export var client: ClientMode
@@ -116,18 +120,22 @@ func _fill() -> void:
 			if wanted.is_empty():
 				locked.append(item)
 		elif wanted.is_empty() or item.display_name.to_lower().contains(wanted):
-			_add_row(item)
+			if shown < ROW_LIMIT:
+				_add_row(item)
 			shown += 1
 		elif Catalog.has_tag(item, wanted):
 			by_tag.append(item)
 	# Items only a hidden tag finds come after those found by name.
 	for item in by_tag:
-		_add_row(item)
+		if shown < ROW_LIMIT:
+			_add_row(item)
 		shown += 1
 	if wanted.is_empty():
 		_add_locks(locked)
 	var open_seconds := client.progress.unlock_seconds_left()
 	_count.text = "%d items for sale. Basics are free from the start. Level up to open more." % shown
+	if shown > ROW_LIMIT:
+		_count.text = "%d items for sale, the cheapest %d shown. Search to find the rest." % [shown, ROW_LIMIT]
 	if shown == 0 and not locked.is_empty():
 		_count.text = "Nothing to buy yet. Level up to open items."
 	if open_seconds > 0:
@@ -191,12 +199,29 @@ func _add_row(item: ItemDef) -> void:
 ## Locked things show only a padlock, with what opens it underneath. Client rewards are among them.
 func _add_locks(by_level: Array[ItemDef]) -> void:
 	var notes: Array[Array] = []
+	# The next few to open are enough.
+	# A collection shows as one padlock, not one for each of its pieces.
+	var listed: Dictionary[String, bool] = {}
+	by_level.sort_custom(func(a: ItemDef, b: ItemDef) -> bool:
+			return client.item_level(a) < client.item_level(b))
 	for item in by_level:
-		notes.append(["Level %d" % client.item_level(item), "Opens at level %d." % client.item_level(item)])
+		if notes.size() >= LOCK_LIMIT:
+			break
+		var at := client.item_level(item)
+		if item.collection.is_empty():
+			notes.append(["Level %d" % at, "Opens at level %d." % at])
+		elif not listed.has(item.collection):
+			listed[item.collection] = true
+			notes.append(["%s\nLevel %d" % [item.collection, at],
+					"The %s collection opens at level %d." % [item.collection, at]])
 	var rewards := client.locked_items()
+	var gifts := 0
 	for id in rewards:
+		if gifts >= LOCK_LIMIT / 2:
+			break
 		var item := Catalog.get_item(id)
 		if item != null and (_category.is_empty() or item.category == _category):
+			gifts += 1
 			notes.append(["Gift", "Make %s happy to unlock this." % rewards[id]])
 	if notes.is_empty():
 		return

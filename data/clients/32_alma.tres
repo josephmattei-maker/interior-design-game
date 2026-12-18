@@ -67,7 +67,7 @@ count = 4
 [resource]
 script = ExtResource("2_djawf")
 id = &"client_32"
-order = 32
+order = 94
 display_name = "Alma, the florist"
 emoji_color = Color(0.3825, 0.85, 0.75006306, 1)
 story = "Work has been wild. I want somewhere calm to come back to.

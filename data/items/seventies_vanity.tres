@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"seventies_vanity"
+display_name = "Seventies washstand"
+category = "Bathroom"
+footprint = Vector2i(3, 2)
+size = Vector3(0.990, 1.124, 0.571)
+placement_type = 0
+price = 415
+material_sound = 3
+room_type_tags = Array[StringName]([&"bathroom"])
+model_path = "res://assets/models/seventies_vanity.glb"
+picture_path = "res://assets/thumbnails/seventies_vanity.png"
+collection = "Seventies"
+level = 18

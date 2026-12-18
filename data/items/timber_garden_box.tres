@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"timber_garden_box"
+display_name = "Timber flower box"
+category = "Garden"
+footprint = Vector2i(3, 1)
+size = Vector3(1.106, 0.632, 0.447)
+placement_type = 0
+price = 85
+material_sound = 0
+outdoor = true
+model_path = "res://assets/models/timber_garden_box.glb"
+picture_path = "res://assets/thumbnails/timber_garden_box.png"
+collection = "Timber"
+level = 14

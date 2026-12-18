@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_g8ykx"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_w0an5"]
+
+[sub_resource type="Resource" id="Resource_g8ykx"]
+script = ExtResource("1_g8ykx")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_w0an5"]
+script = ExtResource("1_g8ykx")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_o7qqt"]
+script = ExtResource("1_g8ykx")
+text = "A porch"
+kind = 4
+matches = PackedStringArray("porch")
+
+[sub_resource type="Resource" id="Resource_6ghph"]
+script = ExtResource("1_g8ykx")
+text = "A dining room"
+kind = 4
+matches = PackedStringArray("dining")
+
+[sub_resource type="Resource" id="Resource_kr4j7"]
+script = ExtResource("1_g8ykx")
+text = "A study"
+kind = 4
+matches = PackedStringArray("study")
+
+[sub_resource type="Resource" id="Resource_010t8"]
+script = ExtResource("1_g8ykx")
+text = "A living room"
+kind = 4
+matches = PackedStringArray("living")
+
+[sub_resource type="Resource" id="Resource_qwbsl"]
+script = ExtResource("1_g8ykx")
+text = "A games room"
+kind = 4
+matches = PackedStringArray("games")
+
+[sub_resource type="Resource" id="Resource_cjsdp"]
+script = ExtResource("1_g8ykx")
+text = "A kitchen"
+kind = 4
+matches = PackedStringArray("kitchen")
+
+[sub_resource type="Resource" id="Resource_c0bmv"]
+script = ExtResource("1_g8ykx")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_0ghra"]
+script = ExtResource("1_g8ykx")
+text = "Some plants"
+kind = 1
+matches = PackedStringArray("Plants")
+count = 3
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_g8ykx")
+text = "7 pieces from the Riviera collection"
+kind = 6
+matches = PackedStringArray("Riviera")
+count = 7
+
+[resource]
+script = ExtResource("2_w0an5")
+id = &"client_149"
+order = 149
+display_name = "Emil, the translator"
+emoji_color = Color(0.596, 0.624, 0.653, 1)
+story = "I've saved for this. It has to be Riviera."
+budget = 166800
+needs = Array[ExtResource("1_g8ykx")]([SubResource("Resource_g8ykx"), SubResource("Resource_w0an5"), SubResource("Resource_o7qqt"), SubResource("Resource_6ghph"), SubResource("Resource_kr4j7"), SubResource("Resource_010t8"), SubResource("Resource_qwbsl"), SubResource("Resource_cjsdp"), SubResource("Resource_c0bmv")])
+wishes = Array[ExtResource("1_g8ykx")]([SubResource("Resource_set"), SubResource("Resource_0ghra")])
+reactions = PackedStringArray("It will do. Thank you.", "This is lovely, thank you!", "Better than I imagined!")
+unlocks = Array[StringName]([&"loft_cabinet"])
+min_plots = 6

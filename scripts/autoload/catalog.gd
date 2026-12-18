@@ -6,6 +6,7 @@ const ITEMS_DIR := "res://data/items/"
 const TAGS := preload("res://data/item_tags.tres")
 
 var _items: Array[ItemDef] = []
+var _by_id: Dictionary[StringName, ItemDef] = {}
 
 
 func _ready() -> void:
@@ -14,10 +15,7 @@ func _ready() -> void:
 
 ## The item with this id, or null.
 func get_item(id: StringName) -> ItemDef:
-	for item in _items:
-		if item.id == id:
-			return item
-	return null
+	return _by_id.get(id)
 
 
 ## True if a hidden search tag of the item contains the text, for example "plant" for a cactus.
@@ -39,15 +37,14 @@ func _load_items() -> void:
 	# ResourceLoader (not DirAccess) so the list is also correct in exported builds.
 	var files := ResourceLoader.list_directory(ITEMS_DIR)
 	files.sort()
-	var seen_ids: Dictionary[StringName, bool] = {}
 	for file in files:
 		if not file.ends_with(".tres"):
 			continue
 		var item := load(ITEMS_DIR + file) as ItemDef
 		if item == null:
 			push_warning("Catalog: %s is not an ItemDef, skipped." % file)
-		elif item.id.is_empty() or seen_ids.has(item.id):
+		elif item.id.is_empty() or _by_id.has(item.id):
 			push_warning("Catalog: %s has an empty or repeated id, skipped." % file)
 		else:
-			seen_ids[item.id] = true
+			_by_id[item.id] = item
 			_items.append(item)

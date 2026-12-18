@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"shaker_dining_chair"
+display_name = "Shaker dining chair"
+category = "Furniture"
+footprint = Vector2i(2, 2)
+size = Vector3(0.947, 0.945, 0.947)
+placement_type = 0
+price = 120
+material_sound = 0
+room_type_tags = Array[StringName]([&"dining_room"])
+model_path = "res://assets/models/shaker_dining_chair.glb"
+picture_path = "res://assets/thumbnails/shaker_dining_chair.png"
+collection = "Shaker"
+level = 10

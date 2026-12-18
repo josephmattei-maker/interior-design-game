@@ -61,7 +61,7 @@ count = 2
 [resource]
 script = ExtResource("2_jk1so")
 id = &"client_29"
-order = 29
+order = 85
 display_name = "Xavi, the sailor"
 emoji_color = Color(0.633635, 0.85, 0.3825, 1)
 story = "I know what I like, and I'd like to see it all in one place.

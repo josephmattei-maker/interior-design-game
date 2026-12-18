@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_q56yb"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_80ua6"]
+
+[sub_resource type="Resource" id="Resource_q56yb"]
+script = ExtResource("1_q56yb")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_80ua6"]
+script = ExtResource("1_q56yb")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_508di"]
+script = ExtResource("1_q56yb")
+text = "A porch"
+kind = 4
+matches = PackedStringArray("porch")
+
+[sub_resource type="Resource" id="Resource_8v3mn"]
+script = ExtResource("1_q56yb")
+text = "A study"
+kind = 4
+matches = PackedStringArray("study")
+
+[sub_resource type="Resource" id="Resource_lgtax"]
+script = ExtResource("1_q56yb")
+text = "A kitchen"
+kind = 4
+matches = PackedStringArray("kitchen")
+
+[sub_resource type="Resource" id="Resource_cp852"]
+script = ExtResource("1_q56yb")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_ui65m"]
+script = ExtResource("1_q56yb")
+text = "Some decor"
+kind = 1
+matches = PackedStringArray("Decor")
+count = 3
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_q56yb")
+text = "4 pieces from the Scandi collection"
+kind = 6
+matches = PackedStringArray("Scandi")
+count = 4
+
+[resource]
+script = ExtResource("2_80ua6")
+id = &"client_85"
+order = 53
+display_name = "Pia, the brewer"
+emoji_color = Color(0.803, 0.700, 0.596, 1)
+story = "The Scandi look, in a home of my own."
+budget = 19000
+max_floor_m2 = 54
+needs = Array[ExtResource("1_q56yb")]([SubResource("Resource_q56yb"), SubResource("Resource_80ua6"), SubResource("Resource_508di"), SubResource("Resource_8v3mn"), SubResource("Resource_lgtax"), SubResource("Resource_cp852")])
+wishes = Array[ExtResource("1_q56yb")]([SubResource("Resource_set"), SubResource("Resource_ui65m")])
+reactions = PackedStringArray("It will do. Thank you.", "This is lovely, thank you!", "Better than I imagined!")
+unlocks = Array[StringName]([&"midcentury_floor_lamp"])
+min_plots = 3

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"seventies_wardrobe"
+display_name = "Seventies wardrobe"
+category = "Bedroom"
+footprint = Vector2i(3, 2)
+size = Vector3(1.262, 2.050, 0.660)
+placement_type = 0
+price = 600
+material_sound = 0
+room_type_tags = Array[StringName]([&"bedroom"])
+model_path = "res://assets/models/seventies_wardrobe.glb"
+picture_path = "res://assets/thumbnails/seventies_wardrobe.png"
+collection = "Seventies"
+level = 18

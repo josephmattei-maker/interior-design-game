@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_1cg0u"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_4l4te"]
+
+[sub_resource type="Resource" id="Resource_1cg0u"]
+script = ExtResource("1_1cg0u")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_4l4te"]
+script = ExtResource("1_1cg0u")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_2h0pp"]
+script = ExtResource("1_1cg0u")
+text = "A living room"
+kind = 4
+matches = PackedStringArray("living")
+
+[sub_resource type="Resource" id="Resource_cutmd"]
+script = ExtResource("1_1cg0u")
+text = "A games room"
+kind = 4
+matches = PackedStringArray("games")
+
+[sub_resource type="Resource" id="Resource_eiq2u"]
+script = ExtResource("1_1cg0u")
+text = "A porch"
+kind = 4
+matches = PackedStringArray("porch")
+
+[sub_resource type="Resource" id="Resource_3oxrv"]
+script = ExtResource("1_1cg0u")
+text = "A kitchen"
+kind = 4
+matches = PackedStringArray("kitchen")
+
+[sub_resource type="Resource" id="Resource_u84ji"]
+script = ExtResource("1_1cg0u")
+text = "A dining room"
+kind = 4
+matches = PackedStringArray("dining")
+
+[sub_resource type="Resource" id="Resource_f5stb"]
+script = ExtResource("1_1cg0u")
+text = "A study"
+kind = 4
+matches = PackedStringArray("study")
+
+[sub_resource type="Resource" id="Resource_nwt0i"]
+script = ExtResource("1_1cg0u")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_anchj"]
+script = ExtResource("1_1cg0u")
+text = "Some plants"
+kind = 1
+matches = PackedStringArray("Plants")
+count = 2
+
+[sub_resource type="Resource" id="Resource_joxsr"]
+script = ExtResource("1_1cg0u")
+text = "Some lighting"
+kind = 1
+matches = PackedStringArray("Lighting")
+count = 2
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_1cg0u")
+text = "7 pieces from the Colonial collection"
+kind = 6
+matches = PackedStringArray("Colonial")
+count = 7
+
+[resource]
+script = ExtResource("2_4l4te")
+id = &"client_146"
+order = 144
+display_name = "Jonas, the midwife"
+emoji_color = Color(0.775, 0.422, 0.540, 1)
+story = "I saw the Colonial catalog and I can't stop thinking about it."
+budget = 148500
+needs = Array[ExtResource("1_1cg0u")]([SubResource("Resource_1cg0u"), SubResource("Resource_4l4te"), SubResource("Resource_2h0pp"), SubResource("Resource_cutmd"), SubResource("Resource_eiq2u"), SubResource("Resource_3oxrv"), SubResource("Resource_u84ji"), SubResource("Resource_f5stb"), SubResource("Resource_nwt0i")])
+wishes = Array[ExtResource("1_1cg0u")]([SubResource("Resource_set"), SubResource("Resource_anchj")])
+reactions = PackedStringArray("Fine work.", "I\'m happy with this.", "Wow. Just wow.")
+unlocks = Array[StringName]([&"riviera_chandelier"])
+min_plots = 6

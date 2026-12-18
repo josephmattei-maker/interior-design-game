@@ -14,9 +14,24 @@ enum MaterialSound { WOOD, FABRIC, METAL, CERAMIC, STONE }
 		"Pets and kids", "Garden", "Outdoor",
 		"Alternative rooms")
 var category: String = "Furniture"
-@export var thumbnail: Texture2D
+@export var thumbnail: Texture2D:
+	get:
+		# Collection pieces name their files, so a thousand of them are not all loaded at the start.
+		if thumbnail == null and not picture_path.is_empty():
+			thumbnail = load(picture_path)
+		return thumbnail
+@export_file("*.png") var picture_path := ""
 ## The 3D model that gets placed.
-@export var scene: PackedScene
+@export var scene: PackedScene:
+	get:
+		if scene == null and not model_path.is_empty():
+			scene = load(model_path)
+		return scene
+@export_file("*.glb") var model_path := ""
+## The furniture collection it belongs to, empty for the rest.
+@export var collection := ""
+## The player level its collection opens at, 0 for items that open by their price.
+@export var level: int = 0
 ## More looks of the same thing (trees). Where it is put decides which one, so it stays the same
 ## after saving and loading, and neighbours differ.
 @export var variants: Array[PackedScene] = []

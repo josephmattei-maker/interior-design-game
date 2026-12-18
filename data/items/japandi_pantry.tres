@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"japandi_pantry"
+display_name = "Japandi pantry cupboard"
+category = "Kitchen"
+footprint = Vector2i(2, 2)
+size = Vector3(0.820, 2.050, 0.629)
+placement_type = 0
+price = 475
+material_sound = 0
+room_type_tags = Array[StringName]([&"kitchen"])
+model_path = "res://assets/models/japandi_pantry.glb"
+picture_path = "res://assets/thumbnails/japandi_pantry.png"
+collection = "Japandi"
+level = 20

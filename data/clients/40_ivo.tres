@@ -73,7 +73,7 @@ count = 4
 [resource]
 script = ExtResource("2_p6xhu")
 id = &"client_40"
-order = 40
+order = 118
 display_name = "Ivo, the chemist"
 emoji_color = Color(0.5579327, 0.3825, 0.85, 1)
 story = "We're moving in next month, so there's no time to waste!

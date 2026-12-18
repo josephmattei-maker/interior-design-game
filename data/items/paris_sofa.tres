@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"paris_sofa"
+display_name = "Parisian sofa"
+category = "Furniture"
+footprint = Vector2i(5, 3)
+size = Vector3(1.970, 0.919, 0.886)
+placement_type = 0
+price = 1025
+material_sound = 1
+room_type_tags = Array[StringName]([&"living_room"])
+model_path = "res://assets/models/paris_sofa.glb"
+picture_path = "res://assets/thumbnails/paris_sofa.png"
+collection = "Parisian"
+level = 40

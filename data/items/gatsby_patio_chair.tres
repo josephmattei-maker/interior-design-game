@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"gatsby_patio_chair"
+display_name = "Gatsby garden chair"
+category = "Outdoor"
+footprint = Vector2i(2, 2)
+size = Vector3(0.660, 0.916, 0.590)
+placement_type = 0
+price = 220
+material_sound = 0
+outdoor = true
+model_path = "res://assets/models/gatsby_patio_chair.glb"
+picture_path = "res://assets/thumbnails/gatsby_patio_chair.png"
+collection = "Gatsby"
+level = 44

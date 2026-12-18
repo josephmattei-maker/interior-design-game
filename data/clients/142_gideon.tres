@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_5fgjs"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_se5fu"]
+
+[sub_resource type="Resource" id="Resource_5fgjs"]
+script = ExtResource("1_5fgjs")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_se5fu"]
+script = ExtResource("1_5fgjs")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_j580o"]
+script = ExtResource("1_5fgjs")
+text = "A dining room"
+kind = 4
+matches = PackedStringArray("dining")
+
+[sub_resource type="Resource" id="Resource_alixn"]
+script = ExtResource("1_5fgjs")
+text = "A study"
+kind = 4
+matches = PackedStringArray("study")
+
+[sub_resource type="Resource" id="Resource_wdwry"]
+script = ExtResource("1_5fgjs")
+text = "A kitchen"
+kind = 4
+matches = PackedStringArray("kitchen")
+
+[sub_resource type="Resource" id="Resource_v8tjv"]
+script = ExtResource("1_5fgjs")
+text = "A porch"
+kind = 4
+matches = PackedStringArray("porch")
+
+[sub_resource type="Resource" id="Resource_se62g"]
+script = ExtResource("1_5fgjs")
+text = "A games room"
+kind = 4
+matches = PackedStringArray("games")
+
+[sub_resource type="Resource" id="Resource_ftbq6"]
+script = ExtResource("1_5fgjs")
+text = "A living room"
+kind = 4
+matches = PackedStringArray("living")
+
+[sub_resource type="Resource" id="Resource_iwvu2"]
+script = ExtResource("1_5fgjs")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_aispe"]
+script = ExtResource("1_5fgjs")
+text = "Some decor"
+kind = 1
+matches = PackedStringArray("Decor")
+count = 3
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_5fgjs")
+text = "7 pieces from the Japandi collection"
+kind = 6
+matches = PackedStringArray("Japandi")
+count = 7
+
+[resource]
+script = ExtResource("2_se5fu")
+id = &"client_142"
+order = 138
+display_name = "Gideon, the botanist"
+emoji_color = Color(0.700, 0.780, 0.389, 1)
+story = "Build around the Japandi collection, please."
+budget = 109200
+needs = Array[ExtResource("1_5fgjs")]([SubResource("Resource_5fgjs"), SubResource("Resource_se5fu"), SubResource("Resource_j580o"), SubResource("Resource_alixn"), SubResource("Resource_wdwry"), SubResource("Resource_v8tjv"), SubResource("Resource_se62g"), SubResource("Resource_ftbq6"), SubResource("Resource_iwvu2")])
+wishes = Array[ExtResource("1_5fgjs")]([SubResource("Resource_set"), SubResource("Resource_aispe")])
+reactions = PackedStringArray("That\'s a home.", "You listened. Thank you.", "I\'m speechless. In a good way!")
+unlocks = Array[StringName]([&"loft_dressing_table"])
+min_plots = 6

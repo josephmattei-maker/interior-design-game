@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"foundry_office_chair"
+display_name = "Foundry desk chair"
+category = "Furniture"
+footprint = Vector2i(2, 2)
+size = Vector3(0.655, 1.018, 0.641)
+placement_type = 0
+price = 205
+material_sound = 1
+room_type_tags = Array[StringName]([&"office"])
+model_path = "res://assets/models/foundry_office_chair.glb"
+picture_path = "res://assets/thumbnails/foundry_office_chair.png"
+collection = "Foundry"
+level = 22

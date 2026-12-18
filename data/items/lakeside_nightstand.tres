@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"lakeside_nightstand"
+display_name = "Lakeside nightstand"
+category = "Bedroom"
+footprint = Vector2i(2, 1)
+size = Vector3(0.560, 0.595, 0.484)
+placement_type = 0
+price = 110
+material_sound = 0
+room_type_tags = Array[StringName]([&"bedroom"])
+surfaces = Array[AABB]([AABB(-0.220, 0.600, -0.170, 0.440, 0.000, 0.340)])
+model_path = "res://assets/models/lakeside_nightstand.glb"
+picture_path = "res://assets/thumbnails/lakeside_nightstand.png"
+collection = "Lakeside"
+level = 3

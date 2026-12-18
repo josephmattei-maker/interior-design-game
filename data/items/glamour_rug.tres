@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"glamour_rug"
+display_name = "Glamour rug"
+category = "Decor"
+footprint = Vector2i(6, 5)
+size = Vector3(2.300, 0.022, 1.600)
+placement_type = 0
+price = 270
+material_sound = 1
+flat = true
+model_path = "res://assets/models/glamour_rug.glb"
+picture_path = "res://assets/thumbnails/glamour_rug.png"
+collection = "Glamour"
+level = 48

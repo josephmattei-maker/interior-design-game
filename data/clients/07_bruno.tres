@@ -36,7 +36,7 @@ count = 3
 [resource]
 script = ExtResource("2_eic5v")
 id = &"client_7"
-order = 7
+order = 19
 display_name = "Bruno, the DJ"
 emoji_color = Color(0.3825, 0.5558573, 0.85, 1)
 story = "A fresh start, and I'm ready to enjoy it.

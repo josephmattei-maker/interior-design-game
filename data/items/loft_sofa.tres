@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"loft_sofa"
+display_name = "Penthouse sofa"
+category = "Furniture"
+footprint = Vector2i(5, 3)
+size = Vector3(1.960, 0.919, 0.900)
+placement_type = 0
+price = 900
+material_sound = 1
+room_type_tags = Array[StringName]([&"living_room"])
+model_path = "res://assets/models/loft_sofa.glb"
+picture_path = "res://assets/thumbnails/loft_sofa.png"
+collection = "Penthouse"
+level = 34

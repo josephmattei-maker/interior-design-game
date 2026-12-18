@@ -73,7 +73,7 @@ count = 4
 [resource]
 script = ExtResource("2_8dmq2")
 id = &"client_44"
-order = 44
+order = 130
 display_name = "Mateo, the cyclist"
 emoji_color = Color(0.3825, 0.85, 0.5789936, 1)
 story = "Friends are always over, so it has to work for company.

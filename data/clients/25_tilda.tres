@@ -54,7 +54,7 @@ count = 3
 [resource]
 script = ExtResource("2_nt1nw")
 id = &"client_25"
-order = 25
+order = 73
 display_name = "Tilda, the lawyer"
 emoji_color = Color(0.3825, 0.49341145, 0.85, 1)
 story = "I know what I like, and I'd like to see it all in one place.

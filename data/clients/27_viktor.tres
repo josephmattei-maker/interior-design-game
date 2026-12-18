@@ -61,7 +61,7 @@ count = 3
 [resource]
 script = ExtResource("2_i4ajh")
 id = &"client_27"
-order = 27
+order = 79
 display_name = "Viktor, the librarian"
 emoji_color = Color(0.53486925, 0.85, 0.3825, 1)
 story = "Make it feel like mine, please. I trust you.

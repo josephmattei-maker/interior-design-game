@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"parlour_cabinet"
+display_name = "Parlour display cabinet"
+category = "Furniture"
+footprint = Vector2i(3, 1)
+size = Vector3(1.010, 1.857, 0.469)
+placement_type = 0
+price = 690
+material_sound = 0
+model_path = "res://assets/models/parlour_cabinet.glb"
+picture_path = "res://assets/thumbnails/parlour_cabinet.png"
+collection = "Parlour"
+level = 37

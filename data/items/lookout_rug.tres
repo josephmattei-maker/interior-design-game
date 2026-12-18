@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"lookout_rug"
+display_name = "Lookout rug"
+category = "Decor"
+footprint = Vector2i(6, 5)
+size = Vector3(2.400, 0.016, 1.600)
+placement_type = 0
+price = 135
+material_sound = 1
+flat = true
+model_path = "res://assets/models/lookout_rug.glb"
+picture_path = "res://assets/thumbnails/lookout_rug.png"
+collection = "Lookout"
+level = 2

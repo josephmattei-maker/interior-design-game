@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"shaker_ottoman"
+display_name = "Shaker ottoman"
+category = "Furniture"
+footprint = Vector2i(2, 2)
+size = Vector3(1.145, 0.445, 1.145)
+placement_type = 0
+price = 130
+material_sound = 1
+model_path = "res://assets/models/shaker_ottoman.glb"
+picture_path = "res://assets/thumbnails/shaker_ottoman.png"
+collection = "Shaker"
+level = 10

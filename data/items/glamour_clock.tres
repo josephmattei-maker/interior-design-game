@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"glamour_clock"
+display_name = "Glamour wall clock"
+category = "Decor"
+footprint = Vector2i(2, 1)
+size = Vector3(0.696, 0.696, 0.078)
+placement_type = 1
+price = 110
+material_sound = 0
+mount_height = 1.55
+model_path = "res://assets/models/glamour_clock.glb"
+picture_path = "res://assets/thumbnails/glamour_clock.png"
+collection = "Glamour"
+level = 48

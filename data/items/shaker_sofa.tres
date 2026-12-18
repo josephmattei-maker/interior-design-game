@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"shaker_sofa"
+display_name = "Shaker sofa"
+category = "Furniture"
+footprint = Vector2i(5, 3)
+size = Vector3(2.835, 0.905, 2.835)
+placement_type = 0
+price = 680
+material_sound = 1
+room_type_tags = Array[StringName]([&"living_room"])
+model_path = "res://assets/models/shaker_sofa.glb"
+picture_path = "res://assets/thumbnails/shaker_sofa.png"
+collection = "Shaker"
+level = 10

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"gatsby_bed_double"
+display_name = "Gatsby double bed"
+category = "Bedroom"
+footprint = Vector2i(4, 6)
+size = Vector3(1.690, 1.135, 2.150)
+placement_type = 0
+price = 1090
+material_sound = 1
+room_type_tags = Array[StringName]([&"bedroom"])
+surfaces = Array[AABB]([AABB(-0.650, 0.550, -0.300, 1.300, 0.000, 1.200)])
+model_path = "res://assets/models/gatsby_bed_double.glb"
+picture_path = "res://assets/thumbnails/gatsby_bed_double.png"
+collection = "Gatsby"
+level = 44

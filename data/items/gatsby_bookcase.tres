@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"gatsby_bookcase"
+display_name = "Gatsby bookcase"
+category = "Furniture"
+footprint = Vector2i(3, 1)
+size = Vector3(1.100, 1.900, 0.340)
+placement_type = 0
+price = 495
+material_sound = 0
+model_path = "res://assets/models/gatsby_bookcase.glb"
+picture_path = "res://assets/thumbnails/gatsby_bookcase.png"
+collection = "Gatsby"
+level = 44

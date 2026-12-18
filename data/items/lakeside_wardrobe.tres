@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"lakeside_wardrobe"
+display_name = "Lakeside wardrobe"
+category = "Bedroom"
+footprint = Vector2i(3, 2)
+size = Vector3(1.310, 2.085, 0.662)
+placement_type = 0
+price = 520
+material_sound = 0
+room_type_tags = Array[StringName]([&"bedroom"])
+model_path = "res://assets/models/lakeside_wardrobe.glb"
+picture_path = "res://assets/thumbnails/lakeside_wardrobe.png"
+collection = "Lakeside"
+level = 3

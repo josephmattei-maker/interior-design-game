@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"paris_patio_table"
+display_name = "Parisian parasol table"
+category = "Outdoor"
+footprint = Vector2i(3, 3)
+size = Vector3(2.040, 2.260, 1.940)
+placement_type = 0
+price = 395
+material_sound = 0
+outdoor = true
+model_path = "res://assets/models/paris_patio_table.glb"
+picture_path = "res://assets/thumbnails/paris_patio_table.png"
+collection = "Parisian"
+level = 40

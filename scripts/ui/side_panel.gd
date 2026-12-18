@@ -13,6 +13,7 @@ const GROUPS: Dictionary[String, Array] = {
 }
 const STYLE_SHADER := preload("res://assets/shaders/swatch.gdshader")
 const ERASER_ICON := preload("res://assets/icons/eraser.svg")
+const ORIGINALS := "Originals"
 
 @export var controller: BuildController
 @export var house: HouseView
@@ -30,6 +31,8 @@ const ERASER_ICON := preload("res://assets/icons/eraser.svg")
 @export var hover_lift: float = 4.0
 @export var hover_scale: float = 1.05
 @export var hover_seconds: float = 0.12
+## Tiles made at a time; the rest come as you scroll, so a big category opens at once.
+@export var tile_batch: int = 60
 
 var _category := "Rooms"
 var _group := "Structure"
@@ -43,6 +46,12 @@ var _drag_picture: Control
 var _job: ClientBrief
 
 var _search := LineEdit.new()
+var _collections := OptionButton.new()
+var _scroll := ScrollContainer.new()
+# The collection shown: a name, "" for every one, or ORIGINALS.
+var _collection := ""
+# What still has no tile.
+var _waiting: Array[ItemDef] = []
 var _grid := GridContainer.new()
 var _palette := ColourPalette.new()
 var _roof_panel := RoofPanel.new()
@@ -78,13 +87,20 @@ func _ready() -> void:
 	_add_tabs(column)
 	_title.theme_type_variation = &"Heading"
 	column.add_child(_title)
+	_collections.focus_mode = Control.FOCUS_NONE
+	_collections.tooltip_text = "Show one furniture collection"
+	_collections.item_selected.connect(func(index: int) -> void:
+			_collection = _collections.get_item_metadata(index)
+			_fill())
+	column.add_child(_collections)
 	_example.text = "Show me an example house"
 	_example.focus_mode = Control.FOCUS_NONE
 	_example.pressed.connect(func() -> void:
 			example.build()
 			_example.visible = false)
 	column.add_child(_example)
-	var scroll := ScrollContainer.new()
+	var scroll := _scroll
+	scroll.get_v_scroll_bar().value_changed.connect(_on_scrolled)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	column.add_child(scroll)
@@ -366,23 +382,75 @@ func _fill() -> void:
 					by_tag.append(item)
 		items.append_array(by_tag)
 	var locked := client.locked_items()
-	for item in items:
-		# Locked things, and things for sale that cannot be afforded yet, stay out of the list.
-		if locked.has(item.id) or (client.is_for_sale(item) and not client.can_afford(item)):
-			continue
-		_add_tile(item, item.display_name, _picture(item))
-		if client.is_for_sale(item):
-			_tiles.back().offer(client.unlock_cost(item), true)
+	# Locked things, and things for sale that cannot be afforded yet, stay out of the list.
+	items = items.filter(func(item: ItemDef) -> bool:
+			return not locked.has(item.id) and (not client.is_for_sale(item) or client.can_afford(item)))
+	_offer_collections(items if wanted.is_empty() else [])
+	if wanted.is_empty() and _collections.visible and not _collection.is_empty():
+		var name_wanted := "" if _collection == ORIGINALS else _collection
+		items = items.filter(func(item: ItemDef) -> bool: return item.collection == name_wanted)
+	_waiting = _in_order(items)
+	_add_batch()
+	_scroll.scroll_vertical = 0
 	if _category == "Walls" and wanted.is_empty():
 		_add_tile(null, "Erase walls", _icon(ERASER_ICON))
 	_title.text = _category if colours else "%s  ·  %d" % [
-			_category if wanted.is_empty() else "Search results", _tiles.size()]
+			_category if wanted.is_empty() else "Search results", _tiles.size() + _waiting.size()]
 	_offer_example()
 	_note.text = ""
 	if _tiles.is_empty() and not colours:
 		_note.text = "Nothing matches." if not wanted.is_empty() \
 				else "Nothing here yet."
 	_fit_columns()
+
+
+# The plain pieces first, then each collection in the order they open.
+func _in_order(items: Array[ItemDef]) -> Array[ItemDef]:
+	var plain := items.filter(func(item: ItemDef) -> bool: return item.collection.is_empty())
+	var rest := items.filter(func(item: ItemDef) -> bool: return not item.collection.is_empty())
+	rest.sort_custom(func(a: ItemDef, b: ItemDef) -> bool:
+			return a.level < b.level if a.level != b.level else String(a.id) < String(b.id))
+	plain.append_array(rest)
+	return plain
+
+
+## Makes tiles for the next items still waiting.
+func _add_batch() -> void:
+	for item: ItemDef in _waiting.slice(0, tile_batch):
+		_add_tile(item, item.display_name, _picture(item))
+		if client.is_for_sale(item):
+			_tiles.back().offer(client.unlock_cost(item), true)
+	_waiting = _waiting.slice(tile_batch)
+
+
+func _on_scrolled(value: float) -> void:
+	var bar := _scroll.get_v_scroll_bar()
+	if not _waiting.is_empty() and value + bar.page > bar.max_value - 300.0:
+		_add_batch()
+
+
+# The list of collections that have something here. It hides when there is nothing to choose.
+func _offer_collections(items: Array[ItemDef]) -> void:
+	var found: Array[String] = []
+	for item in items:
+		if not item.collection.is_empty() and not found.has(item.collection):
+			found.append(item.collection)
+	_collections.visible = not found.is_empty()
+	if found.is_empty():
+		return
+	found.sort()
+	if not found.has(_collection) and _collection != ORIGINALS:
+		_collection = ""
+	_collections.clear()
+	for entry: Array in [["All collections", ""], [ORIGINALS, ORIGINALS]]:
+		_collections.add_item(entry[0])
+		_collections.set_item_metadata(_collections.item_count - 1, entry[1])
+	for name_found in found:
+		_collections.add_item(name_found)
+		_collections.set_item_metadata(_collections.item_count - 1, name_found)
+	for i in _collections.item_count:
+		if _collections.get_item_metadata(i) == _collection:
+			_collections.select(i)
 
 
 func _offer_example() -> void:
@@ -479,7 +547,11 @@ func _select(key: StringName) -> void:
 ## Shows the tab and tile of an item picked up with the eyedropper.
 func _show_item(id: StringName) -> void:
 	_selected = id
+	_collection = ""
 	_show_category(Catalog.get_item(id).category)
+	while not _waiting.is_empty() and not _tiles.any(
+			func(tile: ItemTile) -> bool: return _key_of(tile) == id):
+		_add_batch()
 
 
 func _drag_out(tile: ItemTile) -> void:

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"midcentury_media"
+display_name = "Teak media unit"
+category = "Furniture"
+footprint = Vector2i(5, 1)
+size = Vector3(1.840, 0.560, 0.486)
+placement_type = 0
+price = 390
+material_sound = 0
+room_type_tags = Array[StringName]([&"living_room"])
+surfaces = Array[AABB]([AABB(-0.850, 0.570, -0.170, 1.700, 0.000, 0.340)])
+model_path = "res://assets/models/midcentury_media.glb"
+picture_path = "res://assets/thumbnails/midcentury_media.png"
+collection = "Teak"
+level = 16

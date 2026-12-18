@@ -49,7 +49,7 @@ count = 3
 [resource]
 script = ExtResource("2_ik2od")
 id = &"client_16"
-order = 16
+order = 46
 display_name = "Kira, the teacher"
 emoji_color = Color(0.72704726, 0.3825, 0.85, 1)
 story = "A fresh start, and I'm ready to enjoy it.

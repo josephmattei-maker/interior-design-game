@@ -23,6 +23,8 @@ extends Resource
 @export var complete_bonus: int = 2
 ## Style points from all sets together never pass this.
 @export var max_points: int = 8
+## Pieces that complete a furniture collection, which has far more than a room can hold.
+@export var collection_size: int = 7
 
 
 ## The best room for every set that has shown up, as [{name, have, total, points}], fullest first.
@@ -31,6 +33,10 @@ func tally(data: HouseData, lot: LotSettings) -> Array[Dictionary]:
 	for set_name: String in sets:
 		for id: StringName in sets[set_name]:
 			owner_of[id] = set_name
+	# The big collections are sets too, without being listed.
+	for item: ItemDef in Catalog.all_items():
+		if not item.collection.is_empty():
+			owner_of[item.id] = item.collection
 	# room key -> set name -> item ids seen in that room.
 	var rooms: Dictionary[Vector3i, Dictionary] = {}
 	var half := lot.size_m() / 2.0
@@ -60,7 +66,8 @@ func tally(data: HouseData, lot: LotSettings) -> Array[Dictionary]:
 		var have := best[set_name]
 		if have < min_pieces:
 			continue
-		var total: int = sets[set_name].size()
+		var total: int = sets[set_name].size() if sets.has(set_name) else collection_size
+		have = mini(have, total)
 		var points := (have - 1) * points_per_piece + (complete_bonus if have >= total else 0)
 		result.append({"name": set_name, "have": have, "total": total, "points": points})
 	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.have > b.have)

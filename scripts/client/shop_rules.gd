@@ -19,7 +19,7 @@ extends Resource
 
 ## Whether an item can be used without buying it.
 func is_basic(item: ItemDef) -> bool:
-	if item.premium > 0:
+	if item.premium > 0 or item.level > 1:
 		return false
 	if item.placement_type in [ItemDef.PlacementType.ROOM, ItemDef.PlacementType.STYLE_FLOOR,
 			ItemDef.PlacementType.STYLE_WALL, ItemDef.PlacementType.LINE]:

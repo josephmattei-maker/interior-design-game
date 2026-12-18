@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"gatsby_wardrobe"
+display_name = "Gatsby wardrobe"
+category = "Bedroom"
+footprint = Vector2i(3, 2)
+size = Vector3(1.250, 2.050, 0.650)
+placement_type = 0
+price = 885
+material_sound = 0
+room_type_tags = Array[StringName]([&"bedroom"])
+model_path = "res://assets/models/gatsby_wardrobe.glb"
+picture_path = "res://assets/thumbnails/gatsby_wardrobe.png"
+collection = "Gatsby"
+level = 44

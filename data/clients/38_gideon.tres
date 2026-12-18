@@ -73,7 +73,7 @@ count = 4
 [resource]
 script = ExtResource("2_5w8ol")
 id = &"client_38"
-order = 38
+order = 112
 display_name = "Gideon, the gardener"
 emoji_color = Color(0.3825, 0.7680179, 0.85, 1)
 story = "I know what I like, and I'd like to see it all in one place.

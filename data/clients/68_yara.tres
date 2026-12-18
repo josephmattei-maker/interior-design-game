@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_7qbqt"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_dnfuq"]
+
+[sub_resource type="Resource" id="Resource_7qbqt"]
+script = ExtResource("1_7qbqt")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_dnfuq"]
+script = ExtResource("1_7qbqt")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_mu4q6"]
+script = ExtResource("1_7qbqt")
+text = "A kitchen"
+kind = 4
+matches = PackedStringArray("kitchen")
+
+[sub_resource type="Resource" id="Resource_245j1"]
+script = ExtResource("1_7qbqt")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_2bol6"]
+script = ExtResource("1_7qbqt")
+text = "Some decor"
+kind = 1
+matches = PackedStringArray("Decor")
+count = 3
+
+[sub_resource type="Resource" id="Resource_4exja"]
+script = ExtResource("1_7qbqt")
+text = "Some garden"
+kind = 1
+matches = PackedStringArray("Garden")
+count = 3
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_7qbqt")
+text = "3 pieces from the Scandi collection"
+kind = 6
+matches = PackedStringArray("Scandi")
+count = 3
+
+[resource]
+script = ExtResource("2_dnfuq")
+id = &"client_68"
+order = 27
+display_name = "Yara, the roofer"
+emoji_color = Color(0.718, 0.808, 0.427, 1)
+story = "I saw the Scandi catalog and I can't stop thinking about it."
+budget = 8800
+needs = Array[ExtResource("1_7qbqt")]([SubResource("Resource_7qbqt"), SubResource("Resource_dnfuq"), SubResource("Resource_mu4q6"), SubResource("Resource_245j1")])
+wishes = Array[ExtResource("1_7qbqt")]([SubResource("Resource_set"), SubResource("Resource_2bol6")])
+reactions = PackedStringArray("That\'s a home.", "You listened. Thank you.", "I\'m speechless. In a good way!")
+unlocks = Array[StringName]([&"farmhouse_desk"])
+min_plots = 2

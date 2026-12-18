@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"parlour_patio_chair"
+display_name = "Parlour garden chair"
+category = "Outdoor"
+footprint = Vector2i(2, 2)
+size = Vector3(0.660, 0.933, 0.627)
+placement_type = 0
+price = 210
+material_sound = 0
+outdoor = true
+model_path = "res://assets/models/parlour_patio_chair.glb"
+picture_path = "res://assets/thumbnails/parlour_patio_chair.png"
+collection = "Parlour"
+level = 37

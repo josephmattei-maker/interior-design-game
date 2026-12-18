@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"farmhouse_dressing_table"
+display_name = "Farmhouse dressing table"
+category = "Bedroom"
+footprint = Vector2i(3, 2)
+size = Vector3(1.070, 1.390, 0.535)
+placement_type = 0
+price = 345
+material_sound = 0
+room_type_tags = Array[StringName]([&"bedroom"])
+model_path = "res://assets/models/farmhouse_dressing_table.glb"
+picture_path = "res://assets/thumbnails/farmhouse_dressing_table.png"
+collection = "Farmhouse"
+level = 8

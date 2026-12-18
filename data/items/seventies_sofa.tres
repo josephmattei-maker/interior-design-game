@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"seventies_sofa"
+display_name = "Seventies sofa"
+category = "Furniture"
+footprint = Vector2i(5, 3)
+size = Vector3(2.140, 0.916, 0.927)
+placement_type = 0
+price = 715
+material_sound = 1
+room_type_tags = Array[StringName]([&"living_room"])
+model_path = "res://assets/models/seventies_sofa.glb"
+picture_path = "res://assets/thumbnails/seventies_sofa.png"
+collection = "Seventies"
+level = 18

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"paris_dining_chair"
+display_name = "Parisian dining chair"
+category = "Furniture"
+footprint = Vector2i(2, 2)
+size = Vector3(0.480, 0.957, 0.510)
+placement_type = 0
+price = 180
+material_sound = 0
+room_type_tags = Array[StringName]([&"dining_room"])
+model_path = "res://assets/models/paris_dining_chair.glb"
+picture_path = "res://assets/thumbnails/paris_dining_chair.png"
+collection = "Parisian"
+level = 40

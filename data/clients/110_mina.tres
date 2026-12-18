@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_mhxkv"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_ne65j"]
+
+[sub_resource type="Resource" id="Resource_mhxkv"]
+script = ExtResource("1_mhxkv")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_ne65j"]
+script = ExtResource("1_mhxkv")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_1o6ua"]
+script = ExtResource("1_mhxkv")
+text = "A dining room"
+kind = 4
+matches = PackedStringArray("dining")
+
+[sub_resource type="Resource" id="Resource_8dul4"]
+script = ExtResource("1_mhxkv")
+text = "A study"
+kind = 4
+matches = PackedStringArray("study")
+
+[sub_resource type="Resource" id="Resource_of1kv"]
+script = ExtResource("1_mhxkv")
+text = "A kitchen"
+kind = 4
+matches = PackedStringArray("kitchen")
+
+[sub_resource type="Resource" id="Resource_stajy"]
+script = ExtResource("1_mhxkv")
+text = "A living room"
+kind = 4
+matches = PackedStringArray("living")
+
+[sub_resource type="Resource" id="Resource_qxeur"]
+script = ExtResource("1_mhxkv")
+text = "A porch"
+kind = 4
+matches = PackedStringArray("porch")
+
+[sub_resource type="Resource" id="Resource_3gyme"]
+script = ExtResource("1_mhxkv")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_4o3a2"]
+script = ExtResource("1_mhxkv")
+text = "Some small props"
+kind = 1
+matches = PackedStringArray("Small props")
+count = 4
+
+[sub_resource type="Resource" id="Resource_6p2mq"]
+script = ExtResource("1_mhxkv")
+text = "Some plants"
+kind = 1
+matches = PackedStringArray("Plants")
+count = 4
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_mhxkv")
+text = "5 pieces from the Teak collection"
+kind = 6
+matches = PackedStringArray("Teak")
+count = 5
+
+[resource]
+script = ExtResource("2_ne65j")
+id = &"client_110"
+order = 90
+display_name = "Mina, the cheesemaker"
+emoji_color = Color(0.568, 0.817, 0.596, 1)
+story = "I saw the Teak catalog and I can't stop thinking about it."
+budget = 51300
+needs = Array[ExtResource("1_mhxkv")]([SubResource("Resource_mhxkv"), SubResource("Resource_ne65j"), SubResource("Resource_1o6ua"), SubResource("Resource_8dul4"), SubResource("Resource_of1kv"), SubResource("Resource_stajy"), SubResource("Resource_qxeur"), SubResource("Resource_3gyme")])
+wishes = Array[ExtResource("1_mhxkv")]([SubResource("Resource_set"), SubResource("Resource_4o3a2")])
+reactions = PackedStringArray("It will do. Thank you.", "This is lovely, thank you!", "Better than I imagined!")
+unlocks = Array[StringName]([&"seventies_chandelier"])
+min_plots = 5

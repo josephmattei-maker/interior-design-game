@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_1xu4t"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_wvqt8"]
+
+[sub_resource type="Resource" id="Resource_1xu4t"]
+script = ExtResource("1_1xu4t")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_wvqt8"]
+script = ExtResource("1_1xu4t")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_56tw5"]
+script = ExtResource("1_1xu4t")
+text = "A dining room"
+kind = 4
+matches = PackedStringArray("dining")
+
+[sub_resource type="Resource" id="Resource_6xmbv"]
+script = ExtResource("1_1xu4t")
+text = "A games room"
+kind = 4
+matches = PackedStringArray("games")
+
+[sub_resource type="Resource" id="Resource_mspda"]
+script = ExtResource("1_1xu4t")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_pdkyt"]
+script = ExtResource("1_1xu4t")
+text = "Some lighting"
+kind = 1
+matches = PackedStringArray("Lighting")
+count = 4
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_1xu4t")
+text = "4 pieces from the Scandi collection"
+kind = 6
+matches = PackedStringArray("Scandi")
+count = 4
+
+[resource]
+script = ExtResource("2_wvqt8")
+id = &"client_78"
+order = 42
+display_name = "Sasha, the puppeteer"
+emoji_color = Color(0.436, 0.385, 0.803, 1)
+story = "My whole moodboard is Scandi. Show me."
+budget = 15500
+needs = Array[ExtResource("1_1xu4t")]([SubResource("Resource_1xu4t"), SubResource("Resource_wvqt8"), SubResource("Resource_56tw5"), SubResource("Resource_6xmbv"), SubResource("Resource_mspda")])
+wishes = Array[ExtResource("1_1xu4t")]([SubResource("Resource_set"), SubResource("Resource_pdkyt")])
+reactions = PackedStringArray("Fine work.", "I\'m happy with this.", "Wow. Just wow.")
+unlocks = Array[StringName]([&"coastal_chaise"])
+min_plots = 3

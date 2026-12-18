@@ -60,7 +60,7 @@ matches = PackedStringArray("herb_planter")
 [resource]
 script = ExtResource("1")
 id = &"marco"
-order = 3
+order = 7
 display_name = "Marco, the chef"
 emoji_color = Color(0.75, 0.2, 0.2, 1)
 story = "I cook, therefore I am. Give me a serious kitchen, a place to feed my friends, and somewhere to collapse afterwards."

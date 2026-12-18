@@ -152,6 +152,9 @@ func _show_career() -> void:
 	_stat("Experience", "Top level reached" if next == 0 \
 			else "%d of %d to level %d" % [client.xp_in_level(), next, level + 1])
 	_stat("Clients completed", str(client.jobs_completed()))
+	var levels := client.collection_levels()
+	var opened := levels.values().filter(func(at: int) -> bool: return at <= level).size()
+	_stat("Furniture collections", "%d of %d open" % [opened, levels.size()])
 	_stat("Time played", "%d h %02d min" % [minutes / 60, minutes % 60] if minutes >= 60 \
 			else "%d min" % minutes)
 	_button("Back").pressed.connect(_show_home)

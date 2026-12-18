@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"foundry_armchair"
+display_name = "Foundry armchair"
+category = "Furniture"
+footprint = Vector2i(3, 3)
+size = Vector3(0.866, 0.851, 0.880)
+placement_type = 0
+price = 370
+material_sound = 1
+room_type_tags = Array[StringName]([&"living_room"])
+model_path = "res://assets/models/foundry_armchair.glb"
+picture_path = "res://assets/thumbnails/foundry_armchair.png"
+collection = "Foundry"
+level = 22

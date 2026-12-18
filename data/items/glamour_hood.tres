@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"glamour_hood"
+display_name = "Glamour range hood"
+category = "Kitchen"
+footprint = Vector2i(2, 2)
+size = Vector3(0.840, 0.750, 0.800)
+placement_type = 1
+price = 415
+material_sound = 2
+room_type_tags = Array[StringName]([&"kitchen"])
+mount_height = 1.65
+model_path = "res://assets/models/glamour_hood.glb"
+picture_path = "res://assets/thumbnails/glamour_hood.png"
+collection = "Glamour"
+level = 48

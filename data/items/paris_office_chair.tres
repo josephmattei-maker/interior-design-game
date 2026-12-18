@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"paris_office_chair"
+display_name = "Parisian desk chair"
+category = "Furniture"
+footprint = Vector2i(2, 2)
+size = Vector3(0.655, 1.089, 0.641)
+placement_type = 0
+price = 280
+material_sound = 1
+room_type_tags = Array[StringName]([&"office"])
+model_path = "res://assets/models/paris_office_chair.glb"
+picture_path = "res://assets/thumbnails/paris_office_chair.png"
+collection = "Parisian"
+level = 40

@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_pp8y4"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_eic5v"]
+
+[sub_resource type="Resource" id="Resource_pp8y4"]
+script = ExtResource("1_pp8y4")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_eic5v"]
+script = ExtResource("1_pp8y4")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_3nlm1"]
+script = ExtResource("1_pp8y4")
+text = "A living room"
+kind = 4
+matches = PackedStringArray("living")
+
+[sub_resource type="Resource" id="Resource_kgf4j"]
+script = ExtResource("1_pp8y4")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_kkcod"]
+script = ExtResource("1_pp8y4")
+text = "Some decor"
+kind = 1
+matches = PackedStringArray("Decor")
+count = 3
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_pp8y4")
+text = "3 pieces from the Bubble collection"
+kind = 6
+matches = PackedStringArray("Bubble")
+count = 3
+
+[resource]
+script = ExtResource("2_eic5v")
+id = &"client_63"
+order = 20
+display_name = "Orla, the printer"
+emoji_color = Color(0.389, 0.784, 0.709, 1)
+story = "A friend has Bubble pieces and now I want my own."
+budget = 6500
+needs = Array[ExtResource("1_pp8y4")]([SubResource("Resource_pp8y4"), SubResource("Resource_eic5v"), SubResource("Resource_3nlm1"), SubResource("Resource_kgf4j")])
+wishes = Array[ExtResource("1_pp8y4")]([SubResource("Resource_set"), SubResource("Resource_kkcod")])
+reactions = PackedStringArray("Fine work.", "I\'m happy with this.", "Wow. Just wow.")
+unlocks = Array[StringName]([&"shaker_sofa"])
+min_plots = 3

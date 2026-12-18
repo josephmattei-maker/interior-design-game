@@ -131,7 +131,7 @@ func xp_for_next_level() -> int:
 
 ## The level an item can be bought at.
 func item_level(item: ItemDef) -> int:
-	return progression.level_for_cost(shop.cost_of(item))
+	return maxi(item.level, progression.level_for_cost(shop.cost_of(item)))
 
 
 ## What the next plot of land costs.
@@ -360,6 +360,8 @@ func submit() -> void:
 				progress.give(id)
 	var reaction := handed_in.reactions[clampi(stars - 3, 0, handed_in.reactions.size() - 1)] \
 			if not handed_in.reactions.is_empty() else ""
+	for opened in _collections_opened(level_before, level()):
+		notes.append("Level up: the %s collection is now in the shop." % opened)
 	# The job is finished, so it closes: its house is kept and the free build house returns.
 	leave()
 	wallet_changed.emit(progress.money())
@@ -375,6 +377,24 @@ func submit() -> void:
 				won.append(item)
 		if not won.is_empty():
 			rewarded.emit(won)
+
+
+## The furniture collections and the level each opens at.
+func collection_levels() -> Dictionary[String, int]:
+	var found: Dictionary[String, int] = {}
+	for item: ItemDef in Catalog.all_items():
+		if not item.collection.is_empty():
+			found[item.collection] = item.level
+	return found
+
+
+func _collections_opened(before: int, after: int) -> Array[String]:
+	var levels := collection_levels()
+	var opened: Array[String] = []
+	for collection: String in levels:
+		if levels[collection] > before and levels[collection] <= after:
+			opened.append(collection)
+	return opened
 
 
 ## Money found or won outside of client work.

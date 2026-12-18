@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_j57tx"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_p554r"]
+
+[sub_resource type="Resource" id="Resource_j57tx"]
+script = ExtResource("1_j57tx")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_p554r"]
+script = ExtResource("1_j57tx")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_tb67t"]
+script = ExtResource("1_j57tx")
+text = "A dining room"
+kind = 4
+matches = PackedStringArray("dining")
+
+[sub_resource type="Resource" id="Resource_bg1pa"]
+script = ExtResource("1_j57tx")
+text = "A study"
+kind = 4
+matches = PackedStringArray("study")
+
+[sub_resource type="Resource" id="Resource_gurdu"]
+script = ExtResource("1_j57tx")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_c6pxv"]
+script = ExtResource("1_j57tx")
+text = "Some garden"
+kind = 1
+matches = PackedStringArray("Garden")
+count = 3
+
+[sub_resource type="Resource" id="Resource_xedpw"]
+script = ExtResource("1_j57tx")
+text = "Some lighting"
+kind = 1
+matches = PackedStringArray("Lighting")
+count = 3
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_j57tx")
+text = "4 pieces from the Bubble collection"
+kind = 6
+matches = PackedStringArray("Bubble")
+count = 4
+
+[resource]
+script = ExtResource("2_p554r")
+id = &"client_79"
+order = 44
+display_name = "Marlo, the cheesemaker"
+emoji_color = Color(0.690, 0.765, 0.841, 1)
+story = "The Bubble look, in a home of my own."
+budget = 15100
+needs = Array[ExtResource("1_j57tx")]([SubResource("Resource_j57tx"), SubResource("Resource_p554r"), SubResource("Resource_tb67t"), SubResource("Resource_bg1pa"), SubResource("Resource_gurdu")])
+wishes = Array[ExtResource("1_j57tx")]([SubResource("Resource_set"), SubResource("Resource_c6pxv")])
+reactions = PackedStringArray("That\'s a home.", "You listened. Thank you.", "I\'m speechless. In a good way!")
+unlocks = Array[StringName]([&"timber_dining_table"])
+min_plots = 3

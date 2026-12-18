@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"riviera_mirror"
+display_name = "Riviera mirror"
+category = "Bathroom"
+footprint = Vector2i(2, 1)
+size = Vector3(0.620, 0.897, 0.059)
+placement_type = 1
+price = 155
+material_sound = 3
+mount_height = 1.05
+model_path = "res://assets/models/riviera_mirror.glb"
+picture_path = "res://assets/thumbnails/riviera_mirror.png"
+collection = "Riviera"
+level = 31

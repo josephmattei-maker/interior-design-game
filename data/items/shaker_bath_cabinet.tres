@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"shaker_bath_cabinet"
+display_name = "Shaker linen cupboard"
+category = "Bathroom"
+footprint = Vector2i(2, 1)
+size = Vector3(1.025, 1.535, 1.025)
+placement_type = 0
+price = 230
+material_sound = 0
+room_type_tags = Array[StringName]([&"bathroom"])
+model_path = "res://assets/models/shaker_bath_cabinet.glb"
+picture_path = "res://assets/thumbnails/shaker_bath_cabinet.png"
+collection = "Shaker"
+level = 10

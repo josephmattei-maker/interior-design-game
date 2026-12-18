@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"gatsby_pendant"
+display_name = "Gatsby pendant light"
+category = "Lighting"
+footprint = Vector2i(2, 2)
+size = Vector3(0.550, 0.750, 0.550)
+placement_type = 9
+price = 205
+material_sound = 2
+mount_height = 2.03
+light_energy = 2.00
+light_offset = Vector3(0.00, 0.12, 0.00)
+model_path = "res://assets/models/gatsby_pendant.glb"
+picture_path = "res://assets/thumbnails/gatsby_pendant.png"
+collection = "Gatsby"
+level = 44

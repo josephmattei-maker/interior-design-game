@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_6cc82"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_7bhjl"]
+
+[sub_resource type="Resource" id="Resource_6cc82"]
+script = ExtResource("1_6cc82")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_7bhjl"]
+script = ExtResource("1_6cc82")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_liuvj"]
+script = ExtResource("1_6cc82")
+text = "A kitchen"
+kind = 4
+matches = PackedStringArray("kitchen")
+
+[sub_resource type="Resource" id="Resource_ym6mb"]
+script = ExtResource("1_6cc82")
+text = "A living room"
+kind = 4
+matches = PackedStringArray("living")
+
+[sub_resource type="Resource" id="Resource_ok5ii"]
+script = ExtResource("1_6cc82")
+text = "A porch"
+kind = 4
+matches = PackedStringArray("porch")
+
+[sub_resource type="Resource" id="Resource_r7v5i"]
+script = ExtResource("1_6cc82")
+text = "A games room"
+kind = 4
+matches = PackedStringArray("games")
+
+[sub_resource type="Resource" id="Resource_avcrq"]
+script = ExtResource("1_6cc82")
+text = "A study"
+kind = 4
+matches = PackedStringArray("study")
+
+[sub_resource type="Resource" id="Resource_pt70v"]
+script = ExtResource("1_6cc82")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_yu2ix"]
+script = ExtResource("1_6cc82")
+text = "Some decor"
+kind = 1
+matches = PackedStringArray("Decor")
+count = 2
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_6cc82")
+text = "6 pieces from the Coastal collection"
+kind = 6
+matches = PackedStringArray("Coastal")
+count = 6
+
+[resource]
+script = ExtResource("2_7bhjl")
+id = &"client_112"
+order = 93
+display_name = "Alma, the ranger"
+emoji_color = Color(0.606, 0.639, 0.671, 1)
+story = "Build around the Coastal collection, please."
+budget = 63900
+max_floor_m2 = 108
+needs = Array[ExtResource("1_6cc82")]([SubResource("Resource_6cc82"), SubResource("Resource_7bhjl"), SubResource("Resource_liuvj"), SubResource("Resource_ym6mb"), SubResource("Resource_ok5ii"), SubResource("Resource_r7v5i"), SubResource("Resource_avcrq"), SubResource("Resource_pt70v")])
+wishes = Array[ExtResource("1_6cc82")]([SubResource("Resource_set"), SubResource("Resource_yu2ix")])
+reactions = PackedStringArray("That\'s a home.", "You listened. Thank you.", "I\'m speechless. In a good way!")
+unlocks = Array[StringName]([&"foundry_bed_double"])
+min_plots = 5

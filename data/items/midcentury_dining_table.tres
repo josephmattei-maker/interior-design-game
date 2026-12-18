@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"midcentury_dining_table"
+display_name = "Teak dining table"
+category = "Furniture"
+footprint = Vector2i(5, 3)
+size = Vector3(1.800, 0.762, 0.950)
+placement_type = 0
+price = 505
+material_sound = 0
+room_type_tags = Array[StringName]([&"dining_room"])
+surfaces = Array[AABB]([AABB(-0.825, 0.760, -0.400, 1.650, 0.000, 0.800)])
+model_path = "res://assets/models/midcentury_dining_table.glb"
+picture_path = "res://assets/thumbnails/midcentury_dining_table.png"
+collection = "Teak"
+level = 16

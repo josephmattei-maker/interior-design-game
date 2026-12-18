@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"bubble_tallboy"
+display_name = "Bubble tall chest"
+category = "Bedroom"
+footprint = Vector2i(2, 1)
+size = Vector3(0.700, 1.350, 0.571)
+placement_type = 0
+price = 320
+material_sound = 0
+room_type_tags = Array[StringName]([&"bedroom"])
+surfaces = Array[AABB]([AABB(-0.290, 1.350, -0.190, 0.580, 0.000, 0.380)])
+model_path = "res://assets/models/bubble_tallboy.glb"
+picture_path = "res://assets/thumbnails/bubble_tallboy.png"
+collection = "Bubble"
+level = 4

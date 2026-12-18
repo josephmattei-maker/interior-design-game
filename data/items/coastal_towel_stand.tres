@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"coastal_towel_stand"
+display_name = "Coastal towel stand"
+category = "Bathroom"
+footprint = Vector2i(2, 1)
+size = Vector3(0.640, 0.953, 0.320)
+placement_type = 0
+price = 75
+material_sound = 1
+room_type_tags = Array[StringName]([&"bathroom"])
+model_path = "res://assets/models/coastal_towel_stand.glb"
+picture_path = "res://assets/thumbnails/coastal_towel_stand.png"
+collection = "Coastal"
+level = 12

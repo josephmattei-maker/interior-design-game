@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"japandi_vases"
+display_name = "Japandi vases"
+category = "Small props"
+footprint = Vector2i(1, 1)
+size = Vector3(0.320, 0.462, 0.223)
+placement_type = 8
+price = 55
+material_sound = 3
+model_path = "res://assets/models/japandi_vases.glb"
+picture_path = "res://assets/thumbnails/japandi_vases.png"
+collection = "Japandi"
+level = 20

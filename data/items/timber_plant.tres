@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"timber_plant"
+display_name = "Timber planter"
+category = "Plants"
+footprint = Vector2i(1, 1)
+size = Vector3(0.514, 1.002, 0.539)
+placement_type = 0
+price = 70
+material_sound = 3
+outdoor = true
+model_path = "res://assets/models/timber_plant.glb"
+picture_path = "res://assets/thumbnails/timber_plant.png"
+collection = "Timber"
+level = 14

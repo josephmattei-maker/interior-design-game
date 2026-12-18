@@ -42,7 +42,7 @@ count = 4
 [resource]
 script = ExtResource("2_wvqt8")
 id = &"client_14"
-order = 14
+order = 40
 display_name = "Ines, the cyclist"
 emoji_color = Color(0.85, 0.3825, 0.52664965, 1)
 story = "Friends are always over, so it has to work for company.

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"coastal_desk"
+display_name = "Coastal desk"
+category = "Furniture"
+footprint = Vector2i(4, 2)
+size = Vector3(1.450, 0.773, 0.685)
+placement_type = 0
+price = 320
+material_sound = 0
+room_type_tags = Array[StringName]([&"office"])
+surfaces = Array[AABB]([AABB(-0.650, 0.760, -0.275, 1.300, 0.000, 0.550)])
+model_path = "res://assets/models/coastal_desk.glb"
+picture_path = "res://assets/thumbnails/coastal_desk.png"
+collection = "Coastal"
+level = 12

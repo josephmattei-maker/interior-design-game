@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"shaker_coffee_table"
+display_name = "Shaker coffee table"
+category = "Furniture"
+footprint = Vector2i(3, 2)
+size = Vector3(1.692, 0.510, 1.692)
+placement_type = 0
+price = 200
+material_sound = 0
+room_type_tags = Array[StringName]([&"living_room"])
+model_path = "res://assets/models/shaker_coffee_table.glb"
+picture_path = "res://assets/thumbnails/shaker_coffee_table.png"
+collection = "Shaker"
+level = 10

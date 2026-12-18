@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"japandi_bath_cabinet"
+display_name = "Japandi linen cupboard"
+category = "Bathroom"
+footprint = Vector2i(2, 1)
+size = Vector3(0.600, 1.500, 0.369)
+placement_type = 0
+price = 260
+material_sound = 0
+room_type_tags = Array[StringName]([&"bathroom"])
+model_path = "res://assets/models/japandi_bath_cabinet.glb"
+picture_path = "res://assets/thumbnails/japandi_bath_cabinet.png"
+collection = "Japandi"
+level = 20

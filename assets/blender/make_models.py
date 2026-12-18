@@ -893,6 +893,13 @@ def write_item(data, size):
         energy, at = data["light"]
         lines.append("light_energy = %.2f" % energy)
         lines.append("light_offset = Vector3(%.2f, %.2f, %.2f)" % at)
+    if data.get("collection"):
+        # Named, not linked, so the game only loads what it shows.
+        lines = [line for line in lines if 'id="1_model"' not in line and 'id="3_thumb"' not in line
+                 and not line.startswith(("scene =", "thumbnail ="))]
+        lines += ['model_path = "res://assets/models/%s.glb"' % data["id"],
+                  'picture_path = "res://assets/thumbnails/%s.png"' % data["id"],
+                  'collection = "%s"' % data["collection"], "level = %d" % data["level"]]
     with open(os.path.join(ITEMS, data["id"] + ".tres"), "w", newline="\n") as out:
         out.write("\n".join(lines) + "\n")
 
@@ -920,7 +927,7 @@ def main():
             + set_build.CATALOG, "catalog.blend")
 
 
-def build(catalog, blend_name):
+def build(catalog, blend_name, save=True):
     """Builds these catalog entries: a model, its picture and its item file each."""
     made = []
     for number, data in enumerate(catalog):
@@ -953,7 +960,8 @@ def build(catalog, blend_name):
     for model, place in made:
         model.location = place
         model.hide_render = False
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, "assets", "blender", blend_name))
+    if save:
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, "assets", "blender", blend_name))
     print("MADE", len(catalog))
 
 

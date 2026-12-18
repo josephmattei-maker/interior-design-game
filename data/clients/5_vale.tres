@@ -71,7 +71,7 @@ matches = PackedStringArray("pool_table", "arcade")
 [resource]
 script = ExtResource("1")
 id = &"vale"
-order = 5
+order = 13
 display_name = "Julian Vale, collector"
 emoji_color = Color(0.45, 0.3, 0.65, 1)
 story = "I entertain. I expect three bedrooms, two bathrooms, music, art and a pool. Impress me."

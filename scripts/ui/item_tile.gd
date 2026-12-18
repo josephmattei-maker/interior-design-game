@@ -6,7 +6,7 @@ extends Control
 signal chosen(tile: ItemTile)
 signal dragged_out(tile: ItemTile)
 
-const SIZE := Vector2(90, 132)
+const SIZE := Vector2(90, 146)
 ## Set by the panel before setup.
 var lift := 4.0
 var grow := 1.05
@@ -52,12 +52,13 @@ func setup(new_item: ItemDef, title: String, picture: Control) -> void:
 	label.position = Vector2(4, 78)
 	label.theme_type_variation = &"Body"
 	label.size = Vector2(SIZE.x - 8, 30)
+	label.max_lines_visible = 3
 	button.add_child(label)
 	_price.text = _price_text()
 	_price.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_price.theme_type_variation = &"Money"
 	_price.add_theme_font_size_override(&"font_size", 13)
-	_price.position = Vector2(4, 108)
+	_price.position = Vector2(4, 124)
 	_price.size = Vector2(SIZE.x - 8, 18)
 	_price.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.add_child(_price)

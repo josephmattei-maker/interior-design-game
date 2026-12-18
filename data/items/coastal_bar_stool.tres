@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"coastal_bar_stool"
+display_name = "Coastal bar stool"
+category = "Kitchen"
+footprint = Vector2i(1, 1)
+size = Vector3(0.400, 1.043, 0.398)
+placement_type = 0
+price = 110
+material_sound = 0
+model_path = "res://assets/models/coastal_bar_stool.glb"
+picture_path = "res://assets/thumbnails/coastal_bar_stool.png"
+collection = "Coastal"
+level = 12

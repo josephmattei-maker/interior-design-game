@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"gatsby_rug"
+display_name = "Gatsby rug"
+category = "Decor"
+footprint = Vector2i(6, 5)
+size = Vector3(1.600, 0.018, 1.600)
+placement_type = 0
+price = 255
+material_sound = 1
+flat = true
+model_path = "res://assets/models/gatsby_rug.glb"
+picture_path = "res://assets/thumbnails/gatsby_rug.png"
+collection = "Gatsby"
+level = 44

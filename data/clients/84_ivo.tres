@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_vojd8"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_vr647"]
+
+[sub_resource type="Resource" id="Resource_vojd8"]
+script = ExtResource("1_vojd8")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_vr647"]
+script = ExtResource("1_vojd8")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_wqoyo"]
+script = ExtResource("1_vojd8")
+text = "A games room"
+kind = 4
+matches = PackedStringArray("games")
+
+[sub_resource type="Resource" id="Resource_kem0g"]
+script = ExtResource("1_vojd8")
+text = "A porch"
+kind = 4
+matches = PackedStringArray("porch")
+
+[sub_resource type="Resource" id="Resource_wymw1"]
+script = ExtResource("1_vojd8")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_qqqkg"]
+script = ExtResource("1_vojd8")
+text = "Some garden"
+kind = 1
+matches = PackedStringArray("Garden")
+count = 2
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_vojd8")
+text = "4 pieces from the Farmhouse collection"
+kind = 6
+matches = PackedStringArray("Farmhouse")
+count = 4
+
+[resource]
+script = ExtResource("2_vr647")
+id = &"client_84"
+order = 51
+display_name = "Ivo, the midwife"
+emoji_color = Color(0.549, 0.789, 0.559, 1)
+story = "My whole moodboard is Farmhouse. Show me."
+budget = 16300
+needs = Array[ExtResource("1_vojd8")]([SubResource("Resource_vojd8"), SubResource("Resource_vr647"), SubResource("Resource_wqoyo"), SubResource("Resource_kem0g"), SubResource("Resource_wymw1")])
+wishes = Array[ExtResource("1_vojd8")]([SubResource("Resource_set"), SubResource("Resource_qqqkg")])
+reactions = PackedStringArray("Fine work.", "I\'m happy with this.", "Wow. Just wow.")
+unlocks = Array[StringName]([&"timber_armchair"])
+min_plots = 3

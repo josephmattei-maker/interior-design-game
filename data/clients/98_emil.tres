@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_6vny7"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_04j1m"]
+
+[sub_resource type="Resource" id="Resource_6vny7"]
+script = ExtResource("1_6vny7")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_04j1m"]
+script = ExtResource("1_6vny7")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_xgsr6"]
+script = ExtResource("1_6vny7")
+text = "A kitchen"
+kind = 4
+matches = PackedStringArray("kitchen")
+
+[sub_resource type="Resource" id="Resource_61ms4"]
+script = ExtResource("1_6vny7")
+text = "A games room"
+kind = 4
+matches = PackedStringArray("games")
+
+[sub_resource type="Resource" id="Resource_a2icb"]
+script = ExtResource("1_6vny7")
+text = "A porch"
+kind = 4
+matches = PackedStringArray("porch")
+
+[sub_resource type="Resource" id="Resource_65071"]
+script = ExtResource("1_6vny7")
+text = "A living room"
+kind = 4
+matches = PackedStringArray("living")
+
+[sub_resource type="Resource" id="Resource_4rckv"]
+script = ExtResource("1_6vny7")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_hy3eh"]
+script = ExtResource("1_6vny7")
+text = "Some decor"
+kind = 1
+matches = PackedStringArray("Decor")
+count = 3
+
+[sub_resource type="Resource" id="Resource_g0dq3"]
+script = ExtResource("1_6vny7")
+text = "Some lighting"
+kind = 1
+matches = PackedStringArray("Lighting")
+count = 4
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_6vny7")
+text = "5 pieces from the Coastal collection"
+kind = 6
+matches = PackedStringArray("Coastal")
+count = 5
+
+[resource]
+script = ExtResource("2_04j1m")
+id = &"client_98"
+order = 72
+display_name = "Emil, the perfumer"
+emoji_color = Color(0.812, 0.479, 0.615, 1)
+story = "I saw the Coastal catalog and I can't stop thinking about it."
+budget = 30500
+needs = Array[ExtResource("1_6vny7")]([SubResource("Resource_6vny7"), SubResource("Resource_04j1m"), SubResource("Resource_xgsr6"), SubResource("Resource_61ms4"), SubResource("Resource_a2icb"), SubResource("Resource_65071"), SubResource("Resource_4rckv")])
+wishes = Array[ExtResource("1_6vny7")]([SubResource("Resource_set"), SubResource("Resource_hy3eh")])
+reactions = PackedStringArray("Fine work.", "I\'m happy with this.", "Wow. Just wow.")
+unlocks = Array[StringName]([&"timber_cabinet"])
+min_plots = 5

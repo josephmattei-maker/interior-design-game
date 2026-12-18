@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_paoiv"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_81oi1"]
+
+[sub_resource type="Resource" id="Resource_paoiv"]
+script = ExtResource("1_paoiv")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_81oi1"]
+script = ExtResource("1_paoiv")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_ltapm"]
+script = ExtResource("1_paoiv")
+text = "A study"
+kind = 4
+matches = PackedStringArray("study")
+
+[sub_resource type="Resource" id="Resource_qufko"]
+script = ExtResource("1_paoiv")
+text = "A games room"
+kind = 4
+matches = PackedStringArray("games")
+
+[sub_resource type="Resource" id="Resource_5pl87"]
+script = ExtResource("1_paoiv")
+text = "A dining room"
+kind = 4
+matches = PackedStringArray("dining")
+
+[sub_resource type="Resource" id="Resource_50fyh"]
+script = ExtResource("1_paoiv")
+text = "A living room"
+kind = 4
+matches = PackedStringArray("living")
+
+[sub_resource type="Resource" id="Resource_8oun6"]
+script = ExtResource("1_paoiv")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_wivyw"]
+script = ExtResource("1_paoiv")
+text = "Some decor"
+kind = 1
+matches = PackedStringArray("Decor")
+count = 3
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_paoiv")
+text = "5 pieces from the Shaker collection"
+kind = 6
+matches = PackedStringArray("Shaker")
+count = 5
+
+[resource]
+script = ExtResource("2_81oi1")
+id = &"client_106"
+order = 84
+display_name = "Juno, the diver"
+emoji_color = Color(0.493, 0.704, 0.446, 1)
+story = "Build around the Shaker collection, please."
+budget = 44200
+needs = Array[ExtResource("1_paoiv")]([SubResource("Resource_paoiv"), SubResource("Resource_81oi1"), SubResource("Resource_ltapm"), SubResource("Resource_qufko"), SubResource("Resource_5pl87"), SubResource("Resource_50fyh"), SubResource("Resource_8oun6")])
+wishes = Array[ExtResource("1_paoiv")]([SubResource("Resource_set"), SubResource("Resource_wivyw")])
+reactions = PackedStringArray("Fine work.", "I\'m happy with this.", "Wow. Just wow.")
+unlocks = Array[StringName]([&"japandi_dressing_table"])
+min_plots = 5

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"scandi_floor_lamp"
+display_name = "Scandi floor lamp"
+category = "Lighting"
+footprint = Vector2i(1, 1)
+size = Vector3(0.456, 1.530, 0.456)
+placement_type = 0
+price = 130
+material_sound = 2
+light_energy = 1.60
+light_offset = Vector3(0.00, 1.45, 0.00)
+model_path = "res://assets/models/scandi_floor_lamp.glb"
+picture_path = "res://assets/thumbnails/scandi_floor_lamp.png"
+collection = "Scandi"
+level = 6

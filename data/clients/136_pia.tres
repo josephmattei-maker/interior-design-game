@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_cxb0h"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_glh2h"]
+
+[sub_resource type="Resource" id="Resource_cxb0h"]
+script = ExtResource("1_cxb0h")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_glh2h"]
+script = ExtResource("1_cxb0h")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_cx1p2"]
+script = ExtResource("1_cxb0h")
+text = "A dining room"
+kind = 4
+matches = PackedStringArray("dining")
+
+[sub_resource type="Resource" id="Resource_hh84l"]
+script = ExtResource("1_cxb0h")
+text = "A study"
+kind = 4
+matches = PackedStringArray("study")
+
+[sub_resource type="Resource" id="Resource_tahwo"]
+script = ExtResource("1_cxb0h")
+text = "A living room"
+kind = 4
+matches = PackedStringArray("living")
+
+[sub_resource type="Resource" id="Resource_35f4u"]
+script = ExtResource("1_cxb0h")
+text = "A porch"
+kind = 4
+matches = PackedStringArray("porch")
+
+[sub_resource type="Resource" id="Resource_a0kda"]
+script = ExtResource("1_cxb0h")
+text = "A games room"
+kind = 4
+matches = PackedStringArray("games")
+
+[sub_resource type="Resource" id="Resource_7ive1"]
+script = ExtResource("1_cxb0h")
+text = "A kitchen"
+kind = 4
+matches = PackedStringArray("kitchen")
+
+[sub_resource type="Resource" id="Resource_fva1m"]
+script = ExtResource("1_cxb0h")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_re0ba"]
+script = ExtResource("1_cxb0h")
+text = "Some garden"
+kind = 1
+matches = PackedStringArray("Garden")
+count = 4
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_cxb0h")
+text = "7 pieces from the Japandi collection"
+kind = 6
+matches = PackedStringArray("Japandi")
+count = 7
+
+[resource]
+script = ExtResource("2_glh2h")
+id = &"client_136"
+order = 129
+display_name = "Pia, the glassblower"
+emoji_color = Color(0.587, 0.845, 0.634, 1)
+story = "Build around the Japandi collection, please."
+budget = 122000
+needs = Array[ExtResource("1_cxb0h")]([SubResource("Resource_cxb0h"), SubResource("Resource_glh2h"), SubResource("Resource_cx1p2"), SubResource("Resource_hh84l"), SubResource("Resource_tahwo"), SubResource("Resource_35f4u"), SubResource("Resource_a0kda"), SubResource("Resource_7ive1"), SubResource("Resource_fva1m")])
+wishes = Array[ExtResource("1_cxb0h")]([SubResource("Resource_set"), SubResource("Resource_re0ba")])
+reactions = PackedStringArray("It will do. Thank you.", "This is lovely, thank you!", "Better than I imagined!")
+unlocks = Array[StringName]([&"loft_bed_double"])
+min_plots = 6

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"colonial_loveseat"
+display_name = "Colonial loveseat"
+category = "Furniture"
+footprint = Vector2i(4, 3)
+size = Vector3(1.470, 0.920, 0.900)
+placement_type = 0
+price = 625
+material_sound = 1
+room_type_tags = Array[StringName]([&"living_room"])
+model_path = "res://assets/models/colonial_loveseat.glb"
+picture_path = "res://assets/thumbnails/colonial_loveseat.png"
+collection = "Colonial"
+level = 28

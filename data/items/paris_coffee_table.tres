@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"paris_coffee_table"
+display_name = "Parisian coffee table"
+category = "Furniture"
+footprint = Vector2i(3, 2)
+size = Vector3(0.850, 0.510, 0.850)
+placement_type = 0
+price = 295
+material_sound = 0
+room_type_tags = Array[StringName]([&"living_room"])
+model_path = "res://assets/models/paris_coffee_table.glb"
+picture_path = "res://assets/thumbnails/paris_coffee_table.png"
+collection = "Parisian"
+level = 40

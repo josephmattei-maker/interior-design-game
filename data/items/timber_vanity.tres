@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"timber_vanity"
+display_name = "Timber washstand"
+category = "Bathroom"
+footprint = Vector2i(3, 2)
+size = Vector3(0.990, 1.124, 0.577)
+placement_type = 0
+price = 340
+material_sound = 3
+room_type_tags = Array[StringName]([&"bathroom"])
+model_path = "res://assets/models/timber_vanity.glb"
+picture_path = "res://assets/thumbnails/timber_vanity.png"
+collection = "Timber"
+level = 14

@@ -48,7 +48,7 @@ count = 3
 [resource]
 script = ExtResource("2_hlb6i")
 id = &"client_20"
-order = 20
+order = 58
 display_name = "Opal, the vet"
 emoji_color = Color(0.60196096, 0.3825, 0.85, 1)
 story = "Make it feel like mine, please. I trust you.

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"midcentury_console"
+display_name = "Teak console table"
+category = "Furniture"
+footprint = Vector2i(4, 1)
+size = Vector3(1.320, 0.822, 0.389)
+placement_type = 0
+price = 240
+material_sound = 0
+surfaces = Array[AABB]([AABB(-0.600, 0.820, -0.150, 1.200, 0.000, 0.300)])
+model_path = "res://assets/models/midcentury_console.glb"
+picture_path = "res://assets/thumbnails/midcentury_console.png"
+collection = "Teak"
+level = 16

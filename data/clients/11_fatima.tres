@@ -36,7 +36,7 @@ count = 3
 [resource]
 script = ExtResource("2_rc5xr")
 id = &"client_11"
-order = 11
+order = 31
 display_name = "Fatima, the chef"
 emoji_color = Color(0.7608882, 0.85, 0.3825, 1)
 story = "A fresh start, and I'm ready to enjoy it.

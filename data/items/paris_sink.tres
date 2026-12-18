@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"paris_sink"
+display_name = "Parisian kitchen sink"
+category = "Kitchen"
+footprint = Vector2i(2, 2)
+size = Vector3(0.800, 1.211, 0.687)
+placement_type = 0
+price = 530
+material_sound = 0
+room_type_tags = Array[StringName]([&"kitchen"])
+model_path = "res://assets/models/paris_sink.glb"
+picture_path = "res://assets/thumbnails/paris_sink.png"
+collection = "Parisian"
+level = 40

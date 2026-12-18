@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"lakeside_side_table"
+display_name = "Lakeside side table"
+category = "Furniture"
+footprint = Vector2i(1, 1)
+size = Vector3(0.460, 0.550, 0.460)
+placement_type = 0
+price = 90
+material_sound = 0
+surfaces = Array[AABB]([AABB(-0.170, 0.550, -0.170, 0.340, 0.000, 0.340)])
+model_path = "res://assets/models/lakeside_side_table.glb"
+picture_path = "res://assets/thumbnails/lakeside_side_table.png"
+collection = "Lakeside"
+level = 3

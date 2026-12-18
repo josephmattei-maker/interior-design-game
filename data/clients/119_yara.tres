@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_pfhut"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_h81ye"]
+
+[sub_resource type="Resource" id="Resource_pfhut"]
+script = ExtResource("1_pfhut")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_h81ye"]
+script = ExtResource("1_pfhut")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_jclyh"]
+script = ExtResource("1_pfhut")
+text = "A dining room"
+kind = 4
+matches = PackedStringArray("dining")
+
+[sub_resource type="Resource" id="Resource_3vbr3"]
+script = ExtResource("1_pfhut")
+text = "A living room"
+kind = 4
+matches = PackedStringArray("living")
+
+[sub_resource type="Resource" id="Resource_jhx0g"]
+script = ExtResource("1_pfhut")
+text = "A games room"
+kind = 4
+matches = PackedStringArray("games")
+
+[sub_resource type="Resource" id="Resource_5u4wr"]
+script = ExtResource("1_pfhut")
+text = "A porch"
+kind = 4
+matches = PackedStringArray("porch")
+
+[sub_resource type="Resource" id="Resource_dcu1k"]
+script = ExtResource("1_pfhut")
+text = "A kitchen"
+kind = 4
+matches = PackedStringArray("kitchen")
+
+[sub_resource type="Resource" id="Resource_omwom"]
+script = ExtResource("1_pfhut")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_0i15l"]
+script = ExtResource("1_pfhut")
+text = "Some garden"
+kind = 1
+matches = PackedStringArray("Garden")
+count = 3
+
+[sub_resource type="Resource" id="Resource_yuwiy"]
+script = ExtResource("1_pfhut")
+text = "Some plants"
+kind = 1
+matches = PackedStringArray("Plants")
+count = 2
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_pfhut")
+text = "6 pieces from the Seventies collection"
+kind = 6
+matches = PackedStringArray("Seventies")
+count = 6
+
+[resource]
+script = ExtResource("2_h81ye")
+id = &"client_119"
+order = 104
+display_name = "Yara, the judge"
+emoji_color = Color(0.502, 0.483, 0.465, 1)
+story = "I've saved for this. It has to be Seventies."
+budget = 64500
+max_floor_m2 = 115
+needs = Array[ExtResource("1_pfhut")]([SubResource("Resource_pfhut"), SubResource("Resource_h81ye"), SubResource("Resource_jclyh"), SubResource("Resource_3vbr3"), SubResource("Resource_jhx0g"), SubResource("Resource_5u4wr"), SubResource("Resource_dcu1k"), SubResource("Resource_omwom")])
+wishes = Array[ExtResource("1_pfhut")]([SubResource("Resource_set"), SubResource("Resource_0i15l")])
+reactions = PackedStringArray("That\'s a home.", "You listened. Thank you.", "I\'m speechless. In a good way!")
+unlocks = Array[StringName]([&"japandi_island"])
+min_plots = 5

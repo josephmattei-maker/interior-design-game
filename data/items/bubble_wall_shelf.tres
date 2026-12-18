@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"bubble_wall_shelf"
+display_name = "Bubble wall shelves"
+category = "Decor"
+footprint = Vector2i(3, 1)
+size = Vector3(0.950, 0.599, 0.195)
+placement_type = 1
+price = 90
+material_sound = 0
+mount_height = 1.25
+model_path = "res://assets/models/bubble_wall_shelf.glb"
+picture_path = "res://assets/thumbnails/bubble_wall_shelf.png"
+collection = "Bubble"
+level = 4

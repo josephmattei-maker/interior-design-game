@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="ClientBrief" format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="1_8ngqr"]
+[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="2_1b34a"]
+
+[sub_resource type="Resource" id="Resource_8ngqr"]
+script = ExtResource("1_8ngqr")
+text = "A bathroom"
+kind = 4
+matches = PackedStringArray("bathroom")
+
+[sub_resource type="Resource" id="Resource_1b34a"]
+script = ExtResource("1_8ngqr")
+text = "A bedroom"
+kind = 4
+matches = PackedStringArray("bedroom")
+
+[sub_resource type="Resource" id="Resource_o87v8"]
+script = ExtResource("1_8ngqr")
+text = "A games room"
+kind = 4
+matches = PackedStringArray("games")
+
+[sub_resource type="Resource" id="Resource_lclwb"]
+script = ExtResource("1_8ngqr")
+text = "A porch"
+kind = 4
+matches = PackedStringArray("porch")
+
+[sub_resource type="Resource" id="Resource_8swh3"]
+script = ExtResource("1_8ngqr")
+text = "A kitchen"
+kind = 4
+matches = PackedStringArray("kitchen")
+
+[sub_resource type="Resource" id="Resource_6aqdx"]
+script = ExtResource("1_8ngqr")
+text = "A dining room"
+kind = 4
+matches = PackedStringArray("dining")
+
+[sub_resource type="Resource" id="Resource_bdh6f"]
+script = ExtResource("1_8ngqr")
+text = "A living room"
+kind = 4
+matches = PackedStringArray("living")
+
+[sub_resource type="Resource" id="Resource_jex3e"]
+script = ExtResource("1_8ngqr")
+text = "A study"
+kind = 4
+matches = PackedStringArray("study")
+
+[sub_resource type="Resource" id="Resource_pq37d"]
+script = ExtResource("1_8ngqr")
+text = "A door"
+matches = PackedStringArray("door")
+
+[sub_resource type="Resource" id="Resource_4jrl4"]
+script = ExtResource("1_8ngqr")
+text = "Some small props"
+kind = 1
+matches = PackedStringArray("Small props")
+count = 3
+
+[sub_resource type="Resource" id="Resource_ywxud"]
+script = ExtResource("1_8ngqr")
+text = "Some plants"
+kind = 1
+matches = PackedStringArray("Plants")
+count = 4
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("1_8ngqr")
+text = "7 pieces from the Foundry collection"
+kind = 6
+matches = PackedStringArray("Foundry")
+count = 7
+
+[resource]
+script = ExtResource("2_1b34a")
+id = &"client_148"
+order = 147
+display_name = "Xavi, the upholsterer"
+emoji_color = Color(0.812, 0.714, 0.615, 1)
+story = "Build around the Foundry collection, please."
+budget = 161900
+needs = Array[ExtResource("1_8ngqr")]([SubResource("Resource_8ngqr"), SubResource("Resource_1b34a"), SubResource("Resource_o87v8"), SubResource("Resource_lclwb"), SubResource("Resource_8swh3"), SubResource("Resource_6aqdx"), SubResource("Resource_bdh6f"), SubResource("Resource_jex3e"), SubResource("Resource_pq37d")])
+wishes = Array[ExtResource("1_8ngqr")]([SubResource("Resource_set"), SubResource("Resource_4jrl4")])
+reactions = PackedStringArray("That\'s a home.", "You listened. Thank you.", "I\'m speechless. In a good way!")
+unlocks = Array[StringName]([&"parlour_bed_double"])
+min_plots = 6

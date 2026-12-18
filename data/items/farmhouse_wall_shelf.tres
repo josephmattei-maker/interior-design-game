@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"farmhouse_wall_shelf"
+display_name = "Farmhouse wall shelves"
+category = "Decor"
+footprint = Vector2i(3, 1)
+size = Vector3(0.950, 0.582, 0.195)
+placement_type = 1
+price = 95
+material_sound = 0
+mount_height = 1.25
+model_path = "res://assets/models/farmhouse_wall_shelf.glb"
+picture_path = "res://assets/thumbnails/farmhouse_wall_shelf.png"
+collection = "Farmhouse"
+level = 8
