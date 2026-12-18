@@ -317,24 +317,22 @@ def sc_dining_chair():
 # ---------------------------------------------------------------- loft (leather, iron, bare steel)
 
 def ind_sofa():
-    """After the LC2: deep leather cubes held inside an outside frame of chrome tube."""
-    w, d = 1.9, 0.82
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            rod("chrome", (sx * w / 2, sy * d / 2, 0.0), (sx * w / 2, sy * d / 2, 0.6), 0.024)
-        rod("chrome", (sx * w / 2, -d / 2, 0.6), (sx * w / 2, d / 2, 0.6), 0.024)
-        rod("chrome", (sx * w / 2, -d / 2, 0.17), (sx * w / 2, d / 2, 0.17), 0.024)
-    for z in (0.17, 0.6):
-        rod("chrome", (-w / 2, d / 2, z), (w / 2, d / 2, z), 0.024)
-    rod("chrome", (-w / 2, -d / 2, 0.17), (w / 2, -d / 2, 0.17), 0.024)
+    """The long partner of the loft armchair: flat black steel sides, belt arms, deep tan cushions."""
     for s in (-1, 1):
-        pad("leather_black", s * (w / 2 - 0.13), -0.01, 0.19, 0.22, d - 0.07, 0.5, 0.12)
-    inner = (w - 0.48) / 3
+        x = s * 0.95
+        for start, end in (((-0.42, 0.025), (0.44, 0.025)), ((-0.38, 0.02), (-0.32, 0.6)),
+                           ((0.42, 0.02), (0.32, 0.3)), ((0.32, 0.29), (0.47, 0.82)), ((-0.35, 0.27), (0.33, 0.24))):
+            sheet("black", [start, end], 0.055, 0.04, x)
+        sheet("leather_black", [(-0.33, 0.61), (-0.02, 0.585), (0.44, 0.7)], 0.085, 0.022, x)
+        for y, z in ((-0.31, 0.622), (0.41, 0.7)):
+            ball("brass", x, y, z, 0.018, 0.018, 0.01)
+    for y, z in ((-0.32, 0.25), (0.3, 0.23), (0.45, 0.74)):
+        rod("black", (-0.95, y, z), (0.95, y, z), 0.022)
+    rod("black", (0, -0.32, 0.02), (0, -0.32, 0.25), 0.02)
     for i in range(3):
-        x = -inner + inner * i
-        pad("leather_black", x, -0.08, 0.19, inner - 0.006, d - 0.2, 0.17, 0.12)
-        pad("leather_black", x, -0.08, 0.36, inner - 0.006, d - 0.2, 0.15, 0.3)
-        pad("leather_black", x, d / 2 - 0.14, 0.36, inner - 0.006, 0.22, 0.38, 0.25, 4)
+        x = -0.6 + i * 0.6
+        box("leather_tan", x, -0.05, 0.265, 0.59, 0.68, 0.19, 0.07)
+        box("leather_tan", x, 0.31, 0.43, 0.59, 0.16, 0.44, 0.07, (math.radians(-14), 0, 0))
 
 
 def ind_armchair():
@@ -349,8 +347,8 @@ def ind_armchair():
             ball("brass", x, y, z, 0.018, 0.018, 0.01)
     for y, z in ((-0.3, 0.25), (0.28, 0.23), (0.43, 0.74)):
         rod("black", (-0.39, y, z), (0.39, y, z), 0.022)
-    pad("leather_tan", 0, -0.04, 0.26, 0.68, 0.66, 0.2, 0.3, 3)
-    pad("leather_tan", 0, 0.3, 0.42, 0.68, 0.17, 0.48, 0.3, 14)
+    box("leather_tan", 0, -0.04, 0.265, 0.69, 0.66, 0.19, 0.07)
+    box("leather_tan", 0, 0.3, 0.43, 0.69, 0.16, 0.46, 0.07, (math.radians(-14), 0, 0))
 
 
 def ind_coffee_table():
