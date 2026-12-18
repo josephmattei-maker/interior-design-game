@@ -1,17 +1,17 @@
 # Everything that can be used while walking: what each thing is, what E or a click does to it, the
-# movement, particles and sound that go with it, and putting it all back when the walk ends.
+# sound and fire that go with it, and putting it all back when the walk ends.
 class_name WalkInteractions
 extends Node3D
 
 ## Item id to what it does. Only a few things can be used; lamps count through their light.
 const KINDS: Dictionary[String, Array] = {
 	"fire": ["fireplace", "fire_pit"],
-	"piano": ["grand_piano", "upright_piano"],
+	"music": ["record_player", "speaker"],
 	"pool": ["pool_table"],
 	"mailbox": ["mailbox"],
 }
 const VERBS: Dictionary[String, String] = {
-	"light": "switch", "fire": "light or put out", "piano": "play", "pool": "play on",
+	"light": "switch", "fire": "light or put out", "music": "play music on", "pool": "play on",
 	"mailbox": "check",
 }
 
@@ -19,14 +19,18 @@ const VERBS: Dictionary[String, String] = {
 
 var walk: Walkthrough
 
+# Which record is on at each music player.
+var _playing: Dictionary[int, int] = {}
+
 var _kind_of: Dictionary[String, String] = {}
-# Object id to what is running on it now: {"nodes", "tween"}.
-var _running: Dictionary[int, Dictionary] = {}
-# Model to its transform before it was first moved, and lamps to whether they were lit.
-var _moved: Dictionary[Node3D, Transform3D] = {}
+# Object id to the nodes running on it now.
+var _running: Dictionary[int, Array] = {}
 var _lamps: Dictionary[Light3D, bool] = {}
-var _tweens: Array[Tween] = []
+# Fire models to the looks changed on them: {surface index: what it had before}.
+var _dressed: Dictionary[MeshInstance3D, Dictionary] = {}
 var _extras: Array[Node] = []
+var _fire_lights: Array[OmniLight3D] = []
+var _flicker := 0.0
 
 
 func _init() -> void:
@@ -80,83 +84,121 @@ func use(id: int, floor_index: int) -> void:
 	match kind_of(item):
 		"light":
 			_sound(&"switch", middle)
-			_bounce(node, 0.05)
 			for lamp: Light3D in node.find_children("*", "Light3D", true, false):
 				if not _lamps.has(lamp):
 					_lamps[lamp] = lamp.visible
 				lamp.visible = not lamp.visible
-				_note(top, "on" if lamp.visible else "off")
 		"fire":
-			if not _stop(id):
-				var flames := _particles(at.origin + Vector3.UP * minf(item.size.y * 0.35, 0.5)
-						+ at.basis.z * 0.1, Color(1.0, 0.55, 0.12), 0.045, 40, 1.0, 0.8, 0.2, true)
-				var glow := _glow(flames.position + Vector3.UP * 0.2, Color(1.0, 0.5, 0.2), 2.0)
-				_running[id] = {"nodes": [flames, glow, _sound(&"fire", middle, true)]}
-		"piano":
-			walk.open_modal(PianoMenu.new(), func(menu: PianoMenu) -> void:
-					menu.chosen.connect(_play_song.bind(id, node, top)))
+			if _stop(id):
+				_burning(id, false)
+			else:
+				_burning(id, true)
+				var low := at.origin + Vector3.UP * minf(item.size.y * 0.3, 0.42) + at.basis.z * 0.1
+				var wide := minf(item.size.x * 0.18, 0.24)
+				var glow := _glow(low + Vector3.UP * 0.35, Color(1.0, 0.5, 0.18), 1.0)
+				_fire_lights.append(glow)
+				_running[id] = [_flames(low, wide), _embers(low, wide), glow,
+						_sound(&"fire", middle, true)]
+		"music":
+			walk.open_modal(MusicMenu.new(), func(menu: MusicMenu) -> void:
+					menu.playing = _playing.get(id, -1)
+					menu.chosen.connect(_play_record.bind(id, middle)))
 		"pool":
 			walk.open_modal(PoolGame.new(), func(game: PoolGame) -> void:
 					game.won.connect(walk.win_pool))
 		"mailbox":
 			_sound(&"mailbox", middle)
-			_wobble(node, 0.08, 4)
 			walk.check_mail(top)
 
 
-## A spray of bits, for the mailbox and other rewards.
-func celebrate(at: Vector3) -> void:
-	for color: Color in [Color(1.0, 0.82, 0.25), Color(0.4, 0.75, 1.0), Color(1.0, 0.5, 0.65)]:
-		_burst(at, color, 24)
+## Fires start the walk cold: bare logs until they are lit.
+func begin() -> void:
+	for floor_index in HouseData.MAX_FLOORS:
+		for object: PlacedObject in walk.data.get_floor(floor_index).objects.values():
+			if kind_of(Catalog.get_item(object.item_id)) == "fire":
+				_burning(object.id, false)
 
 
-## Stops everything and puts every model and lamp back as it was.
+## Stops everything and puts every lamp back as it was.
 func reset() -> void:
-	for tween in _tweens:
-		tween.kill()
-	_tweens.clear()
 	for id in _running.keys():
 		_stop(id)
-	for node in _moved:
-		if is_instance_valid(node):
-			node.transform = _moved[node]
-	_moved.clear()
 	for lamp in _lamps:
 		if is_instance_valid(lamp):
 			lamp.visible = _lamps[lamp]
 	_lamps.clear()
+	for mesh in _dressed:
+		if is_instance_valid(mesh):
+			for surface: int in _dressed[mesh]:
+				mesh.set_surface_override_material(surface, _dressed[mesh][surface])
+	_dressed.clear()
 	for extra in _extras:
 		if is_instance_valid(extra):
 			extra.queue_free()
 	_extras.clear()
 
 
-func _play_song(index: int, id: int, node: Node3D, top: Vector3) -> void:
-	_stop(id)
+func _process(delta: float) -> void:
+	_flicker -= delta
+	if _flicker > 0.0:
+		return
+	_flicker = 0.07
+	for lamp in _fire_lights:
+		if is_instance_valid(lamp):
+			lamp.light_energy = lerpf(lamp.light_energy, randf_range(0.7, 1.4), 0.6)
+
+
+func _burning(id: int, lit: bool) -> void:
+	var node := walk.things.node_of(id)
+	if node == null:
+		return
+	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		for surface in mesh.mesh.get_surface_count():
+			var made := mesh.mesh.surface_get_material(surface)
+			if made == null or not made.resource_name in ["flame", "ember"]:
+				continue
+			if not _dressed.has(mesh):
+				_dressed[mesh] = {}
+			if not _dressed[mesh].has(surface):
+				_dressed[mesh][surface] = mesh.get_surface_override_material(surface)
+			var shown := StandardMaterial3D.new()
+			if made.resource_name == "flame":
+				shown.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				shown.albedo_color = Color(0, 0, 0, 0)
+			else:
+				shown.albedo_color = Color(0.09, 0.07, 0.06)
+				shown.roughness = 1.0
+				shown.emission_enabled = lit
+				shown.emission = Color(1.0, 0.25, 0.03)
+				shown.emission_energy_multiplier = 1.6
+			mesh.set_surface_override_material(surface, shown)
+
+
+# One record at a time in the whole house; -1 takes it off.
+func _play_record(index: int, id: int, at: Vector3) -> void:
+	for other in _playing.keys():
+		_stop(other)
 	if index < 0:
 		return
-	var music := walk.add_sound(Songs.stream(index), top, false)
-	var notes := _particles(top, Color(0.25, 0.3, 0.45), 0.04, 14, 1.6, 0.4, 0.45, false)
+	var music := walk.add_sound(Records.stream(index), at, true)
+	music.bus = &"Music"
+	music.unit_size = 9.0
 	_extras.append(music)
-	_running[id] = {"nodes": [music, notes], "tween": _pulse(node, 0.012, 0.35)}
-	# When the tune ends, the notes stop with it.
-	music.finished.connect(func() -> void: _stop(id))
+	_running[id] = [music]
+	_playing[id] = index
+	get_tree().call_group(&"soundscape", &"hush", true)
 
 
 # True if something was running on the object and is now off.
 func _stop(id: int) -> bool:
 	if not _running.has(id):
 		return false
-	var entry: Dictionary = _running[id]
-	_running.erase(id)
-	if entry.has("tween"):
-		(entry.tween as Tween).kill()
-	for thing: Variant in entry.nodes:
+	for thing: Variant in _running[id]:
 		if is_instance_valid(thing):
 			(thing as Node).queue_free()
-	var node := walk.things.node_of(id)
-	if node != null and _moved.has(node):
-		node.transform = _moved[node]
+	_running.erase(id)
+	if _playing.erase(id) and _playing.is_empty() and is_inside_tree():
+		get_tree().call_group(&"soundscape", &"hush", false)
 	return true
 
 
@@ -168,89 +210,71 @@ func _sound(sound: StringName, at: Vector3, looping := false) -> AudioStreamPlay
 	return player
 
 
-func _rest(node: Node3D) -> Transform3D:
-	if not _moved.has(node):
-		_moved[node] = node.transform
-	return _moved[node]
-
-
-func _keep(tween: Tween) -> Tween:
-	_tweens.append(tween)
-	return tween
-
-
-## A squash and spring.
-func _bounce(node: Node3D, amount: float) -> void:
-	var rest := _rest(node)
-	var tween := _keep(create_tween())
-	tween.tween_method(func(t: float) -> void:
-			var s := sin(t * PI * 3.0) * (1.0 - t) * amount
-			node.transform = Transform3D(rest.basis.scaled_local(Vector3(1.0 - s, 1.0 + s, 1.0 - s)),
-					rest.origin + Vector3.UP * maxf(s, 0.0) * 0.5), 0.0, 1.0, 0.6)
-
-
-## Tipping back and forth, dying away.
-func _wobble(node: Node3D, angle: float, swings: int, seconds_each := 0.18) -> void:
-	var rest := _rest(node)
-	var tween := _keep(create_tween())
-	tween.tween_method(func(t: float) -> void:
-			var lean := sin(t * PI * swings) * (1.0 - t) * angle
-			node.transform = Transform3D(rest.basis.rotated(rest.basis.x.normalized(), lean),
-					rest.origin), 0.0, 1.0, seconds_each * swings)
-
-
-func _pulse(node: Node3D, amount: float, seconds: float) -> Tween:
-	var rest := _rest(node)
-	var tween := create_tween().set_loops()
-	tween.tween_property(node, ^"transform", Transform3D(
-			rest.basis.scaled_local(Vector3.ONE * (1.0 + amount)), rest.origin), seconds / 2.0)
-	tween.tween_property(node, ^"transform", rest, seconds / 2.0)
-	return tween
-
-
-func _particles(at: Vector3, color: Color, size: float, amount: int, life: float, speed: float,
-		spread: float, glowing: bool) -> CPUParticles3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	if color.a < 1.0:
-		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	if glowing:
-		material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	var ball := SphereMesh.new()
-	ball.radius = size
-	ball.height = size * 2.0
-	ball.radial_segments = 6
-	ball.rings = 3
-	ball.material = material
+# Tongues of flame: soft glowing sheets that rise, narrow and turn from yellow to red.
+func _flames(at: Vector3, wide: float) -> CPUParticles3D:
+	var made := _fire_bits(at, Vector2(0.1, 0.27), 110, 0.75, wide)
+	made.gravity = Vector3(0, 0.9, 0)
+	made.initial_velocity_min = 0.1
+	made.initial_velocity_max = 0.35
+	made.spread = 12.0
+	made.scale_amount_min = 0.6
+	made.scale_amount_max = 1.2
 	var shrink := Curve.new()
-	shrink.add_point(Vector2(0.0, 1.0))
-	shrink.add_point(Vector2(1.0, 0.1))
-	var made := CPUParticles3D.new()
-	made.mesh = ball
-	made.amount = amount
-	made.lifetime = life
-	made.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	made.emission_sphere_radius = spread
-	made.direction = Vector3.UP
-	made.spread = 20.0
-	made.initial_velocity_min = speed * 0.6
-	made.initial_velocity_max = speed
-	made.gravity = Vector3.ZERO
+	shrink.add_point(Vector2(0.0, 0.7))
+	shrink.add_point(Vector2(0.25, 1.0))
+	shrink.add_point(Vector2(1.0, 0.15))
 	made.scale_amount_curve = shrink
-	made.position = at
-	add_child(made)
-	_extras.append(made)
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.12, 0.5, 1.0])
+	fade.colors = PackedColorArray([Color(1.0, 0.75, 0.2, 0.0), Color(1.0, 0.68, 0.14, 0.9),
+			Color(0.95, 0.3, 0.02, 0.7), Color(0.45, 0.06, 0.0, 0.0)])
+	made.color_ramp = fade
 	return made
 
 
-func _burst(at: Vector3, color: Color, amount := 18) -> CPUParticles3D:
-	var made := _particles(at, color, 0.025, amount, 0.9, 1.2, 0.12, false)
-	made.one_shot = true
-	made.explosiveness = 1.0
-	made.spread = 70.0
-	made.gravity = Vector3(0, -2, 0)
-	made.finished.connect(made.queue_free)
+# A few sparks drifting up.
+func _embers(at: Vector3, wide: float) -> CPUParticles3D:
+	var made := _fire_bits(at, Vector2(0.012, 0.012), 9, 1.4, wide)
+	made.gravity = Vector3(0, 0.15, 0)
+	made.initial_velocity_min = 0.2
+	made.initial_velocity_max = 0.6
+	made.spread = 25.0
+	made.randomness = 1.0
+	made.color = Color(1.0, 0.6, 0.2)
+	return made
+
+
+func _fire_bits(at: Vector3, size: Vector2, amount: int, life: float,
+		wide: float) -> CPUParticles3D:
+	var soft := Gradient.new()
+	soft.offsets = PackedFloat32Array([0.0, 1.0])
+	soft.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
+	var dot := GradientTexture2D.new()
+	dot.gradient = soft
+	dot.fill = GradientTexture2D.FILL_RADIAL
+	dot.fill_from = Vector2(0.5, 0.5)
+	dot.fill_to = Vector2(0.5, 0.0)
+	var material := StandardMaterial3D.new()
+	material.albedo_texture = dot
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.vertex_color_use_as_albedo = true
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	material.billboard_keep_scale = true
+	var sheet := QuadMesh.new()
+	sheet.size = size
+	sheet.material = material
+	var made := CPUParticles3D.new()
+	made.mesh = sheet
+	made.amount = amount
+	made.lifetime = life
+	made.preprocess = life
+	made.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	made.emission_box_extents = Vector3(wide, 0.01, 0.05)
+	made.direction = Vector3.UP
+	made.position = at
+	add_child(made)
+	_extras.append(made)
 	return made
 
 
@@ -258,23 +282,8 @@ func _glow(at: Vector3, color: Color, energy: float) -> OmniLight3D:
 	var lamp := OmniLight3D.new()
 	lamp.light_color = color
 	lamp.light_energy = energy
-	lamp.omni_range = 3.0
+	lamp.omni_range = 3.5
 	lamp.position = at
 	add_child(lamp)
 	_extras.append(lamp)
 	return lamp
-
-
-func _note(at: Vector3, text: String) -> void:
-	var label := Label3D.new()
-	label.text = text
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.font_size = 40
-	label.outline_size = 12
-	label.pixel_size = 0.003
-	label.position = at + Vector3.UP * 0.1
-	add_child(label)
-	_extras.append(label)
-	var tween := label.create_tween()
-	tween.tween_property(label, ^"position:y", label.position.y + 0.25, 0.7)
-	tween.tween_callback(label.queue_free)

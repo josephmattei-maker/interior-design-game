@@ -605,10 +605,10 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
 - **How to test it:** In Godot's Project Manager choose Import and pick `C:\Users\josep\interior-design-game\project.godot`. Press F5. You should see the blue-grey gradient and no errors in the bottom panel. Check Project > Project Settings > Input Map for the actions.
 - **How to change it by hand:** Open `data/background_gradient.tres` in Godot and edit the two colors.
 - **Watch out for:** The controls do nothing yet. Open the project from the repo folder, not the old OneDrive one.
-- Using things while walking: only the piano, pool table, mailbox, lamps and fireplaces
+- Using things while walking: only the record player and speaker, pool table, mailbox, lamps and fireplaces
   (`KINDS` in `scripts/walkthrough/interactions.gd`). Walking never changes the house.
-- Sounds and piano pieces are `.wav` files in `assets/audio/walk`, made by
-  `assets/audio/make_sounds.py` (needs numpy). Edit the script and run it again to change them.
+- Sound effects are made by `assets/audio/make_sounds.py` and the four records by
+  `assets/audio/make_music.py` (both need numpy). A record on a player hushes the background music.
 - The mailbox always has a letter. In a client's house it is mostly their post; at home it is
   thank-you notes from finished clients. Letters are data in `data/mail_book.tres`.
 - The gazebo is solid only at its rails and posts, so you can walk in through its open side.

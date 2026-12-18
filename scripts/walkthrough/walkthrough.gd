@@ -314,13 +314,13 @@ func open_modal(control: Control, setup: Callable) -> void:
 	setup.call(control)
 	control.connect(&"closed", close_modal)
 	# A click beside a small menu must not reach the build tools.
-	if control is PianoMenu:
+	if control is MusicMenu:
 		var shade := Control.new()
 		shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		_overlay.add_child(shade)
 		control.tree_exited.connect(shade.queue_free)
 	_overlay.add_child(control)
-	if control is PianoMenu:
+	if control is MusicMenu:
 		control.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 		control.grow_horizontal = Control.GROW_DIRECTION_BOTH
 		control.grow_vertical = Control.GROW_DIRECTION_BOTH
@@ -356,14 +356,13 @@ func check_mail(at: Vector3) -> void:
 		letter["gift"] = true
 	open_modal(LetterView.new(), func(view: LetterView) -> void:
 			view.setup(letter)
-			view.parcel_opened.connect(_open_parcel.bind(gift, at)))
+			view.parcel_opened.connect(_open_parcel.bind(gift)))
 	_extra_sound(&"paper", at)
 	if letter.has("enclosed"):
 		_extra_sound(&"coins", at)
 
 
-func _open_parcel(gift: ItemDef, at: Vector3) -> void:
-	_things.celebrate(at)
+func _open_parcel(gift: ItemDef) -> void:
 	open_modal(UnlockReveal.new(), func(reveal: UnlockReveal) -> void:
 			reveal.setup([gift], "A parcel for you!"))
 
@@ -400,6 +399,7 @@ func _enter(spawn: Dictionary) -> void:
 	rig.process_mode = Node.PROCESS_MODE_DISABLED
 	_world = WalkWorld.new(data, house, look)
 	_doors.build()
+	_things.begin()
 	_ceiling.build(data, house)
 	_floor = 0
 	_ramp = null

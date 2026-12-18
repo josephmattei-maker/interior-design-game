@@ -1,11 +1,14 @@
-# The song list that opens at a piano while walking.
-class_name PianoMenu
+# The record list that opens at a music player while walking.
+class_name MusicMenu
 extends PanelContainer
 
-## A song was picked, or -1 to stop playing.
+## A record was picked, or -1 to stop the music.
 signal chosen(index: int)
 ## The menu is done with.
 signal closed
+
+## The record already on, or -1.
+var playing := -1
 
 
 func _ready() -> void:
@@ -15,13 +18,14 @@ func _ready() -> void:
 	column.custom_minimum_size.x = 360
 	add_child(column)
 	var title := Label.new()
-	title.text = "Play the piano"
+	title.text = "Music"
 	title.theme_type_variation = &"Title"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
-	for i in Songs.SONGS.size():
-		_button(column, "♪  %s" % Songs.SONGS[i].name, i)
-	_button(column, "Stop playing", -1)
+	for i in Records.ALL.size():
+		_button(column, Records.ALL[i].name, i)
+	if playing >= 0:
+		_button(column, "Stop the music", -1)
 	var back := Button.new()
 	back.text = "Close (Esc)"
 	back.pressed.connect(closed.emit)
@@ -31,7 +35,7 @@ func _ready() -> void:
 func _button(column: VBoxContainer, text: String, index: int) -> void:
 	var button := Button.new()
 	button.text = text
-	button.theme_type_variation = &"Primary" if index >= 0 else &""
+	button.theme_type_variation = &"Primary" if index == playing and index >= 0 else &""
 	button.pressed.connect(func() -> void:
 			chosen.emit(index)
 			closed.emit())

@@ -19,6 +19,7 @@ var _task := -1
 
 
 func _ready() -> void:
+	add_to_group(&"soundscape")
 	for player: AudioStreamPlayer in [_music, _birds, _crickets]:
 		player.bus = &"Effects"
 		add_child(player)
@@ -28,6 +29,11 @@ func _ready() -> void:
 	_crickets.volume_db = nature_db - 4.0
 	# Making the sound takes a moment, so it happens off to the side.
 	_task = WorkerThreadPool.add_task(_compose)
+
+
+## Holds the background music while something else is playing some.
+func hush(on: bool) -> void:
+	_music.volume_db = -80.0 if on else music_db
 
 
 func _exit_tree() -> void:

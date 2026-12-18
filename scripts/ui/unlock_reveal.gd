@@ -1,4 +1,4 @@
-# The moment a new item is yours: rays turn behind its picture, confetti falls and a fanfare plays.
+# The moment a new item is yours: its picture comes up with a short chime.
 # Several items are shown one after another.
 class_name UnlockReveal
 extends Control
@@ -6,9 +6,6 @@ extends Control
 signal closed
 
 const THEME: Theme = preload("res://data/ui_theme.tres")
-const CONFETTI: Array[Color] = [Color(1.0, 0.82, 0.25), Color(0.4, 0.75, 1.0), Color(1.0, 0.5, 0.65),
-		Color(0.55, 0.9, 0.55)]
-
 var _items: Array[ItemDef] = []
 var _heading := ""
 var _picture := TextureRect.new()
@@ -16,7 +13,6 @@ var _name := Label.new()
 var _title := Label.new()
 var _next := Button.new()
 var _player := AudioStreamPlayer.new()
-var _bits: Array[Dictionary] = []
 var _time := 0.0
 var _shown := 0
 
@@ -69,27 +65,13 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	for bit in _bits:
-		bit.speed.y += 380.0 * delta
-		bit.at += bit.speed * delta
-		bit.turn += bit.spin * delta
 	queue_redraw()
 
 
 func _draw() -> void:
-	var middle := size / 2.0 + Vector2(0, -20)
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.04, 0.05, 0.1, 0.78 * minf(_time * 4.0, 1.0)))
-	var grow := minf(_time * 2.5, 1.0)
-	for i in 14:
-		var angle := _time * 0.5 + i * TAU / 14.0
-		draw_colored_polygon(PackedVector2Array([middle,
-				middle + Vector2.from_angle(angle - 0.09) * 330.0 * grow,
-				middle + Vector2.from_angle(angle + 0.09) * 330.0 * grow]), Color(1.0, 0.85, 0.35, 0.16))
-	draw_circle(middle, 135.0 * grow, Color(1.0, 0.95, 0.8, 0.92))
-	for bit in _bits:
-		draw_set_transform(bit.at, bit.turn)
-		draw_rect(Rect2(-5, -3, 10, 6), bit.color)
-	draw_set_transform(Vector2.ZERO)
+	draw_circle(size / 2.0 + Vector2(0, -20), 135.0,
+			Color(0.95, 0.94, 0.91, 0.95 * minf(_time * 4.0, 1.0)))
 
 
 func _show_item() -> void:
@@ -99,16 +81,8 @@ func _show_item() -> void:
 	_name.text = item.display_name
 	_picture.texture = item.thumbnail
 	_next.text = "Next" if _shown + 1 < _items.size() else "Lovely!"
-	_bits.clear()
-	for i in 140:
-		var side := Vector2.from_angle(randf_range(-PI, 0.0))
-		_bits.append({"at": size / 2.0 + Vector2(0, -20), "speed": side * randf_range(150.0, 620.0),
-				"turn": randf() * TAU, "spin": randf_range(-9.0, 9.0), "color": CONFETTI[i % 4]})
-	_picture.scale = Vector2.ONE * 0.05
-	_picture.rotation = -TAU
-	var tween := create_tween().set_parallel().set_ease(Tween.EASE_OUT)
-	tween.tween_property(_picture, ^"scale", Vector2.ONE, 0.8).set_trans(Tween.TRANS_ELASTIC)
-	tween.tween_property(_picture, ^"rotation", 0.0, 0.6).set_trans(Tween.TRANS_BACK)
+	_picture.modulate.a = 0.0
+	create_tween().tween_property(_picture, ^"modulate:a", 1.0, 0.35)
 	_player.stream = Sfx.stream(&"reveal")
 	_player.play()
 
