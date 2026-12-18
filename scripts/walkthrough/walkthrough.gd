@@ -14,6 +14,11 @@ signal message(text: String)
 const PASS_THROUGH: Array[StringName] = [&"take_photo", &"time_of_day", &"toggle_sound"]
 const THEME: Theme = preload("res://data/ui_theme.tres")
 
+## How wide the walking view is, in degrees. The Misc settings page sets it.
+const DEFAULT_FOV := 78.0
+const FOV_RANGE := Vector2(60.0, 110.0)
+static var fov_choice := DEFAULT_FOV
+
 @export var data: HouseData
 @export var house: HouseView
 @export var things: ObjectView
@@ -38,7 +43,6 @@ const THEME: Theme = preload("res://data/ui_theme.tres")
 @export var bob_height: float = 0.018
 @export var bob_cycles_per_meter: float = 0.55
 @export_group("View")
-@export var fov_degrees: float = 78.0
 @export var mouse_sensitivity: float = 0.0022
 @export var max_pitch_degrees: float = 85.0
 ## How far away a door can be to open it, in meters.
@@ -84,7 +88,7 @@ func _ready() -> void:
 	_doors.things = things
 	add_child(_doors)
 	add_child(_ceiling)
-	_camera.fov = fov_degrees
+	_camera.fov = fov_choice
 	_camera.near = 0.05
 	_camera.far = 400.0
 	add_child(_camera)
@@ -237,6 +241,7 @@ func _use_door() -> void:
 
 
 func _enter(spawn: Dictionary) -> void:
+	_camera.fov = fov_choice
 	_was_exterior = house.is_exterior()
 	_was_interface = interface.visible
 	_was_lens = lens.visible

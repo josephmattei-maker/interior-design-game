@@ -106,11 +106,11 @@ func _show_clients() -> void:
 		if brief.min_plots > 0:
 			text += "    %d plots" % brief.min_plots
 		if stars > 0:
-			text += "    " + "★".repeat(stars) + "☆".repeat(5 - stars)
+			text += "    " + "★".repeat(stars) + "☆".repeat(5 - stars) + "   done"
 		elif not open_to_you:
 			text += "    (locked)"
 		var button := _button(text, false, list)
-		button.disabled = not open_to_you
+		button.disabled = not open_to_you or client.is_finished(brief)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.pressed.connect(func() -> void:
 				close()

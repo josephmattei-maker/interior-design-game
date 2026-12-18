@@ -38,6 +38,7 @@ func load_settings() -> void:
 	music = _config.get_value("audio", "music", 1.0)
 	effects = _config.get_value("audio", "effects", 1.0)
 	camera_stiffness = _config.get_value("camera", "stiffness", DEFAULT_STIFFNESS)
+	Walkthrough.fov_choice = _config.get_value("walking", "fov", Walkthrough.DEFAULT_FOV)
 	for action: String in _config.get_section_keys("keys") if _config.has_section("keys") else []:
 		KeysPage.bind(action, _config.get_value("keys", action))
 	_apply()
@@ -89,6 +90,12 @@ func _on_stiffness(value: float) -> void:
 	_config.set_value("camera", "stiffness", value)
 	_config.save(file)
 	_apply()
+
+
+func _on_fov(value: float) -> void:
+	Walkthrough.fov_choice = value
+	_config.set_value("walking", "fov", value)
+	_config.save(file)
 
 
 func _reset_sound() -> void:
@@ -171,6 +178,7 @@ func _build() -> void:
 	misc.stiffness = camera_stiffness
 	misc.stiffness_default = DEFAULT_STIFFNESS
 	misc.stiffness_changed.connect(_on_stiffness)
+	misc.fov_changed.connect(_on_fov)
 	misc.graphics_reset_requested.connect(_reset_graphics)
 	misc.look_requested.connect(func(look: Dictionary) -> void:
 			graphics.set_values(look)

@@ -2,7 +2,7 @@
 class_name HouseLook
 extends Resource
 
-@export var wall_height: float = 2.8
+@export var wall_height: float = 3.4
 @export var wall_thickness: float = 0.18
 @export var floor_thickness: float = 0.1
 @export var wall_color := Color(0.87, 0.83, 0.77)

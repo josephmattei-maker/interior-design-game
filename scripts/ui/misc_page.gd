@@ -8,6 +8,8 @@ signal look_requested(values: Dictionary)
 signal graphics_reset_requested
 ## The camera stiffness slider moved.
 signal stiffness_changed(value: float)
+## The walking field of view slider moved.
+signal fov_changed(value: float)
 
 @export var client: ClientMode
 ## The camera stiffness to start with, and the range of the slider.
@@ -92,6 +94,7 @@ func _ready() -> void:
 	slippery.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	slippery.pressed.connect(func() -> void: slider.value = stiffness_default)
 	camera.add_child(slippery)
+	_build_fov()
 	var graphics := _card("Graphics")
 	_note(graphics, "Puts every graphics option back to its first value.")
 	var back := Button.new()
@@ -101,6 +104,37 @@ func _ready() -> void:
 	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	back.pressed.connect(graphics_reset_requested.emit)
 	graphics.add_child(back)
+
+
+func _build_fov() -> void:
+	var card := _card("Walking view")
+	_note(card, "Field of view while walking through your house. Wider shows more of the room at once.")
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 12)
+	card.add_child(row)
+	var label := Label.new()
+	label.text = "Field of view"
+	label.theme_type_variation = &"Body"
+	label.custom_minimum_size.x = 120
+	row.add_child(label)
+	var slider := HSlider.new()
+	slider.min_value = Walkthrough.FOV_RANGE.x
+	slider.max_value = Walkthrough.FOV_RANGE.y
+	slider.step = 1.0
+	slider.value = Walkthrough.fov_choice
+	slider.focus_mode = Control.FOCUS_NONE
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(slider)
+	var shown := Label.new()
+	shown.theme_type_variation = &"Caption"
+	shown.custom_minimum_size.x = 56
+	shown.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	shown.text = "%d°" % int(slider.value)
+	row.add_child(shown)
+	slider.value_changed.connect(func(value: float) -> void:
+			shown.text = "%d°" % int(value)
+			fov_changed.emit(value))
 
 
 func _process(delta: float) -> void:

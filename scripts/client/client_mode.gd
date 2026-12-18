@@ -40,6 +40,7 @@ var _free_house := ""
 # The house the job began with, and the film of the last job handed in: {title, base, edits}.
 var _base_text := ""
 var _film := {}
+var _handed_in: Dictionary[StringName, bool] = {}
 
 
 func _ready() -> void:
@@ -198,8 +199,16 @@ func roll_random() -> ClientBrief:
 	return made
 
 
+## True once a job has been handed in. A finished job is closed for good.
+func is_finished(client: ClientBrief) -> bool:
+	return _handed_in.has(client.id) or (not client.random and progress.stars(client) > 0)
+
+
 ## Starts a job on a clean lot, or picks up where it was left.
 func start(client: ClientBrief) -> void:
+	if is_finished(client):
+		return
+	_film = {}
 	leave()
 	_free_house = HouseFile.to_text(data)
 	controller.swap_house(progress.house_of(client))
@@ -209,9 +218,17 @@ func start(client: ClientBrief) -> void:
 
 
 ## Opens the timelapse of the job that was just handed in, if there was building to replay.
+## It can be watched this once: the film is gone afterwards.
 func watch_timelapse() -> void:
-	if not _film.is_empty() and not _film.edits.is_empty():
-		timelapse_requested.emit(_film.title, _film.base, _film.edits)
+	if has_timelapse():
+		var film := _film
+		_film = {}
+		timelapse_requested.emit(film.title, film.base, film.edits)
+
+
+## The hand-in screen was closed, so the chance to watch is over.
+func forget_timelapse() -> void:
+	_film = {}
 
 
 ## True when the job just handed in has building to replay.
@@ -277,6 +294,7 @@ func submit() -> void:
 		stars = mini(stars + 1, 5)
 		notes.append("The gold touches are fabulous! Have a bonus star.")
 	var handed_in := brief
+	_handed_in[handed_in.id] = true
 	_film = {"title": handed_in.display_name, "base": _base_text,
 			"edits": controller.history.timeline()}
 	var best := 0 if handed_in.random else progress.stars(handed_in)
