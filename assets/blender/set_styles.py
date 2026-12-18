@@ -425,20 +425,15 @@ def ind_bed():
 
 
 def ind_floor_lamp():
-    """After the studio spotlight: a wooden camera tripod carrying a big metal lamp head."""
-    for i in range(3):
-        a = math.tau * i / 3 - math.pi / 2
-        x, y = math.cos(a), math.sin(a)
-        rod("walnut", (x * 0.27, y * 0.27, 0.0), (x * 0.04, y * 0.04, 1.14), 0.022)
-        rod("brass", (x * 0.17, y * 0.17, 0.45), (0, 0, 0.45), 0.007)
-    rod("black", (0, 0, 1.08), (0, 0, 1.3), 0.04)
-    for s in (-1, 1):
-        rod("black", (s * 0.2, 0, 1.45), (s * 0.2, 0, 1.28), 0.012)
-    rod("black", (-0.2, 0, 1.28), (0.2, 0, 1.28), 0.012)
-    rod("steel", (0, -0.14, 1.45), (0, 0.16, 1.45), 0.17, 28)
-    rod("black", (0, 0.16, 1.45), (0, 0.24, 1.45), 0.09, 20)
-    rod("bulb", (0, -0.146, 1.45), (0, -0.14, 1.45), 0.14, 28)
-    tube("black", circle(0, -0.152, 1.45, 0.17, True, 32), 0.018)
+    """A plain floor lamp in the loft finish: iron base and stem, brass collars, a linen drum shade."""
+    lathe("black", 0, 0, 0, [(0.18, 0.0), (0.18, 0.025), (0.05, 0.045)], 32)
+    rod("black", (0, 0, 0.04), (0, 0, 1.45), 0.016)
+    for z in (0.05, 0.75, 1.27):
+        cyl("brass", 0, 0, z, 0.028, 0.035)
+    lathe("shade", 0, 0, 1.3, [(0.22, 0.0), (0.17, 0.3)], 40)
+    for radius, z in ((0.222, 1.3), (0.172, 1.6)):
+        tube("black", circle(0, 0, z, radius, steps=36), 0.008)
+    ball("brass", 0, 0, 1.62, 0.022)
 
 
 def ind_dining_chair():
