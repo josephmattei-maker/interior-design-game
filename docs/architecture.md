@@ -627,3 +627,5 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
 - Building, placing and pointing at tiles are silent (Joseph asked for the tone to go).
 - Sound effects have several takes (`Sfx.TAKES`) with random pitch and level. The mailbox makes no
   sound. Movement is plain: no springing, squashing or sparks (Joseph wants it realistic).
+- Walking: Space jumps and holding Ctrl or C crouches. The heights and speeds are exports on the
+  Walkthrough node (Body group). Jumping does not get you over walls or onto furniture.

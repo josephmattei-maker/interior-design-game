@@ -53,6 +53,14 @@ static var fov_choice := DEFAULT_FOV
 ## How much the view bobs while walking, in meters, and how fast.
 @export var bob_height: float = 0.018
 @export var bob_cycles_per_meter: float = 0.55
+## How high a jump carries your eyes, and how hard you come down, in meters and m/s squared.
+@export var jump_height: float = 0.4
+@export var gravity: float = 9.8
+## Eye height and walking speed while crouching (hold Ctrl or C).
+@export var crouch_height: float = 1.0
+@export var crouch_speed: float = 1.0
+## How quickly you go down and come back up.
+@export var crouch_rate: float = 9.0
 @export_group("View")
 @export var mouse_sensitivity: float = 0.0022
 @export var max_pitch_degrees: float = 85.0
@@ -77,6 +85,10 @@ var _velocity := Vector2.ZERO
 var _yaw := 0.0
 var _pitch := 0.0
 var _bob := 0.0
+# How far off the floor a jump has you, how fast that is changing, and how far down you are (0 to 1).
+var _lift := 0.0
+var _rise := 0.0
+var _crouch := 0.0
 var _aimed := 0
 var _notice := ""
 var _notice_until := 0.0
@@ -170,6 +182,9 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.is_pressed() and not event.is_echo() \
 			and (event.is_action(&"cancel") or event.is_action(&"toggle_walkthrough")):
 		stop()
+	elif event is InputEventKey and event.is_pressed() and not event.is_echo() \
+			and (event as InputEventKey).physical_keycode == KEY_SPACE:
+		_jump()
 	elif event.is_action_pressed(&"interact", false, true) \
 			or (event is InputEventMouseButton and event.is_action_pressed(&"select_place")):
 		_use()
@@ -180,6 +195,7 @@ func _process(delta: float) -> void:
 		return
 	delta = minf(delta, 0.05)
 	_walk(delta)
+	_stance(delta)
 	_place_camera()
 	_show_prompt()
 
@@ -193,6 +209,8 @@ func _look_around(relative: Vector2) -> void:
 func _walk(delta: float) -> void:
 	var input := Input.get_vector(&"pan_left", &"pan_right", &"pan_down", &"pan_up")
 	var speed := run_speed if Input.is_physical_key_pressed(KEY_SHIFT) else walk_speed
+	if _crouching():
+		speed = crouch_speed
 	var forward := Vector2(-sin(_yaw), -cos(_yaw))
 	var right := Vector2(cos(_yaw), -sin(_yaw))
 	var wish := (right * input.x + forward * input.y).limit_length(1.0) * speed * _size
@@ -200,6 +218,27 @@ func _walk(delta: float) -> void:
 	var before := _position
 	_move(_velocity * delta)
 	_bob += _position.distance_to(before) * bob_cycles_per_meter * TAU
+
+
+func _crouching() -> bool:
+	return Input.is_physical_key_pressed(KEY_CTRL) or Input.is_physical_key_pressed(KEY_C)
+
+
+# Only from the floor, and not from a crouch.
+func _jump() -> void:
+	if _lift == 0.0 and not _busy and not _crouching():
+		_rise = sqrt(2.0 * gravity * jump_height * _size)
+
+
+# The up and down of you: the arc of a jump, and easing into and out of a crouch.
+func _stance(delta: float) -> void:
+	if _rise != 0.0 or _lift > 0.0:
+		_rise -= gravity * delta
+		_lift += _rise * delta
+		if _lift <= 0.0:
+			_lift = 0.0
+			_rise = 0.0
+	_crouch = lerpf(_crouch, 1.0 if _crouching() else 0.0, 1.0 - exp(-crouch_rate * delta))
 
 
 # Takes a step if the way is clear: slides along walls, climbs stairs, and stops at the edge of
@@ -223,7 +262,9 @@ func _move(step: Vector2) -> void:
 
 func _place_camera() -> void:
 	var bob := sin(_bob) * bob_height * clampf(_velocity.length() / walk_speed, 0.0, 1.5)
-	var height := (eye_height + bob) * _size
+	if _lift > 0.0:
+		bob = 0.0
+	var height := (lerpf(eye_height, crouch_height, _crouch) + bob) * _size + _lift
 	_camera.position = Vector3(_position.x, _ground + height, _position.y)
 	_camera.rotation = Vector3(_pitch, _yaw, 0.0)
 
@@ -401,6 +442,9 @@ func _enter(spawn: Dictionary) -> void:
 	_pitch = 0.0
 	_velocity = Vector2.ZERO
 	_bob = 0.0
+	_lift = 0.0
+	_rise = 0.0
+	_crouch = 0.0
 	_size = 0.5 if tiny_next else 1.0
 	tiny_next = false
 	_prompt.text = ""
@@ -512,7 +556,7 @@ func _build_overlay() -> void:
 	bar.offset_bottom = -18.0
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var help := Label.new()
-	help.text = "W A S D walk   ·   Shift run   ·   Mouse look   ·   E or click: use things   ·   %s or Esc: leave" \
+	help.text = "W A S D walk   ·   Shift run   ·   Space jump   ·   Ctrl or C crouch   ·   Mouse look   ·   E or click: use things   ·   %s or Esc: leave" \
 			% _key_of(&"toggle_walkthrough")
 	bar.add_child(help)
 	_overlay.add_child(bar)
