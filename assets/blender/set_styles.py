@@ -574,18 +574,29 @@ def rus_bed():
 
 
 def rus_floor_lamp():
-    """A timber post lamp: crossed feet, a turned post and an iron lantern."""
-    for turn in (math.pi / 4, math.pi * 3 / 4):
-        box("walnut", 0, 0, 0, 0.38, 0.07, 0.055, 0.012, (0, 0, turn))
-    lathe("pine", 0, 0, 0.05, [(0.05, 0), (0.035, 0.1), (0.055, 0.2), (0.028, 0.32), (0.028, 0.9),
-                               (0.045, 0.98), (0.03, 1.08)], 16)
-    rod("black", (0, 0, 1.12), (0, 0, 1.16), 0.09)
-    cyl("shade", 0, 0, 1.17, 0.09, 0.25, sides=4, turn=(0, 0, math.pi / 4))
-    for i in range(4):
-        x, y = math.cos(math.tau * i / 4) * 0.095, math.sin(math.tau * i / 4) * 0.095
-        rod("black", (x, y, 1.15), (x, y, 1.43), 0.01)
-    cyl("black", 0, 0, 1.42, 0.14, 0.09, 0.02, sides=4)
-    tube("black", circle(0, 0, 1.54, 0.045, True, 16), 0.008, 6)
+    """A country floor lamp: a barley-twist oak column on a turned foot under a pleated shade."""
+    lathe("walnut", 0, 0, 0, [(0.19, 0.0), (0.2, 0.03), (0.16, 0.055), (0.07, 0.075), (0.045, 0.12),
+                              (0.065, 0.17), (0.035, 0.22)], 32)
+    for k in range(2):
+        twist = [(math.cos(a) * 0.022, math.sin(a) * 0.022, 0.21 + i * 0.9 / 60)
+                 for i in range(61) for a in [math.pi * k + i / 60 * math.tau * 4]]
+        tube("pine", twist, 0.022, 10)
+    lathe("walnut", 0, 0, 1.1, [(0.045, 0.0), (0.062, 0.04), (0.03, 0.08), (0.018, 0.14), (0.015, 0.34)], 20)
+    pleats = 36
+    verts, faces = [], []
+    for radius, z in ((0.25, 1.22), (0.205, 1.37), (0.13, 1.52)):
+        for i in range(pleats * 2):
+            a = math.pi * i / pleats
+            r = radius * (1.0 if i % 2 else 0.91)
+            verts.append((math.cos(a) * r, math.sin(a) * r, z))
+    n = pleats * 2
+    for ring in range(2):
+        for i in range(n):
+            a, b = ring * n + i, ring * n + (i + 1) % n
+            faces.append((a, b, b + n, a + n))
+    mesh_part("shade", verts, faces, False)
+    mesh_part("shade", verts, [tuple(reversed(f)) for f in faces], False)
+    ball("brass", 0, 0, 1.53, 0.026)
 
 
 def rus_dining_chair():
