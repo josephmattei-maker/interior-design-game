@@ -1,4 +1,4 @@
-[gd_resource type="Environment" format=3]
+[gd_resource type="Environment" format=3 uid="uid://2ritmrbn7poe"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.33, 0.52, 0.78, 1)
@@ -23,12 +23,10 @@ tonemap_white = 6.0
 ssr_enabled = true
 ssr_max_steps = 48
 ssao_enabled = true
-ssao_radius = 1.0
 ssao_intensity = 2.6
 ssil_enabled = true
 ssil_intensity = 0.8
 glow_enabled = true
-glow_intensity = 0.3
 glow_bloom = 0.04
 adjustment_enabled = true
 adjustment_contrast = 1.05

@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="ClientBrief" format=3]
+[gd_resource type="Resource" script_class="ClientBrief" format=3 uid="uid://dclsaf3bjxhs6"]
 
-[ext_resource type="Script" path="res://scripts/client/client_brief.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/client/client_wish.gd" id="2"]
+[ext_resource type="Script" uid="uid://col2ch7xlieyp" path="res://scripts/client/client_brief.gd" id="1"]
+[ext_resource type="Script" uid="uid://3h4e3ulsgskk" path="res://scripts/client/client_wish.gd" id="2"]
 
 [sub_resource type="Resource" id="needs0"]
 script = ExtResource("2")
@@ -22,33 +22,26 @@ script = ExtResource("2")
 text = "A kitchen"
 kind = 4
 matches = PackedStringArray("kitchen")
-count = 1
 
 [sub_resource type="Resource" id="needs3"]
 script = ExtResource("2")
 text = "A living room"
 kind = 4
 matches = PackedStringArray("living")
-count = 1
 
 [sub_resource type="Resource" id="needs4"]
 script = ExtResource("2")
 text = "A piano"
-kind = 0
 matches = PackedStringArray("grand_piano", "upright_piano")
-count = 1
 
 [sub_resource type="Resource" id="needs5"]
 script = ExtResource("2")
 text = "A swimming pool"
-kind = 0
 matches = PackedStringArray("pool")
-count = 1
 
 [sub_resource type="Resource" id="needs6"]
 script = ExtResource("2")
 text = "5 works of art"
-kind = 0
 matches = PackedStringArray("wall_art", "big_art", "gallery_wall", "sculpture", "macrame")
 count = 5
 
@@ -56,7 +49,6 @@ count = 5
 script = ExtResource("2")
 text = "A two-storey home"
 kind = 5
-matches = PackedStringArray()
 count = 2
 
 [sub_resource type="Resource" id="wishes0"]
@@ -69,16 +61,12 @@ count = 400
 [sub_resource type="Resource" id="wishes1"]
 script = ExtResource("2")
 text = "A chandelier"
-kind = 0
 matches = PackedStringArray("chandelier")
-count = 1
 
 [sub_resource type="Resource" id="wishes2"]
 script = ExtResource("2")
 text = "A games table or arcade"
-kind = 0
 matches = PackedStringArray("pool_table", "arcade")
-count = 1
 
 [resource]
 script = ExtResource("1")
@@ -88,7 +76,6 @@ display_name = "Julian Vale, collector"
 emoji_color = Color(0.45, 0.3, 0.65, 1)
 story = "I entertain. I expect three bedrooms, two bathrooms, music, art and a pool. Impress me."
 budget = 42000
-max_floor_m2 = 0
 needs = Array[ExtResource("2")]([SubResource("needs0"), SubResource("needs1"), SubResource("needs2"), SubResource("needs3"), SubResource("needs4"), SubResource("needs5"), SubResource("needs6"), SubResource("needs7")])
 wishes = Array[ExtResource("2")]([SubResource("wishes0"), SubResource("wishes1"), SubResource("wishes2")])
 reactions = PackedStringArray("Acceptable.", "I shall be telling people about you.", "A masterpiece. Name your price next time.")
