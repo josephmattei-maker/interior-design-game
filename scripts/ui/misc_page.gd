@@ -70,6 +70,8 @@ func _ready() -> void:
 	label.custom_minimum_size.x = 120
 	row.add_child(label)
 	var slider := HSlider.new()
+	# The wheel scrolls the page, never the value under the pointer.
+	slider.scrollable = false
 	slider.min_value = stiffness_range.x
 	slider.max_value = stiffness_range.y
 	slider.step = 0.05
@@ -109,6 +111,8 @@ func _build_fov() -> void:
 	label.custom_minimum_size.x = 120
 	row.add_child(label)
 	var slider := HSlider.new()
+	# The wheel scrolls the page, never the value under the pointer.
+	slider.scrollable = false
 	slider.min_value = Walkthrough.FOV_RANGE.x
 	slider.max_value = Walkthrough.FOV_RANGE.y
 	slider.step = 1.0

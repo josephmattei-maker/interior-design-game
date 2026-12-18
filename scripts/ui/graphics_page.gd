@@ -188,6 +188,8 @@ func _slider(option: Dictionary) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 12)
 	var slider := HSlider.new()
+	# The wheel scrolls the page, never the value under the pointer.
+	slider.scrollable = false
 	slider.min_value = option.min
 	slider.max_value = option.max
 	slider.step = option.step

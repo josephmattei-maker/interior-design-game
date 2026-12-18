@@ -41,6 +41,8 @@ func build(music: float, effects: float) -> void:
 		label.custom_minimum_size.x = 250
 		line.add_child(label)
 		var slider := HSlider.new()
+		# The wheel scrolls the page, never the value under the pointer.
+		slider.scrollable = false
 		slider.max_value = 1.0
 		slider.step = 0.05
 		slider.value = entry[2]
