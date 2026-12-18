@@ -16,8 +16,11 @@ var effects := 1.0
 ## How stiff the camera is: high feels snappy, low feels slippery.
 var camera_stiffness := DEFAULT_STIFFNESS
 
+const PRESETS_SECTION := "graphics_presets"
+
 var _config := ConfigFile.new()
 var _retro: RetroFilter
+var _presets := PresetsPage.new()
 var _pages: Dictionary[String, Control] = {}
 var _tabs: Dictionary[String, Button] = {}
 var _graphics_pages: Array[GraphicsPage] = []
@@ -164,6 +167,12 @@ func _build() -> void:
 		graphics_page.reset_asked.connect(_reset_options)
 		_graphics_pages.append(graphics_page)
 		_add_page(nav, group, page, graphics_page)
+	_presets.save_requested.connect(save_preset)
+	_presets.load_requested.connect(load_preset)
+	_presets.delete_requested.connect(delete_preset)
+	_presets.reset_requested.connect(_reset_graphics)
+	_add_page(nav, group, "My presets", _scrolled(_presets))
+	_presets.show_presets(preset_names())
 	_section(nav, "Game")
 	var sound := SoundPage.new()
 	sound.build(music, effects)
@@ -182,13 +191,38 @@ func _build() -> void:
 	misc.stiffness_default = DEFAULT_STIFFNESS
 	misc.stiffness_changed.connect(_on_stiffness)
 	misc.fov_changed.connect(_on_fov)
-	misc.graphics_reset_requested.connect(_reset_graphics)
 	misc.look_requested.connect(func(look: Dictionary) -> void:
 			graphics.set_values(look)
 			_after_change())
 	misc.retro_requested.connect(func() -> void: set_retro(_retro == null))
 	_add_page(nav, group, "Misc", _scrolled(misc))
 	show_page(GraphicsOptions.PAGES[0])
+
+
+## The presets the player saved, by name.
+func preset_names() -> PackedStringArray:
+	return _config.get_section_keys(PRESETS_SECTION) if _config.has_section(PRESETS_SECTION) \
+			else PackedStringArray()
+
+
+func save_preset(preset_name: String) -> void:
+	var values := graphics.values.duplicate()
+	values.erase("preset")
+	_config.set_value(PRESETS_SECTION, preset_name, values)
+	graphics.values["preset"] = preset_name
+	_after_change()
+	_presets.show_presets(preset_names())
+
+
+func load_preset(preset_name: String) -> void:
+	graphics.use_saved(preset_name, _config.get_value(PRESETS_SECTION, preset_name, {}))
+	_after_change()
+
+
+func delete_preset(preset_name: String) -> void:
+	_config.set_value(PRESETS_SECTION, preset_name, null)
+	_config.save(file)
+	_presets.show_presets(preset_names())
 
 
 ## The old console look of the RETRO code, kept between games.

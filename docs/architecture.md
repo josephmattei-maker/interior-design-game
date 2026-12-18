@@ -619,3 +619,7 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
 - Secret codes (Settings, Misc): TINYPLAYER halves your size for the next walk, PICKYCLIENT makes the
   next random client very demanding with double pay, and RETRO switches a pixelated, few-colour
   look on and off (`scripts/effects/retro_filter.gd`, kept in settings).
+- Graphics presets of your own are saved by name in the settings file (Settings, Graphics, My
+  presets). Reset all graphics lives there now.
+- Placement previews draw models solid with a colour wash. Doors and windows also show through the
+  wall, since it is not cut until they are down.

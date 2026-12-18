@@ -1,11 +1,9 @@
-# The odds and ends of the settings: secret codes, starting the account over and putting the
-# graphics back to how they were.
+# The odds and ends of the settings: secret codes, starting the account over and the camera.
 class_name MiscPage
 extends VBoxContainer
 
 ## A code changed how the game looks: the graphics options to set.
 signal look_requested(values: Dictionary)
-signal graphics_reset_requested
 ## The RETRO code was typed, to switch the old console look on or off.
 signal retro_requested
 ## The camera stiffness slider moved.
@@ -97,15 +95,6 @@ func _ready() -> void:
 	slippery.pressed.connect(func() -> void: slider.value = stiffness_default)
 	camera.add_child(slippery)
 	_build_fov()
-	var graphics := _card("Graphics")
-	_note(graphics, "Puts every graphics option back to its first value.")
-	var back := Button.new()
-	back.text = "Reset graphics"
-	back.theme_type_variation = &"Chip"
-	back.focus_mode = Control.FOCUS_NONE
-	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	back.pressed.connect(graphics_reset_requested.emit)
-	graphics.add_child(back)
 
 
 func _build_fov() -> void:
@@ -164,7 +153,7 @@ func _redeem() -> void:
 	var look := CheatCodes.look_for(_code.text)
 	if not look.is_empty():
 		look_requested.emit(look)
-		_answer.text = "The look changed. Reset graphics on this page to go back."
+		_answer.text = "The look changed. To go back, use Reset all graphics under My presets."
 		_code.clear()
 		return
 	_answer.text = CheatCodes.redeem(_code.text, client)
