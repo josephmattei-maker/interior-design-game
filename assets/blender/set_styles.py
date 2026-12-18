@@ -680,26 +680,34 @@ def deco_coffee_table():
 
 
 def deco_cabinet():
-    """A waterfall sideboard: rounded ends, a marble top and a brass sunburst on the doors."""
-    w, d = 1.16, 0.44
-    box("black", 0, 0.01, 0, w - 0.1, d - 0.08, 0.11, 0.01)
-    box("cherry", 0, 0, 0.11, w - d, d, 0.72, 0.006)
+    """After Ruhlmann's sideboards: a dark, quiet case raised on tall fluted legs with brass shoes,
+    an ivory diamond across the middle doors and a fine line of ivory dots round the top."""
+    w, d = 1.16, 0.4
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x, y = sx * (w / 2 - 0.07), sy * (d / 2 - 0.06)
+            lathe("ebony", x, y, 0.06, [(0.014, 0.0), (0.032, 0.25), (0.042, 0.29)], 16)
+            cyl("brass", x, y, 0, 0.018, 0.065)
+    box("walnut", 0, 0, 0.34, w, d, 0.5, 0.02)
+    box("ebony", 0, 0, 0.84, w + 0.04, d + 0.03, 0.03, 0.008)
+    box("ebony", 0, 0, 0.33, w + 0.01, d + 0.01, 0.025, 0.006)
+    front = -d / 2 - 0.004
+    for x in (-0.19, 0.19):
+        box("ebony", x, front, 0.38, 0.006, 0.006, 0.43, 0.001)
+    for i in range(29):
+        ball("white", -0.546 + i * 0.039, front, 0.812, 0.007, 0.004, 0.007)
+    for size, mat, deep in ((0.17, "white", 0.0), (0.135, "ebony", 0.003), (0.06, "white", 0.006)):
+        y = front - deep
+        points = [(-size, 0.595), (0.0, 0.595 - size * 1.15), (size, 0.595), (0.0, 0.595 + size * 1.15)]
+        verts = [(x, y - 0.004, z) for x, z in points] + [(x, y + 0.004, z) for x, z in points]
+        faces = [(0, 1, 2, 3), (7, 6, 5, 4)] + [(k, k + 4, (k + 1) % 4 + 4, (k + 1) % 4) for k in range(4)]
+        mesh_part(mat, verts, faces, False)
     for s in (-1, 1):
-        cyl("cherry", s * (w - d) / 2, 0, 0.11, d / 2, 0.72, sides=40)
-        cyl("black_marble", s * (w - d) / 2, 0, 0.83, d / 2 + 0.014, 0.04, sides=40)
-        for z in (0.14, 0.79):
-            cyl("brass", s * (w - d) / 2, 0, z, d / 2 + 0.004, 0.014, sides=40)
-    box("black_marble", 0, 0, 0.83, w - d, d + 0.028, 0.04, 0.004)
-    for z in (0.14, 0.79):
-        box("brass", 0, -d / 2 - 0.002, z, w - d, 0.01, 0.014, 0.002)
-    for i in range(11):
-        a = math.radians(12 + i * 156 / 10)
-        rod("brass", (0, -d / 2 - 0.006, 0.17),
-            (math.cos(a) * 0.33, -d / 2 - 0.006, 0.17 + math.sin(a) * 0.55), 0.006, 6)
-    ball("brass", 0, -d / 2 - 0.008, 0.17, 0.075, 0.016, 0.075)
-    box("black", 0, -d / 2 - 0.003, 0.155, 0.008, 0.006, 0.63, 0.001)
-    for s in (-1, 1):
-        ball("brass", s * 0.04, -d / 2 - 0.026, 0.52, 0.02)
+        for x0 in (0.23, 0.53):
+            box("brass", s * x0, front, 0.41, 0.008, 0.008, 0.37, 0.002)
+        for z in (0.41, 0.772):
+            box("brass", s * 0.38, front, z, 0.308, 0.008, 0.008, 0.002)
+        ball("brass", s * 0.215, front - 0.014, 0.595, 0.016)
 
 
 def deco_bed():
