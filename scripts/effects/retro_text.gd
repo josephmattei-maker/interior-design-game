@@ -1,4 +1,4 @@
-# Draws the 3D text (room names, house names) again on top of the RETRO look, so it stays sharp. The
+# Draws the 3D text (room names, house names) again on top of the retro look, so it stays sharp. The
 # labels move to a render layer of their own, which only this second camera sees.
 class_name RetroText
 extends SubViewportContainer

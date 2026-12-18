@@ -1,4 +1,4 @@
-// The RETRO code: big square pixels, few colours and a checkered dither, like an old console.
+// The retro look: big square pixels, few colours and a checkered dither, like an old console.
 shader_type canvas_item;
 
 uniform sampler2D screen : hint_screen_texture, filter_nearest;

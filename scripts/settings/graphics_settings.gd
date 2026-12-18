@@ -25,7 +25,8 @@ func save_to(config: ConfigFile) -> void:
 ## A change by hand makes the set of options custom.
 func set_value(key: String, value: Variant) -> void:
 	values[key] = value
-	if key != "preset":
+	# The retro look sits on top of any preset, so it leaves the preset as it was.
+	if key != "preset" and key != "retro":
 		values["preset"] = "Custom"
 
 

@@ -132,6 +132,9 @@ static func _build() -> void:
 	_slider(p, g, "blur_band", "Sharp area", 0.05, 0.5, 0.01, 0.26, "%", 200.0)
 	_slider(p, g, "blur_center", "Sharp area height", -0.3, 0.3, 0.01, 0.02, "")
 	p = "Effects"
+	g = "Style"
+	_toggle(p, g, "retro", "Retro look", false,
+			"Big pixels and few colours, like an old console. Text and menus stay sharp.")
 	g = "Camera"
 	_slider(p, g, "motion_blur", "Motion blur", 0.0, 1.0, 0.01, 0.0, "%", 100.0, "Off",
 			"Smears the picture while the camera moves. 100% is still gentle.")

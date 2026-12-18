@@ -39,6 +39,12 @@ func load_settings() -> void:
 	# A first game has no file yet, and that is fine.
 	_config.load(file)
 	graphics.load_from(_config)
+	# The retro look used to be a secret code, kept apart from the graphics options.
+	if _config.has_section("codes"):
+		graphics.values["retro"] = _config.get_value("codes", "retro", false)
+		_config.erase_section("codes")
+		graphics.save_to(_config)
+		_config.save(file)
 	music = _config.get_value("audio", "music", 1.0)
 	effects = _config.get_value("audio", "effects", 1.0)
 	camera_stiffness = _config.get_value("camera", "stiffness", DEFAULT_STIFFNESS)
@@ -46,7 +52,6 @@ func load_settings() -> void:
 	for action: String in _config.get_section_keys("keys") if _config.has_section("keys") else []:
 		KeysPage.bind(action, _config.get_value("keys", action))
 	_apply()
-	set_retro(_config.get_value("codes", "retro", false))
 
 
 ## Chooses a preset: the options it covers change, and the rest stay.
@@ -57,6 +62,7 @@ func use_preset(name: String) -> void:
 
 func _apply() -> void:
 	applier.apply(graphics.values)
+	_show_retro(graphics.values.retro)
 	rig.stiffness = camera_stiffness
 	for pair: Array in [["Music", music], ["Effects", effects]]:
 		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(pair[0]), linear_to_db(pair[1]))
@@ -118,7 +124,6 @@ func _reset_keys() -> void:
 
 func _reset_graphics() -> void:
 	graphics.reset()
-	set_retro(false)
 	_after_change()
 
 
@@ -194,7 +199,6 @@ func _build() -> void:
 	misc.look_requested.connect(func(look: Dictionary) -> void:
 			graphics.set_values(look)
 			_after_change())
-	misc.retro_requested.connect(func() -> void: set_retro(_retro == null))
 	_add_page(nav, group, "Misc", _scrolled(misc))
 	show_page(GraphicsOptions.PAGES[0])
 
@@ -225,16 +229,14 @@ func delete_preset(preset_name: String) -> void:
 	_presets.show_presets(preset_names())
 
 
-## The old console look of the RETRO code, kept between games.
-func set_retro(on: bool) -> void:
+# The retro look: a filter over the picture that leaves text alone.
+func _show_retro(on: bool) -> void:
 	if on and _retro == null:
 		_retro = RetroFilter.new()
 		add_child(_retro)
 	elif not on and _retro != null:
 		_retro.queue_free()
 		_retro = null
-	_config.set_value("codes", "retro", on)
-	_config.save(file)
 
 
 ## Shows one section by name, for example "Misc".

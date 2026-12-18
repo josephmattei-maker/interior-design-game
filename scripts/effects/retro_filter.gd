@@ -1,4 +1,4 @@
-# The pixelated, low colour look of the RETRO code. It covers the house and walking view, not the
+# The pixelated, low colour retro look (Settings, Effects). It covers the house and walking view, not the
 # buttons, menus or text.
 class_name RetroFilter
 extends CanvasLayer

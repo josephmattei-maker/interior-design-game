@@ -250,6 +250,12 @@ Entry template:
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
 
+### [Extra] Retro look is a switch: 2026-12-18
+- **What I did:** RETRO is no longer a secret code. It is a switch called Retro look in Settings, Effects. Text and menus stay sharp.
+- **How it works:** It is an ordinary graphics option that does not change your quality preset. If you had the code on, the switch starts on.
+- **Files added or changed:** `graphics_options.gd`, `graphics_settings.gd`, `settings_panel.gd`, `misc_page.gd`.
+- **How to test:** Settings, Effects, turn Retro look on and off.
+
 ### [Extra] Performance pass and stiffer panning: 2026-12-18
 - **What I did:** Got High and Ultra close to 60 fps on your PC, and made the camera stiffness slider work on panning too. The full write-up is `docs/performance.md`.
 - **Why I did it this way:** Measuring showed the graphics card was spending most of its time on grass and trees you could not see, and on Ultra's very wide shadow blur.
@@ -639,16 +645,16 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
 - Shop items open from level 2 (`data` numbers in `progression_rules.gd`). Locked things are left
   out of the build menu and show as a padlock in the shop. A client's promised item is revealed
   right after hand-in (`scripts/ui/unlock_reveal.gd`).
-- Secret codes (Settings, Misc): TINYPLAYER halves your size for the next walk, PICKYCLIENT makes the
-  next random client very demanding with double pay, and RETRO switches a pixelated, few-colour
-  look on and off (`scripts/effects/retro_filter.gd`, kept in settings).
+- Secret codes (Settings, Misc): TINYPLAYER halves your size for the next walk and PICKYCLIENT makes the
+  next random client very demanding with double pay. The pixelated, few-colour retro look is a switch
+  in Settings, Effects (`scripts/effects/retro_filter.gd`, option `retro` in `graphics_options.gd`).
 - Graphics presets of your own are saved by name in the settings file (Settings, Graphics, My
   presets). Reset all graphics lives there now.
 - Placement previews draw models solid with a colour wash. Doors and windows also show through the
   wall, since it is not cut until they are down.
 - Pointing at tiles is silent. Setting an object down thuds. The mailbox and pool table make no
   sound. Movement is plain: no springing, squashing or sparks (Joseph wants it realistic).
-- RETRO leaves all text sharp: `scripts/effects/retro_text.gd` draws the 3D labels again on top.
+- The retro look leaves all text sharp: `scripts/effects/retro_text.gd` draws the 3D labels again on top.
 - Walking: Space jumps and holding Ctrl or C crouches. The heights and speeds are exports on the
   Walkthrough node (Body group). Jumping does not get you over walls or onto furniture.
 - Menus: Land is a button on the top bar. My houses is a panel down the left in free build (the
