@@ -113,3 +113,6 @@ Flow: To do -> Doing -> Review -> Done. Claude moves bugs up to Review. Only the
 - Stats bar shows whole-house totals while Floor 2 is selected.
 - In the neighborhood the road runs a little past the pavement on the left end.
 - The timelapse history is kept in memory, so a job reopened after quitting replays only the edits made since reopening.
+
+## BUG-010 (Low, open): fly command while on the bicycle
+Turning fly on from the command box while riding does nothing until you get off.

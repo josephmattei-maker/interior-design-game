@@ -108,8 +108,8 @@ func save() -> bool:
 			"exterior": walk.was_exterior() if not walking.is_empty() else house.is_exterior(),
 			"view": rig.state(),
 			"walk": walking if not walking.is_empty() else _waiting_walk,
-			# Filled by vehicles and characters when they arrive.
-			"vehicles": [], "people": []}
+			# People are filled in when characters arrive.
+			"vehicles": walk.vehicles_state(), "people": []}
 	# Written beside the old file first, so a failed save cannot spoil a good one.
 	var temporary := file + ".tmp"
 	var out := FileAccess.open(temporary, FileAccess.WRITE)
@@ -201,6 +201,8 @@ func _restore() -> void:
 		controller.set_floor(int(saved.floor))
 		view.show_exterior(saved.exterior)
 		rig.restore(saved.view)
+		if saved.vehicles is Array:
+			walk.set_vehicles(saved.vehicles)
 		if saved.walk is Dictionary:
 			_waiting_walk = saved.walk
 	_job = client.brief

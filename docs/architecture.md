@@ -861,3 +861,8 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
 - **Walking:** outdoor solids are looked up by 8 m square (`WalkWorld._near`).
 - **For T5:** `Town.add_solids` has every building footprint, which is what vehicle collision needs.
 - **How to test:** take a walk, cross your street and go straight on; downtown is ahead.
+
+## T5 (first step): the bicycle
+- `scripts/vehicles/bicycle.gd` moves it by hand on the walk's collision (two circles, at the axles), with its own speed, turn, lean and road or grass handling from `TownPlan.paved`.
+- `walkthrough.gd` owns mounting, both cameras, back to road, and moves it out if the house was changed around it. The save file's `vehicles` list holds where it stands.
+- `assets/blender/make_vehicles.py` makes the model; moving parts are separate nodes with their origins on the axles.
