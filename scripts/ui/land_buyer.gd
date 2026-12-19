@@ -97,7 +97,7 @@ func _build_prompt() -> void:
 
 func _process(_delta: float) -> void:
 	_price.visible = false
-	if not _active or _prompt.visible:
+	if not _active or _prompt_up():
 		return
 	var tile := grid.hovered_tile
 	if tile == GridService.NO_TILE or not client.plots.can_buy(tile):
@@ -112,7 +112,7 @@ func _input(event: InputEvent) -> void:
 		return
 	# Only Escape leaves: the right button is for panning the view.
 	if event is InputEventKey and event.is_action_pressed(&"cancel"):
-		if _prompt.visible:
+		if _prompt_up():
 			_close()
 		else:
 			end()
@@ -124,8 +124,13 @@ func _input(event: InputEvent) -> void:
 	if tile != GridService.NO_TILE and client.plots.can_buy(tile):
 		_open(tile)
 		get_viewport().set_input_as_handled()
-	elif _prompt.visible:
+	elif _prompt_up():
 		_close()
+
+
+# A prompt on its way out no longer counts.
+func _prompt_up() -> bool:
+	return _prompt.visible and not UiFade.is_closing(_prompt)
 
 
 func _open(tile: Vector2i) -> void:
@@ -134,9 +139,11 @@ func _open(tile: Vector2i) -> void:
 	_question.text = "Buy this plot for %s?" % MoneyText.of(cost)
 	_yes.text = "Buy" if client.money() >= cost else "Not enough money"
 	_yes.disabled = client.money() < cost
-	_prompt.visible = true
 	_prompt.reset_size()
 	_prompt.position = ((get_viewport().get_visible_rect().size - _prompt.size) / 2.0).round()
+	# Picking another plot with the prompt up only changes what it says.
+	if not _prompt_up():
+		UiFade.pop(_prompt)
 	ground.show_plots(client.plots, true, tile)
 
 
@@ -146,7 +153,7 @@ func _buy() -> void:
 
 
 func _close() -> void:
-	_prompt.visible = false
+	UiFade.close(_prompt)
 	_tile = GridService.NO_TILE
 	_refresh()
 

@@ -830,3 +830,10 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
 - **Windows narrower than their cells:** `HouseView._hole_parts()` fills the wall beside them. `FRAME_TUCK` sets how far the fill reaches behind the frame.
 - **Grass under floors:** `World` keeps grass short under and beside any ground floor, and replants when a floor is laid out past your land.
 - **How to test:** place a picture window and look from inside; walk through a planter; show the example house and look for grass indoors.
+
+## T1b: menus and build tools
+
+- **Popups:** `UiFade.pop()` fades a popup in while it moves up. Panels in the `popup` group get this from `UiFade.open()` by themselves. `UiFade.rise()` is the movement alone, for the contents of a full-screen popup. It uses `offset_transform_position`, which containers do not override.
+- **Slow panels:** the shop builds its tiles first and arrives two frames later, or the long frame swallows the fade.
+- **Delete dialog:** a borderless `ConfirmationDialog` in `PresetsPage`, styled by `AcceptDialog/styles/panel` in `ui_theme.tres`.
+- **How to test:** Settings, My presets, Delete; open the menu, shop and buy-plot prompt and watch them come up.

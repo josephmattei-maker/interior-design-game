@@ -21,6 +21,7 @@ var _count := Label.new()
 
 func _ready() -> void:
 	add_to_group(&"modal_ui")
+	add_to_group(UiFade.POPUP)
 	visible = false
 	custom_minimum_size = Vector2(760, 0)
 	var column := VBoxContainer.new()
@@ -78,8 +79,14 @@ func _unhandled_input(event: InputEvent) -> void:
 func open() -> void:
 	_search.text = ""
 	_category = ""
-	UiFade.open(self)
+	# Filling takes a moment, long enough to swallow the fade, so the popup arrives after it.
+	visible = true
+	modulate.a = 0.0
 	_fill()
+	for i in 2:
+		await get_tree().process_frame
+	if visible and not UiFade.is_closing(self):
+		UiFade.pop(self)
 
 
 ## Everything still waiting to be bought, cheapest first.

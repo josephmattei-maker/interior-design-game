@@ -31,6 +31,7 @@ var _content := Control.new()
 
 func _ready() -> void:
 	add_to_group(&"modal_ui")
+	add_to_group(UiFade.POPUP)
 	visible = false
 	load_settings()
 	_build()

@@ -46,7 +46,7 @@ func _ready() -> void:
 	_timer_label.visible = false
 	codes.add_child(_timer_label)
 	var account := _card("Account")
-	_note(account, "Starts your money, purchases, stars and client houses over. Your free build houses are kept.")
+	_note(account, "Starts your money, purchases, stars and client houses over. The houses in My Home are kept.")
 	_reset.text = "Reset account"
 	_reset.theme_type_variation = &"Chip"
 	_reset.focus_mode = Control.FOCUS_NONE

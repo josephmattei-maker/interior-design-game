@@ -13,6 +13,7 @@ signal resumed
 @export var shade_color := Color(0.09, 0.11, 0.17, 0.55)
 
 var _column := VBoxContainer.new()
+var _card := PanelContainer.new()
 var _started := false
 # While a walk is paused: how to end it, and what of the interface was showing.
 var _leave_walk := Callable()
@@ -30,21 +31,24 @@ func _ready() -> void:
 	var middle := CenterContainer.new()
 	middle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(middle)
-	var card := PanelContainer.new()
-	middle.add_child(card)
+	middle.add_child(_card)
 	_column.custom_minimum_size.x = 420
 	_column.add_theme_constant_override(&"separation", 8)
-	card.add_child(_column)
+	_card.add_child(_column)
 	settings.visibility_changed.connect(_on_settings_closed)
 	# The panels opened from here must draw over the shade.
 	visible = show_on_start
 	if visible:
 		_show_home()
+		UiFade.rise(_card)
 
 
 func open() -> void:
+	var arriving := not visible or UiFade.is_closing(self)
 	UiFade.open(self)
 	_show_home()
+	if arriving:
+		UiFade.rise(_card)
 
 
 func close() -> void:
@@ -111,7 +115,7 @@ func _show_home() -> void:
 	_clear("House Builder", "Build a home you love.")
 	if _started:
 		_button("Back to building", true).pressed.connect(close)
-	_button("My home", not _started).pressed.connect(func() -> void:
+	_button("My Home", not _started).pressed.connect(func() -> void:
 			client.leave()
 			close())
 	_button("Client work").pressed.connect(_show_clients)

@@ -58,6 +58,8 @@ func _ready() -> void:
 	_next.offset_bottom = 248
 	_next.pressed.connect(_advance)
 	add_child(_next)
+	for child: Control in [_title, _name, _picture, _next]:
+		UiFade.rise(child)
 	_show_item()
 
 

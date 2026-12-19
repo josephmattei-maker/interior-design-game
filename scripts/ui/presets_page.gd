@@ -11,10 +11,24 @@ const NAME_LIMIT := 24
 
 var _name := LineEdit.new()
 var _list := VBoxContainer.new()
+var _confirm := ConfirmationDialog.new()
+var _asked := ""
 
 
 func _ready() -> void:
 	add_theme_constant_override(&"separation", 12)
+	# No title bar: the question says it all, and it matches the other popups.
+	_confirm.borderless = true
+	_confirm.transparent = true
+	_confirm.ok_button_text = "Delete"
+	_confirm.confirmed.connect(func() -> void:
+			delete_requested.emit(_asked)
+			Toast.say("Deleted %s." % _asked))
+	add_child(_confirm)
+	# A click behind the dialog takes the focus off it, and then Esc would do nothing.
+	_confirm.focus_exited.connect(func() -> void:
+			if _confirm.visible:
+				_confirm.grab_focus.call_deferred())
 	var saving := _card("Save these settings")
 	_note(saving, "Keeps every graphics option as it is now. Using a name again replaces that preset.")
 	var line := HBoxContainer.new()
@@ -60,19 +74,17 @@ func show_presets(names: PackedStringArray) -> void:
 		_add_delete(row, preset_name)
 
 
-# Delete only asks: a confirm button appears right after it, and that one deletes.
+# Delete only asks; the dialog's Delete button is what deletes.
 func _add_delete(row: HBoxContainer, preset_name: String) -> void:
-	var ask := _button(row, "Delete", Callable())
-	var confirm := _button(row, "Confirm delete", func() -> void:
-			delete_requested.emit(preset_name)
-			Toast.say("Deleted %s." % preset_name))
-	confirm.theme_type_variation = &"Primary"
-	confirm.visible = false
-	ask.pressed.connect(func() -> void:
-			if confirm.visible:
-				UiFade.close(confirm)
-			else:
-				UiFade.open(confirm))
+	_button(row, "Delete", func() -> void:
+			_asked = preset_name
+			_confirm.dialog_text = "Delete the preset \"%s\"?" % preset_name
+			_confirm.popup_centered()
+			# A window cannot fade, so it only comes up into place.
+			var place := _confirm.position
+			_confirm.position = place + Vector2i(0, int(UiFade.RISE))
+			create_tween().tween_property(_confirm, ^"position", place, UiFade.RISE_SECONDS) \
+					.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT))
 
 
 func _save() -> void:

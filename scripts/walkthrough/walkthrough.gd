@@ -496,6 +496,12 @@ func open_modal(control: Control, setup: Callable) -> void:
 		control.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_velocity = Vector2.ZERO
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# Small popups come up into place; full screen ones only fade, and raise their own contents.
+	if control is MusicMenu:
+		UiFade.pop(control)
+	else:
+		control.modulate.a = 0.0
+		control.create_tween().tween_property(control, ^"modulate:a", 1.0, UiFade.IN_SECONDS)
 
 
 func close_modal() -> void:

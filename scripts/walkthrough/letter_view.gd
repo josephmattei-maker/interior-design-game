@@ -38,6 +38,7 @@ func _ready() -> void:
 	sheet.add_theme_stylebox_override(&"panel", paper)
 	sheet.custom_minimum_size.x = 560
 	middle.add_child(sheet)
+	UiFade.rise(sheet)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override(&"separation", 16)
 	sheet.add_child(column)
@@ -55,10 +56,6 @@ func _ready() -> void:
 	button.text = "Open the parcel" if _letter.has("gift") else "Put it away (E)"
 	button.pressed.connect(parcel_opened.emit if _letter.has("gift") else closed.emit)
 	column.add_child(button)
-	# Slides up out of the envelope.
-	modulate.a = 0.0
-	sheet.position.y += 40
-	create_tween().tween_property(self, ^"modulate:a", 1.0, 0.25)
 
 
 func _line(parent: Control, text: String, size_px: int, align: HorizontalAlignment) -> Label:

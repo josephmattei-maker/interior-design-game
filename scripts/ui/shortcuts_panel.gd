@@ -38,6 +38,7 @@ var _list := GridContainer.new()
 
 func _ready() -> void:
 	add_to_group(&"modal_ui")
+	add_to_group(UiFade.POPUP)
 	visible = false
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(820, 720)

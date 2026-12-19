@@ -5,7 +5,7 @@ Joseph's prompt of 2026-12-18, saved as written. Art direction, working rules an
 ## Status
 - [x] T0 Setup
 - [x] T1a Audit: rendering, physics, controls
-- [ ] T1b Audit: UI, menus, build tools
+- [x] T1b Audit: UI, menus, build tools
 - [ ] T2 Lighting stability
 - [ ] T3 Save system
 - [ ] T4 World: sprawling town

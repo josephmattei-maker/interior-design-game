@@ -109,7 +109,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Opens or hides the panel. A client job has that side of the screen to itself.
 func toggle() -> void:
 	if client.brief != null:
-		told.emit("Your saved houses are in free build.")
+		told.emit("Your saved houses are in My Home.")
 		return
 	_wanted = not _wanted
 	_show_if_free()

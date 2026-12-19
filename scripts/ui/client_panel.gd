@@ -209,8 +209,6 @@ func _on_rated(_brief: ClientBrief, stars: int, reaction: String, pay: int,
 	_pay.text = "You earned %s" % MoneyText.of(pay) if pay > 0 else "Nothing more to earn from this one."
 	_xp.text = _xp_text
 	_film.visible = client.has_timelapse()
-	_result.show()
-	_result.pivot_offset = _result.size / 2.0
-	_result.scale = Vector2.ONE * 0.6
-	create_tween().tween_property(_result, ^"scale", Vector2.ONE, 0.35) \
-			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+	# Sized to the words of this job and centred again, not left where the last one was.
+	_result.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	UiFade.pop(_result)
