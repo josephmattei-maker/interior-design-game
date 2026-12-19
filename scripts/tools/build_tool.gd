@@ -9,6 +9,8 @@ var grid: GridService
 var view: HouseView
 var objects: ObjectView
 var placer: Placer
+## The land that may be built on; null allows everywhere.
+var plots: Plots
 var floor_index := 0
 ## The view ray under the mouse.
 var ray_origin := Vector3.ZERO

@@ -81,7 +81,14 @@ func leaves(plots: Plots) -> bool:
 		if _walls_after[edge] != null and not WallEdge.tiles_beside(edge).any(plots.has_cell):
 			return true
 	for object: PlacedObject in _objects_after.values():
-		if object != null and not plots.has_point(object.position):
+		if object == null:
+			continue
+		# A thing on a wall goes where its wall may go: a wall on the edge of your land stands
+		# half over the plot next door.
+		if object.side != 0:
+			if not WallEdge.tiles_beside(object.edge).any(plots.has_cell):
+				return true
+		elif not plots.has_point(object.position):
 			return true
 	return upper != null and upper.leaves(plots)
 

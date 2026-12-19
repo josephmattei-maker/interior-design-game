@@ -97,6 +97,7 @@ func use_tool(tool: BuildTool) -> void:
 	_tool.view = house
 	_tool.objects = things
 	_tool.placer = _placer
+	_tool.plots = plots
 	_dragging_out = false
 	building_changed.emit(_tool != _select)
 	ghost.show_shape(null)
@@ -204,6 +205,7 @@ func redo() -> void:
 
 
 func _process(_delta: float) -> void:
+	_placer.plots = plots
 	_placer.snapping = snapping and not Input.is_action_pressed(&"free_place")
 	var viewport := get_viewport()
 	var camera := viewport.get_camera_3d()
@@ -221,6 +223,10 @@ func _process(_delta: float) -> void:
 	if not on_ui and (point == null or (plots != null and not plots.has_point(Vector2(point.x, point.z)))):
 		_placer.floor_index = active_floor
 		point = _placer.floor_point(camera.project_ray_origin(mouse), camera.project_ray_normal(mouse))
+	# A wall on the edge of your land can be seen from outside, with ground that is not yours
+	# behind it. Pointing at it still counts.
+	if not on_ui and point != null and plots != null and not plots.has_point(Vector2(point.x, point.z)):
+		point = _on_own_wall(camera.project_ray_origin(mouse), camera.project_ray_normal(mouse), point)
 	# Ground that is not owned is out of reach: the tool sees no pointer there.
 	if point != null and plots != null and not plots.has_point(Vector2(point.x, point.z)):
 		point = null
@@ -235,6 +241,21 @@ func _process(_delta: float) -> void:
 	if _tool.hint() != _hint:
 		_hint = _tool.hint()
 		hint_changed.emit(_hint)
+
+
+# The foot of the wall under the pointer, just on your side of it, or `otherwise`.
+func _on_own_wall(origin: Vector3, direction: Vector3, otherwise: Vector3) -> Vector3:
+	var face := house.pick_face(active_floor, origin, direction)
+	if face.is_empty():
+		return otherwise
+	var edge: Vector3i = face.edge
+	var line := HouseSpace.corner(Vector2i(edge.x, edge.y))
+	for side: float in [-0.05, 0.05]:
+		var at := Vector2(face.point.x, line.y + side) if edge.z == WallEdge.Axis.X \
+				else Vector2(line.x + side, face.point.z)
+		if plots.has_point(at):
+			return Vector3(at.x, otherwise.y, at.y)
+	return otherwise
 
 
 func _input(event: InputEvent) -> void:

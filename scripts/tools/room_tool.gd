@@ -14,8 +14,25 @@ var _keep_walls := false
 func move(point: Vector3, keep_walls: bool) -> void:
 	var half := Vector3(size.x - 1, 0.0, size.y - 1) * lot.tile_size / 2.0
 	var per_tile := lot.cells_per_tile()
-	_area = Rect2i(grid.world_to_tile(point - half) * per_tile, size * per_tile)
+	var corner := _on_your_land(grid.world_to_tile(point - half), grid.world_to_tile(point))
+	_area = Rect2i(corner * per_tile, size * per_tile)
 	_keep_walls = keep_walls
+
+
+# A big room pointed near the edge of your land slides back onto it, still under the pointer.
+func _on_your_land(wanted: Vector2i, pointed: Vector2i) -> Vector2i:
+	if plots == null:
+		return wanted
+	var best := wanted
+	var best_distance := INF
+	for x in range(pointed.x - size.x + 1, pointed.x + 1):
+		for y in range(pointed.y - size.y + 1, pointed.y + 1):
+			var corner := Vector2i(x, y)
+			var away := Vector2(corner - wanted).length()
+			if away < best_distance and RoomPlanner.rectangle(Rect2i(corner, size)).all(plots.has_tile):
+				best = corner
+				best_distance = away
+	return best
 
 
 func leave() -> void:

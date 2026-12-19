@@ -8,6 +8,8 @@ const PROP_STEP := 0.1
 var data: HouseData
 var view: HouseView
 var floor_index := 0
+## The land that may be built on; null allows everywhere.
+var plots: Plots
 ## Turned off by the snap switch, the N key or holding Alt.
 var snapping := true
 ## While moving a window by a spot other than its middle: along the wall and up, in meters.
@@ -37,6 +39,7 @@ func candidate(item: ItemDef, origin: Vector3, direction: Vector3, rotation: flo
 	if item.placement_type == ItemDef.PlacementType.FLOOR:
 		var anchor: Variant = floor_point(origin, direction)
 		settle(item, object, Vector2(anchor.x, anchor.z))
+	_onto_your_land(item, object)
 	if item.placement_type == ItemDef.PlacementType.CEILING:
 		object.height = item.mount_height
 		var indoors := data.get_floor(floor_index).tiles.has(HouseSpace.cell_at(object.position))
@@ -103,6 +106,31 @@ func settle(item: ItemDef, object: PlacedObject, anchor: Vector2) -> void:
 		if best.is_zero_approx():
 			return
 		object.position += best
+
+
+# Slides a thing that hangs over the edge of your land back onto it, so the last strip of a plot
+# can be built on.
+func _onto_your_land(item: ItemDef, object: PlacedObject) -> void:
+	if plots == null or not plots.has_point(object.position - _pull(item, object)):
+		return
+	object.position -= _pull(item, object)
+
+
+# How far the footprint sticks out past your land, along each ground axis.
+func _pull(item: ItemDef, object: PlacedObject) -> Vector2:
+	var half := PlacementRules.half_size(item) - Vector2.ONE * PlacementRules.SLACK
+	var reach := Vector2.ZERO
+	for point in PlacementRules.corners(Vector2.ZERO, half, object.rotation):
+		reach = reach.max(point)
+	var pull := Vector2.ZERO
+	for way: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		var tip := object.position + way * reach
+		if plots.has_point(tip):
+			continue
+		var along := (tip + plots.lot.size_m() / 2.0).dot(way.abs()) / plots.lot.tile_size
+		var over := along - floorf(along) if way.x + way.y > 0.0 else ceilf(along) - along
+		pull += way * (over * plots.lot.tile_size + PlacementRules.SLACK)
+	return pull
 
 
 func _ground_hit(origin: Vector3, direction: Vector3, height: float) -> Variant:

@@ -303,6 +303,10 @@ Entry template:
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
 
+### [Extra] The edge of your land works: 2026-12-18
+- Big rooms slide back onto your land, furniture no longer hangs off it, and doors, windows and paint work on edge walls seen from outside.
+- **How to test it:** buy nothing, and build right up to the edge from several camera angles.
+
 ### [Extra] Buying land no longer freezes: 2026-12-18
 - Buying a plot stopped the game for about 2 s. The ground and grass are now worked out on a second thread (`world.gd`) and swapped in about 3 s later, one grass kind per frame.
 - The side panel and shop only rebuild when the purchase changes what they list.
