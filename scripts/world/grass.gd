@@ -77,7 +77,7 @@ func plant(lot: LotSettings, layout: WorldLayout, trim: Callable, found: Diction
 		_plant(fresh, long_clump, _leafy(wild_colors[i], 0.05), wild[i])
 		if spread:
 			await get_tree().process_frame
-	_flowers(fresh, random, lot, road, trim)
+	_flowers(fresh, random, lot, layout.town(lot), road, trim)
 	for child in old:
 		child.queue_free()
 	fresh.visible = true
@@ -94,7 +94,8 @@ func _scatter(random: RandomNumberGenerator, lot: LotSettings, layout: WorldLayo
 		for iz in count:
 			var x := -reach + (ix + random.randf()) * step
 			var z := -reach + (iz + random.randf()) * step
-			if maxf(absf(x), absf(z)) < inner or road.has_point(Vector2(x, z)):
+			if maxf(absf(x), absf(z)) < inner or road.has_point(Vector2(x, z)) \
+					or layout.town(lot).paved(x, z):
 				continue
 			var mown: bool = trim.call(x, z)
 			# The neighbours keep their grass cut too.
@@ -113,8 +114,8 @@ func _scatter(random: RandomNumberGenerator, lot: LotSettings, layout: WorldLayo
 				into.append(wild[1 if drift > 0.7 else (2 if drift > -0.2 else 0)])
 
 
-func _flowers(into: Node3D, random: RandomNumberGenerator, lot: LotSettings, road: Rect2,
-		trim: Callable) -> void:
+func _flowers(into: Node3D, random: RandomNumberGenerator, lot: LotSettings, town: TownPlan,
+		road: Rect2, trim: Callable) -> void:
 	var head := Foliage.ball(random, 0.07, 9, 0.032)
 	for color in flower_colors:
 		var places: Array = []
@@ -122,7 +123,7 @@ func _flowers(into: Node3D, random: RandomNumberGenerator, lot: LotSettings, roa
 			var middle := Vector2(random.randf_range(-55.0, 55.0), random.randf_range(-55.0, 55.0))
 			for i in 9:
 				var at := middle + Vector2.from_angle(random.randf() * TAU) * random.randf() * 1.6
-				if road.has_point(at) or trim.call(at.x, at.y):
+				if road.has_point(at) or town.paved(at.x, at.y) or trim.call(at.x, at.y):
 					continue
 				var scale := random.randf_range(0.6, 1.1)
 				places.append(Transform3D(Basis.from_scale(Vector3.ONE * scale),

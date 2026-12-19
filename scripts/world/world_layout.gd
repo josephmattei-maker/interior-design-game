@@ -20,6 +20,24 @@ extends Resource
 		Vector2(-104, 1), Vector2(104, 1), Vector2(-124, -1), Vector2(124, -1)]
 
 
+## The same seed always lays out the same town.
+@export var town_seed: int = 2024
+
+var _town: TownPlan
+
+
+## The town round your street, worked out the first time it is asked for.
+func town(lot: LotSettings) -> TownPlan:
+	if _town == null:
+		var keep: Array[Rect2] = [Rect2(-lot.size_m() / 2.0, lot.size_m()).grow(4.0),
+				corridor(lot)]
+		for i in places.size():
+			keep.append(plot(lot, i).grow(1.0))
+		_town = TownPlan.new(town_seed, road_middle(lot), road_reach, road_width, pavement_width,
+				keep)
+	return _town
+
+
 ## The z of the front edge of the land that can be built on.
 func front_edge(lot: LotSettings) -> float:
 	return (lot.road_row + 1) * lot.tile_size - lot.size_m().y / 2.0
@@ -49,10 +67,10 @@ func facing(index: int) -> Vector2:
 	return Vector2(0.0, -places[index].y)
 
 
-## True on the road, its pavements and verges, or a neighbour's plot.
+## True on a street or its pavements, a building lot, the verges or a neighbour's plot.
 func taken(lot: LotSettings, x: float, z: float, margin := 0.0) -> bool:
 	var point := Vector2(x, z)
-	if corridor(lot).grow(margin).has_point(point):
+	if town(lot).taken(x, z, margin) or corridor(lot).grow(margin).has_point(point):
 		return true
 	for i in places.size():
 		if plot(lot, i).grow(margin).has_point(point):

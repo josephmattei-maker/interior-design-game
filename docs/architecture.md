@@ -852,3 +852,12 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
 - **Vehicles and characters:** the file has empty `vehicles` and `people` lists for T5 and T6 to fill.
 - **Test scripts:** the game now restores the last save on start, so delete `save.json*` in the throwaway folder first.
 - **How to test:** quit in the middle of a walk, start again and press "Continue your walk".
+
+## T4: sprawling town
+
+- **`TownPlan`** (`scripts/world/town_plan.gd`): data only. Streets as `Curve3D`, building lots, and which ground is taken. Seeded by `WorldLayout.town_seed`.
+- **`Road`** draws every street from the plan. **`Town`** draws the buildings and town trees. **`BuildingKit`** models shops, blocks, the hall and the filling station; houses are `StreetHome`.
+- **To change the layout:** edit the street points in `TownPlan._init`. A street ending on another must share that exact point.
+- **Walking:** outdoor solids are looked up by 8 m square (`WalkWorld._near`).
+- **For T5:** `Town.add_solids` has every building footprint, which is what vehicle collision needs.
+- **How to test:** take a walk, cross your street and go straight on; downtown is ahead.

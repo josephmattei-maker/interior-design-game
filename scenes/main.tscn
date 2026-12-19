@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://d11g3xucg5521"]
 
+[ext_resource type="Script" path="res://scripts/world/town.gd" id="97_town"]
 [ext_resource type="Environment" uid="uid://2ritmrbn7poe" path="res://data/environment.tres" id="1_env"]
 [ext_resource type="Resource" path="res://data/lot_settings.tres" id="3_lot"]
 [ext_resource type="Script" uid="uid://dd1grs6y8nv7s" path="res://scripts/camera/camera_rig.gd" id="4_cam"]
@@ -360,7 +361,10 @@ script = ExtResource("102_road")
 [node name="Neighbors" type="Node3D" parent="." unique_id=381206636]
 script = ExtResource("103_neighbors")
 
-[node name="World" type="Node" parent="." unique_id=868959590 node_paths=PackedStringArray("client", "ground", "scenery", "plot_trees", "grass", "road", "neighbors")]
+[node name="Town" type="Node3D" parent="."]
+script = ExtResource("97_town")
+
+[node name="World" type="Node" parent="." unique_id=868959590 node_paths=PackedStringArray("town", "client", "ground", "scenery", "plot_trees", "grass", "road", "neighbors")]
 script = ExtResource("100_world")
 lot = ExtResource("3_lot")
 look = ExtResource("14_look")
@@ -372,6 +376,7 @@ plot_trees = NodePath("../PlotTrees")
 grass = NodePath("../Grass")
 road = NodePath("../Road")
 neighbors = NodePath("../Neighbors")
+town = NodePath("../Town")
 
 [node name="Toast" type="CanvasLayer" parent="." unique_id=107141760]
 script = ExtResource("98_toast")

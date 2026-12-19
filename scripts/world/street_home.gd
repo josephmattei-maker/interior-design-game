@@ -68,6 +68,11 @@ func build(seed_number: int, front: float) -> void:
 	_bushes(random, shift, wide, deep)
 
 
+## The ground the walls take, in the house's own x and z.
+func footprints() -> Array[Rect2]:
+	return _solids.duplicate()
+
+
 ## Puts the walls and fence in the way of a walker.
 func add_solids(world: WalkWorld) -> void:
 	for solid in _solids:
@@ -209,14 +214,20 @@ func _gable(at: Vector3, wide: float, deep: float, rise: float, wall: Color, roo
 		_box((eave_a + eave_b) / 2.0, Vector3(long * 2.0, 0.14, 0.1), TRIM)
 	for x: float in [-1.0, 1.0]:
 		var end := at + Vector3(x * wide / 2.0, 0.0, 0.0)
-		for point: Vector3 in [end + Vector3(0.0, 0.0, -deep / 2.0),
-				end + Vector3(0.0, 0.0, deep / 2.0), end + Vector3(0.0, rise, 0.0)]:
-			_corner(_tool, point, Vector3(x, 0.0, 0.0), wall)
+		_triangle(end + Vector3(0.0, 0.0, -deep / 2.0), end + Vector3(0.0, 0.0, deep / 2.0),
+				end + Vector3(0.0, rise, 0.0), Vector3(x, 0.0, 0.0), wall)
 
 
 func _quad(points: Array, normal: Vector3, color: Color) -> void:
-	for i: int in [0, 1, 2, 0, 2, 3]:
-		_corner(_tool, points[i], normal, color)
+	_triangle(points[0], points[1], points[2], normal, color)
+	_triangle(points[0], points[2], points[3], normal, color)
+
+
+# A triangle wound to face along its normal.
+func _triangle(a: Vector3, b: Vector3, c: Vector3, normal: Vector3, color: Color) -> void:
+	var away := (b - a).cross(c - a).dot(normal) > 0.0
+	for point: Vector3 in ([a, c, b] if away else [a, b, c]):
+		_corner(_tool, point, normal, color)
 
 
 func _box(middle: Vector3, size: Vector3, color: Color, turn := Basis.IDENTITY,
@@ -233,7 +244,8 @@ func _box(middle: Vector3, size: Vector3, color: Color, turn := Basis.IDENTITY,
 			two[(axis + 2) % 3] = half[(axis + 2) % 3]
 			var face := normal * half[axis]
 			var points := [face - one - two, face + one - two, face + one + two, face - one + two]
-			for i: int in [0, 1, 2, 0, 2, 3]:
+			# Wound so both faces of each pair look outward, which the window glass needs.
+			for i: int in ([0, 2, 1, 0, 3, 2] if sign_of > 0.0 else [0, 1, 2, 0, 2, 3]):
 				_corner(into, middle + turn * (points[i] as Vector3), turn * normal, color)
 
 

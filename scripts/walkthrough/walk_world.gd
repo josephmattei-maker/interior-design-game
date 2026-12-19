@@ -43,6 +43,8 @@ const FENCE_THICKNESS := 0.12
 const WINDOW_SILL := 0.5
 ## The railing round a stairwell upstairs.
 const RAIL_THICKNESS := 0.1
+## Outdoor boxes are looked up in squares of ground this wide.
+const SQUARE := 8.0
 
 var _data: HouseData
 var _house: HouseView
@@ -53,6 +55,8 @@ var _ramps: Array[Ramp] = []
 # How far the walker may go out of doors, and what stands out there.
 var _outside := Rect2()
 var _yard: Array[Box] = []
+# The same outdoor boxes by square of ground, so a whole town costs no more than a garden.
+var _near: Dictionary[Vector2i, Array] = {}
 
 
 func _init(data: HouseData, house: HouseView, look: HouseLook) -> void:
@@ -77,7 +81,6 @@ func rebuild() -> void:
 		_add_walls(floor_index)
 		_add_furniture(floor_index)
 		_add_rails(floor_index)
-	_boxes[0].append_array(_yard)
 
 
 ## A post or tree trunk out of doors.
@@ -91,7 +94,26 @@ func add_post(at: Vector2, radius: float) -> void:
 ## Something solid out of doors, on the ground.
 func add_box(box: Box) -> void:
 	_yard.append(box)
-	_boxes[0].append(box)
+	_index(box)
+
+
+func _index(box: Box) -> void:
+	var reach := Vector2.ONE * (box.half.length() + 1.0)
+	var low := Vector2i(((box.centre - reach) / SQUARE).floor())
+	var high := Vector2i(((box.centre + reach) / SQUARE).floor())
+	for x in range(low.x, high.x + 1):
+		for y in range(low.y, high.y + 1):
+			var square := Vector2i(x, y)
+			if not _near.has(square):
+				_near[square] = []
+			_near[square].append(box)
+
+
+# Everything solid that could touch a circle at this spot.
+func _about(position: Vector2, floor_index: int) -> Array:
+	if floor_index != 0:
+		return _boxes[floor_index]
+	return _boxes[0] + _near.get(Vector2i((position / SQUARE).floor()), [])
 
 
 # Plants are walked through, planted boxes included.
@@ -157,8 +179,9 @@ func has_floor(position: Vector2, floor_index: int) -> bool:
 func push_out(position: Vector2, radius: float, floor_index: int,
 		open: Dictionary[int, bool]) -> Vector2:
 	# A few passes, because getting out of one box can push you into the next.
+	var boxes := _about(position, floor_index)
 	for _pass in 3:
-		for box: Box in _boxes[floor_index]:
+		for box: Box in boxes:
 			if box.door != 0 and open.get(box.door, false):
 				continue
 			position += _push(box, position, radius)

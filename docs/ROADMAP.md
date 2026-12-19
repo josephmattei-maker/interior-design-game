@@ -8,7 +8,7 @@ Joseph's prompt of 2026-12-18, saved as written. Art direction, working rules an
 - [x] T1b Audit: UI, menus, build tools
 - [x] T2 Lighting stability
 - [x] T3 Save system
-- [ ] T4 World: sprawling town
+- [x] T4 World: sprawling town
 - [ ] T5 Vehicles (STOP after the first vehicle)
 - [ ] T6 Characters (STOP after the first NPC)
 - [ ] T7 Ambient NPCs and daily routines

@@ -13,6 +13,7 @@ extends Node
 @export var grass: Grass
 @export var road: Road
 @export var neighbors: Neighbors
+@export var town: Town
 @export var layout := WorldLayout.new()
 
 # Reshapes the land after a purchase, so the game keeps running meanwhile.
@@ -40,7 +41,8 @@ func _start() -> void:
 	scenery.rebuild(layout)
 	plot_trees.rebuild(layout)
 	grass.rebuild(lot, layout, _mown.bind(client.plots, _floored()))
-	road.build(lot, layout)
+	road.build(layout.town(lot))
+	town.build(layout.town(lot))
 	_move_in()
 
 
@@ -118,6 +120,7 @@ func _level() -> void:
 	var pads: Array[Rect2] = [layout.corridor(lot)]
 	for i in layout.places.size():
 		pads.append(layout.plot(lot, i))
+	pads.append_array(TownPlan.FLATS)
 	var cells := data.get_floor(0).tiles.keys()
 	if not cells.is_empty():
 		var house := Rect2(HouseSpace.corner(cells[0]), Vector2.ONE * lot.cell_size)
@@ -147,17 +150,16 @@ func _move_in() -> void:
 	neighbors.build(client.finished_houses(), lot, layout, look)
 
 
-## Where a walker may go out of doors: your land, the road and its pavements.
+## Where a walker may go out of doors: your land and the town.
 func walkable() -> Rect2:
-	var road := layout.corridor(lot)
-	var near := -lot.size_m().y / 2.0
-	return Rect2(-110.0, near, 220.0, road.end.y - near)
+	return TownPlan.BOUNDS
 
 
 ## Everything a walker outdoors could bump into.
 func add_solids(world: WalkWorld) -> void:
 	for post in road.posts:
 		world.add_post(post, 0.14)
+	town.add_solids(world)
 	neighbors.add_solids(world)
 	scenery.add_solids(world)
 	plot_trees.add_solids(world)

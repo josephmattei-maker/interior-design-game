@@ -25,6 +25,11 @@ Flow: To do -> Doing -> Review -> Done. Claude moves bugs up to Review. Only the
 - Priority: Low
 - Reported: T3. The edits made before quitting are not saved.
 
+### [BUG-009] Frame time is well over 16.7 ms at High on the target PC
+- Subsystem: Performance
+- Priority: Medium
+- Reported: T2 and T4. Was so before the town; the town adds about 2 to 4 ms. For T13.
+
 ## Doing
 
 ## Review
