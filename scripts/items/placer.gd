@@ -7,6 +7,7 @@ const PROP_STEP := 0.1
 
 var data: HouseData
 var view: HouseView
+var roof: HouseRoof
 var floor_index := 0
 ## The land that may be built on; null allows everywhere.
 var plots: Plots
@@ -30,6 +31,11 @@ func candidate(item: ItemDef, origin: Vector3, direction: Vector3, rotation: flo
 			return _on_wall(item, object, origin, direction, others, ignore)
 		ItemDef.PlacementType.SURFACE:
 			return _on_surface(item, object, origin, direction, others, ignore)
+	if item.placement_type == ItemDef.PlacementType.FLOOR and not item.stairs and roof != null \
+			and roof.visible:
+		var hit := roof.pick(origin, direction)
+		if not hit.is_empty():
+			return _on_roof(item, object, hit.point, others, ignore)
 	var point: Variant = _ground_hit(origin, direction, view.floor_top(floor_index))
 	if point == null:
 		return {}
@@ -46,6 +52,17 @@ func candidate(item: ItemDef, origin: Vector3, direction: Vector3, rotation: flo
 		return {"object": object, "valid": indoors}
 	return {"object": object,
 			"valid": PlacementRules.floor_fits(data, floor_index, object, others, ignore)}
+
+
+func _on_roof(item: ItemDef, object: PlacedObject, point: Vector3,
+		others: Dictionary[int, PlacedObject], ignore: Array[int]) -> Dictionary:
+	object.on_roof = true
+	object.position = Vector2(point.x, point.z)
+	if snapping:
+		object.position = PlacementRules.snap(item, object.position, object.rotation)
+	_onto_your_land(item, object)
+	return {"object": object, "valid": roof.height_under(object.position) > 0.0
+			and PlacementRules.floor_fits(data, floor_index, object, others, ignore)}
 
 
 ## Where on the floor the pointer means. On the inner face of a wall that is the foot of the wall,
@@ -144,9 +161,12 @@ func _on_surface(item: ItemDef, object: PlacedObject, origin: Vector3, direction
 		var parent_item := Catalog.get_item(parent.item_id)
 		if ignore.has(parent.id) or parent_item.surfaces.is_empty():
 			continue
+		var base := view.floor_top(floor_index)
+		if parent.on_roof and roof != null:
+			base = roof.height_under(parent.position)
 		for surface in parent_item.surfaces:
 			var height := parent.height + surface.position.y
-			var point: Variant = _ground_hit(origin, direction, view.floor_top(floor_index) + height)
+			var point: Variant = _ground_hit(origin, direction, base + height)
 			if point == null or origin.distance_to(point) >= best_distance:
 				continue
 			var local := (Vector2(point.x, point.z) - parent.position) \
@@ -158,6 +178,7 @@ func _on_surface(item: ItemDef, object: PlacedObject, origin: Vector3, direction
 				local = local.snappedf(PROP_STEP).clamp(area.position, area.end)
 			best_distance = origin.distance_to(point)
 			object.parent_id = parent.id
+			object.on_roof = parent.on_roof
 			object.height = height
 			object.position = parent.position + local.rotated(-deg_to_rad(parent.rotation))
 	if best_distance == INF:
@@ -296,7 +317,7 @@ func _doorway_clear(item: ItemDef, object: PlacedObject, others: Dictionary[int,
 	var clear := PlacementRules.corners(object.position, half, turn)
 	for other: PlacedObject in others.values():
 		var theirs := Catalog.get_item(other.item_id)
-		if ignore.has(other.id) or theirs.flat or other.parent_id != 0 \
+		if ignore.has(other.id) or theirs.flat or other.parent_id != 0 or other.on_roof \
 				or theirs.placement_type != ItemDef.PlacementType.FLOOR:
 			continue
 		if PlacementRules.overlap(clear, PlacementRules.corners(other.position,

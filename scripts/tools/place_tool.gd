@@ -75,6 +75,11 @@ func preview() -> GhostShape:
 	return _cached(key, func() -> GhostShape: return shape)
 
 
+func wants_roof() -> bool:
+	return item.placement_type == ItemDef.PlacementType.SURFACE \
+			or item.placement_type == ItemDef.PlacementType.FLOOR and not item.stairs
+
+
 func wants_wall_grid() -> bool:
 	return item.placement_type in [ItemDef.PlacementType.WALL_MOUNTED, ItemDef.PlacementType.IN_WALL]
 

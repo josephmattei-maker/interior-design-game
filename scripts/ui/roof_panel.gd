@@ -1,11 +1,16 @@
-# The Roof tab: pick a roof shape, a covering and a chimney. Changes go to the house as edits.
+# The Roof tab: pick a roof shape, a covering and a chimney. A covering goes on the whole roof, or
+# is taken in hand to paint small squares with. Changes go to the house as edits.
 class_name RoofPanel
 extends VBoxContainer
 
-## The player picked something: [shape, covering, chimney] as ids.
-signal chosen(options: PackedStringArray)
+## The player picked something: [shape, covering, chimney] as ids. recover is true when a covering
+## was picked for the whole roof.
+signal chosen(options: PackedStringArray, recover: bool)
+## A covering was picked to paint squares with.
+signal brush(covering: StringName)
 
 var _options := PackedStringArray(["hip", "terracotta", "brick", "100"])
+var _squares := false
 var _height := HSlider.new()
 var _height_label := Label.new()
 # One group of buttons per option, keyed by id.
@@ -18,6 +23,7 @@ func _ready() -> void:
 	note.text = "The roof shows in exterior view."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(note)
+	_add_scope()
 	_add_group("Shape", HouseRoof.SHAPES.keys(), func(id: StringName) -> String: return HouseRoof.SHAPES[id], 0, false)
 	_add_group("Covering", HouseRoof.MATERIALS.keys(),
 			func(id: StringName) -> String: return HouseRoof.MATERIALS[id].name, 1, true)
@@ -42,7 +48,7 @@ func _ready() -> void:
 	_height.drag_ended.connect(func(changed: bool) -> void:
 			if changed:
 				_options[3] = str(int(_height.value))
-				chosen.emit(_options.duplicate()))
+				chosen.emit(_options.duplicate(), false))
 	row.add_child(_height)
 	_height_label.text = "%d%%" % _height.value
 	_height_label.custom_minimum_size.x = 48
@@ -56,6 +62,9 @@ func show_options(options: PackedStringArray) -> void:
 	_height.set_value_no_signal(float(_options[3]))
 	_height_label.text = "%d%%" % _height.value
 	for i in _buttons.size():
+		# While painting squares, the covering shown is the one in hand.
+		if i == 1 and _squares:
+			continue
 		for id: StringName in _buttons[i]:
 			_buttons[i][id].set_pressed_no_signal(String(id) == _options[i])
 
@@ -88,9 +97,29 @@ func _add_group(title: String, ids: Array, name_of: Callable, slot: int, swatche
 	_buttons.append(made)
 
 
+func _add_scope() -> void:
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override(&"h_separation", 6)
+	add_child(flow)
+	var group := ButtonGroup.new()
+	for squares: bool in [false, true]:
+		var button := Button.new()
+		button.theme_type_variation = &"Chip"
+		button.toggle_mode = true
+		button.button_group = group
+		button.focus_mode = Control.FOCUS_NONE
+		button.text = "Small squares" if squares else "Whole roof"
+		button.button_pressed = squares == _squares
+		button.pressed.connect(func() -> void: _squares = squares)
+		flow.add_child(button)
+
+
 func _pick(slot: int, id: StringName) -> void:
+	if slot == 1 and _squares:
+		brush.emit(id)
+		return
 	_options[slot] = String(id)
-	chosen.emit(_options.duplicate())
+	chosen.emit(_options.duplicate(), slot == 1)
 
 
 func _swatch(color: Color) -> Texture2D:

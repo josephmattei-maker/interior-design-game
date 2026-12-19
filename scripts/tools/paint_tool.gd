@@ -1,12 +1,16 @@
-# Paints a floor covering or wall finish. Floors: click for the whole room, drag to brush.
-# Walls: click a face for that stretch, drag across several, Shift-click for the whole room.
+# Paints a floor covering or wall finish. How much a click takes is the scope: one small square,
+# a room's floor or a stretch of wall (Shift-click: the whole room), or the whole house. Dragging
+# brushes single squares.
 class_name PaintTool
 extends BuildTool
+
+enum Scope { SQUARE, AREA, HOUSE }
 
 ## Cells painted around the pointer while brushing; 0 paints single cells.
 const BRUSH := 0
 
 var style: StyleItemDef
+var scope := Scope.AREA
 
 var _cell := GridService.NO_TILE
 var _start := GridService.NO_TILE
@@ -48,24 +52,18 @@ func release() -> HouseEdit:
 		return null
 	_dragging = false
 	var edit := HouseEdit.new(floor_index)
-	if _paints_floor():
+	if scope == Scope.HOUSE:
+		var pointed := data.get_floor(floor_index).tiles.has(_cell) if _paints_floor() \
+				else not _face.is_empty()
+		if pointed:
+			edit = _whole_house()
+	elif _paints_floor():
 		var cells: Array = _cells.keys()
 		if cells.is_empty():
-			cells = _room_of(_start)
-		for cell: Vector2i in cells:
-			var tile: HouseTile = data.get_floor(floor_index).tiles.get(cell)
-			if tile != null and tile.floor_style != style.id:
-				edit.set_tile(data, cell, HouseTile.new(tile.room_id, style.id))
+			cells = _room_of(_start) if scope == Scope.AREA else [_start]
+		_lay(edit, cells)
 	else:
-		for entry in _targets():
-			var wall: HouseWall = edit.wall_after(data, entry[0])
-			var painted := HouseWall.new(wall.kind, wall.style_low, wall.style_high)
-			if entry[1] < 0:
-				painted.style_low = style.id
-			else:
-				painted.style_high = style.id
-			if painted.style_low != wall.style_low or painted.style_high != wall.style_high:
-				edit.set_wall(data, entry[0], painted)
+		_coat(edit, _targets())
 	_cells.clear()
 	_faces.clear()
 	return edit
@@ -86,8 +84,14 @@ func preview() -> GhostShape:
 		if not _cells.is_empty():
 			shape.cells.assign(_cells.keys())
 		elif data.get_floor(floor_index).tiles.has(_cell):
-			shape.cells.assign(_room_of(_cell))
-		return _cached(str(_cell, _cells.size()), func() -> GhostShape: return shape)
+			match scope:
+				Scope.SQUARE:
+					shape.cells.assign([_cell])
+				Scope.AREA:
+					shape.cells.assign(_room_of(_cell))
+				Scope.HOUSE:
+					shape.cells.assign(data.get_floor(floor_index).tiles.keys())
+		return _cached(str(_cell, _cells.size(), scope), func() -> GhostShape: return shape)
 	shape.faces = _targets()
 	return _cached(str(shape.faces), func() -> GhostShape: return shape)
 
@@ -97,14 +101,55 @@ func wants_floor_grid() -> bool:
 
 
 func hint() -> String:
-	if _paints_floor():
-		return "%s: click a room to cover all of it, or drag to brush." % style.display_name
-	return "%s: click a wall face, drag across several, or Shift-click for the whole room." \
-			% style.display_name
+	var choices := ["a small square", "a room to cover all of it", "any floor to cover them all"] \
+			if _paints_floor() else ["a small piece of wall",
+			"a wall face (Shift: the whole room)", "any wall to paint them all"]
+	return "%s: click %s, or drag to brush." % [style.display_name, choices[scope]]
 
 
 func _paints_floor() -> bool:
 	return style.placement_type == ItemDef.PlacementType.STYLE_FLOOR
+
+
+func _lay(edit: HouseEdit, cells: Array) -> void:
+	for cell: Vector2i in cells:
+		var tile: HouseTile = data.get_floor(edit.floor_index).tiles.get(cell)
+		if tile != null and tile.floor_style != style.id:
+			edit.set_tile(data, cell, HouseTile.new(tile.room_id, style.id, tile.open))
+
+
+func _coat(edit: HouseEdit, faces: Array[Array]) -> void:
+	for entry in faces:
+		var wall: HouseWall = edit.wall_after(data, entry[0])
+		var painted := HouseWall.new(wall.kind, wall.style_low, wall.style_high)
+		if entry[1] < 0:
+			painted.style_low = style.id
+		else:
+			painted.style_high = style.id
+		if painted.style_low != wall.style_low or painted.style_high != wall.style_high:
+			edit.set_wall(data, entry[0], painted)
+
+
+# Every floor, or both faces of every wall, on both stories.
+func _whole_house() -> HouseEdit:
+	var edits: Array[HouseEdit] = []
+	for story in HouseData.MAX_FLOORS:
+		var edit := HouseEdit.new(story)
+		if _paints_floor():
+			_lay(edit, data.get_floor(story).tiles.keys())
+		else:
+			_coat(edit, _all_faces(story))
+		edits.append(edit)
+	edits[0].upper = edits[1]
+	return edits[0]
+
+
+func _all_faces(story: int) -> Array[Array]:
+	var found: Array[Array] = []
+	for edge: Vector3i in data.get_floor(story).walls:
+		found.append([edge, -1])
+		found.append([edge, 1])
+	return found
 
 
 ## Packs a wall axis and face side into one number.
@@ -139,6 +184,11 @@ func _targets() -> Array[Array]:
 					found.append([edge, 1 if key.z % 2 == 1 else -1])
 			return found
 	if _face.is_empty() or not walls.has(_face.edge):
+		return found
+	if scope == Scope.HOUSE:
+		return _all_faces(floor_index)
+	if scope == Scope.SQUARE:
+		found.append([_face.edge, _face.side])
 		return found
 	if not Input.is_key_pressed(KEY_SHIFT):
 		for edge in WallEdge.straight_run(walls, _face.edge):

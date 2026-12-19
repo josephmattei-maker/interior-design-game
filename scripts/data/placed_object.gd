@@ -16,6 +16,8 @@ var edge := Vector3i.ZERO
 var side := 0
 ## Flipped left to right (Alt+Q).
 var mirrored := false
+## Standing on the roof; its height is then above the roof under it, not above the floor.
+var on_roof := false
 ## The object it stands on, or 0.
 var parent_id := 0
 ## A dye for the main material of the model. Alpha 0 means it keeps its own colour.
@@ -26,6 +28,6 @@ func copy() -> PlacedObject:
 	var other := PlacedObject.new()
 	for property in [&"id", &"item_id", &"position", &"rotation", &"height", &"edge", &"side",
 			&"parent_id", &"tint",
-			&"mirrored"]:
+			&"mirrored", &"on_roof"]:
 		other.set(property, get(property))
 	return other

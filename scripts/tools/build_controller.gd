@@ -25,6 +25,7 @@ signal floor_changed(index: int)
 @export var ghost: HouseGhost
 @export var house: HouseView
 @export var things: ObjectView
+@export var roof: HouseRoof
 @export var camera_rig: CameraRig
 ## How many edits can be undone.
 @export var history_limit: int = 200
@@ -39,6 +40,8 @@ var plots: Plots:
 		if history != null:
 			history.plots = value
 var snapping := true
+## How much one click of a floor covering or wall finish paints.
+var paint_scope := PaintTool.Scope.AREA
 ## The story being worked on, 0 downstairs.
 var active_floor := 0
 ## The colour tool, kept so the colour in hand survives picking something else up.
@@ -76,6 +79,7 @@ func _ready() -> void:
 	history.refused.connect(_cue_refused)
 	_placer.data = data
 	_placer.view = house
+	_placer.roof = roof
 	_select.focus_changed.connect(camera_rig.set_focus_target)
 	use_tool(null)
 
@@ -153,11 +157,28 @@ func set_snapping(on: bool) -> void:
 		snapping_changed.emit(on)
 
 
-## Changes the roof shape, covering and chimney, as an edit that can be undone.
-func set_roof(options: PackedStringArray) -> void:
+## Changes the roof shape, covering and chimney, as an edit that can be undone. Picking a covering
+## for the whole roof also paints over its painted squares.
+func set_roof(options: PackedStringArray, recover := false) -> void:
 	var edit := HouseEdit.new(active_floor)
 	edit.set_roof(data, options)
+	if recover:
+		edit.set_roof_paint(data, {})
 	history.commit(edit)
+
+
+## Takes up a covering to paint onto single squares of the roof.
+func paint_roof(covering: StringName) -> void:
+	var tool := RoofPaintTool.new()
+	tool.roof = roof
+	tool.covering = covering
+	use_tool(tool)
+
+
+func set_paint_scope(scope: PaintTool.Scope) -> void:
+	paint_scope = scope
+	if _tool is PaintTool:
+		(_tool as PaintTool).scope = scope
 
 
 ## Sets how tall the walls of one story are, as an edit that can be undone.
@@ -228,6 +249,13 @@ func _process(_delta: float) -> void:
 	# behind it. Pointing at it still counts.
 	if not on_ui and point != null and plots != null and not plots.has_point(Vector2(point.x, point.z)):
 		point = _on_own_wall(camera.project_ray_origin(mouse), camera.project_ray_normal(mouse), point)
+	# The roof is in front of whatever ground is behind it.
+	_tool.on_roof = false
+	if not on_ui and roof.visible and _tool.wants_roof():
+		var hit := roof.pick(camera.project_ray_origin(mouse), camera.project_ray_normal(mouse))
+		if not hit.is_empty():
+			point = hit.point
+			_tool.on_roof = true
 	# Ground that is not owned is out of reach: the tool sees no pointer there.
 	if point != null and plots != null and not plots.has_point(Vector2(point.x, point.z)):
 		point = null
@@ -353,6 +381,7 @@ func _tool_for(item: ItemDef) -> BuildTool:
 		ItemDef.PlacementType.STYLE_FLOOR, ItemDef.PlacementType.STYLE_WALL:
 			var paint := PaintTool.new()
 			paint.style = item as StyleItemDef
+			paint.scope = paint_scope
 			return paint
 	var place := PlaceTool.new()
 	place.item = item

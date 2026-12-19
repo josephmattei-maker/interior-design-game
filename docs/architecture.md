@@ -303,6 +303,12 @@ Entry template:
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
 
+### [Extra] Paint by the square or the whole house, and use the roof: 2026-12-18
+- Floor coverings and wall styles have three sizes: **Small squares**, **Room or wall** (as before) and **Whole house** (both stories).
+- The Roof tab has **Whole roof** and **Small squares**. With squares on, a covering becomes a brush (`RoofPaintTool`), and there is a new **Grass** covering. Picking a covering for the whole roof clears the painted squares.
+- Furniture and props can stand on the roof in the outside view. They follow the roof when it changes and are hidden in the inside view. You cannot walk up there.
+- **How to test it:** switch to Outside, paint some grass on the roof, then put a lawn chair on it.
+
 ### [Extra] Things block only where they really are: 2026-12-18
 - `WalkShapes` now keeps which heights of each square of a model are filled, not just its tallest point. You walk under a pergola and between its posts, a table stops you unless you crouch under it, and things can be placed in each other's gaps (`WalkShapes.clash`).
 - Things placed in a gazebo stand on its deck. Clicking through a gap in a pergola reaches what is behind it.

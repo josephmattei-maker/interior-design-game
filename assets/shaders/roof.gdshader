@@ -5,7 +5,7 @@ render_mode cull_disabled;
 
 uniform vec3 clay : source_color = vec3(0.68, 0.3, 0.2);
 uniform vec3 ridge : source_color = vec3(0.45, 0.19, 0.14);
-// 0 clay tiles, 1 slate, 2 shingles, 3 standing seam metal, 4 membrane, 5 thatch, 6 green roof.
+// 0 clay tiles, 1 slate, 2 shingles, 3 standing seam metal, 4 membrane, 5 thatch, 6 green roof, 7 grass.
 uniform int kind = 0;
 
 varying vec3 at;
@@ -83,6 +83,13 @@ void fragment() {
 		vec3 sedum = mix(clay, ridge * 1.6, patch);
 		sedum = mix(sedum, vec3(0.55, 0.3, 0.25), smoothstep(0.82, 0.95, patch) * 0.6);
 		color = sedum * (0.7 + blade * 0.5);
+		rough = 1.0;
+	} else if (kind == 7) {
+		// A lawn: soft light and dark patches under fine blades.
+		float patch = chance(floor(at.xz * 2.5));
+		float tuft = chance(floor(at.xz * 14.0));
+		float blade = chance(floor(at.xz * 110.0));
+		color = mix(clay, ridge, patch * 0.35 + tuft * 0.35) * (0.72 + blade * 0.55);
 		rough = 1.0;
 	} else if (kind == 5) {
 		// Bundles of straw in rows, with ragged lower edges.

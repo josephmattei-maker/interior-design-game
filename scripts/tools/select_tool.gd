@@ -52,6 +52,10 @@ func move(point: Vector3, keep_walls: bool) -> void:
 			_angle = fposmod(snappedf(_angle, 90.0 if _square(object) else WHEEL_STEP), 360.0)
 
 
+func wants_roof() -> bool:
+	return true
+
+
 func leave() -> void:
 	# Off the pointer, a drag shows things where they came from.
 	_point = _grabbed
@@ -325,7 +329,8 @@ func _moved() -> Array[Array]:
 	var target := first.position + _point - _grabbed
 	if placer.snapping:
 		target = PlacementRules.snap(item, target, first.rotation)
-	if item.placement_type == ItemDef.PlacementType.FLOOR and first.side == 0 and first.parent_id == 0:
+	if item.placement_type == ItemDef.PlacementType.FLOOR and first.side == 0 and first.parent_id == 0 \
+			and not on_roof:
 		var anchor: Variant = placer.floor_point(ray_origin, ray_direction)
 		if anchor != null and _point != _grabbed:
 			var settled := first.copy()
@@ -340,6 +345,9 @@ func _moved() -> Array[Array]:
 			continue
 		var other := object.copy()
 		other.position += delta
+		var piece := Catalog.get_item(other.item_id)
+		if _point != _grabbed and piece.placement_type == ItemDef.PlacementType.FLOOR:
+			other.on_roof = on_roof and not piece.stairs
 		moved.append([other, _allowed(other)])
 	return moved
 

@@ -12,6 +12,10 @@ static func to_text(data: HouseData) -> String:
 	saved.version = VERSION
 	saved.upper = _floor_to_dictionary(data, 1)
 	saved.roof = Array(data.roof)
+	var painted := []
+	for key: Vector3i in data.roof_paint:
+		painted.append([key.x, key.y, key.z, data.roof_paint[key]])
+	saved.roof_paint = painted
 	saved.wall_heights = Array(data.wall_heights)
 	return JSON.stringify(saved)
 
@@ -28,6 +32,10 @@ static func to_edit(data: HouseData, text: String) -> HouseEdit:
 	if roof.size() < 4:
 		roof.append("100")
 	edit.set_roof(data, roof)
+	var painted: Dictionary[Vector3i, String] = {}
+	for entry: Array in saved.get("roof_paint", []):
+		painted[Vector3i(int(entry[0]), int(entry[1]), int(entry[2]))] = entry[3]
+	edit.set_roof_paint(data, painted)
 	edit.set_wall_heights(data, PackedFloat32Array(saved.get("wall_heights", [0.0, 0.0])))
 	# Houses saved before there were stairs have no upper story.
 	edit.upper = _floor_to_edit(data, 1, saved.get("upper", {}))
@@ -49,7 +57,8 @@ static func _floor_to_dictionary(data: HouseData, floor_index: int) -> Dictionar
 		objects.append([object.id, object.item_id, object.position.x, object.position.y,
 				object.rotation, object.height, object.edge.x, object.edge.y, object.edge.z,
 				object.side, object.parent_id,
-				object.tint.to_html() if object.tint.a > 0.0 else "", int(object.mirrored)])
+				object.tint.to_html() if object.tint.a > 0.0 else "", int(object.mirrored),
+				int(object.on_roof)])
 	return {"tiles": tiles, "walls": walls, "objects": objects}
 
 
@@ -92,5 +101,6 @@ static func _floor_to_edit(data: HouseData, floor_index: int, saved: Dictionary)
 		if entry.size() > 11 and not String(entry[11]).is_empty():
 			object.tint = Color.html(entry[11])
 		object.mirrored = entry.size() > 12 and int(entry[12]) == 1
+		object.on_roof = entry.size() > 13 and int(entry[13]) == 1
 		edit.set_object(data, object.id, object)
 	return edit

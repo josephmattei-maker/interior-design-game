@@ -12,6 +12,8 @@ var placer: Placer
 ## The land that may be built on; null allows everywhere.
 var plots: Plots
 var floor_index := 0
+## True while the pointer is on the roof.
+var on_roof := false
 ## The view ray under the mouse.
 var ray_origin := Vector3.ZERO
 var ray_direction := Vector3.DOWN
@@ -84,6 +86,11 @@ func turn(_direction: int) -> HouseEdit:
 ## Alt+Q: flips left to right.
 func mirror() -> HouseEdit:
 	return null
+
+
+## True if pointing at the roof means the spot on the roof, not what is behind it.
+func wants_roof() -> bool:
+	return false
 
 
 ## True while wall faces should show their placement grid.

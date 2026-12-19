@@ -10,7 +10,7 @@ signal walls_changed(floor_index: int, edges: Array[Vector3i])
 ## Objects were added or replaced, or removed.
 signal objects_changed(floor_index: int, ids: Array[int])
 
-## The roof shape, covering or chimney changed.
+## The roof shape, covering, chimney or a painted square changed.
 signal roof_changed
 ## The wall height of a story changed.
 signal heights_changed
@@ -38,6 +38,15 @@ func get_floor(floor_index: int) -> FloorData:
 
 ## The roof: shape, covering and chimney style as ids, then its height in percent of normal.
 var roof := PackedStringArray(["hip", "terracotta", "brick", "100"])
+## Coverings painted over single squares of roof, by (cell x, cell y, story).
+var roof_paint: Dictionary[Vector3i, String] = {}
+
+
+## Sets the squares of roof with a covering of their own.
+func set_roof_paint(paint: Dictionary[Vector3i, String]) -> void:
+	if paint != roof_paint:
+		roof_paint = paint
+		roof_changed.emit()
 
 
 func set_roof(options: PackedStringArray) -> void:

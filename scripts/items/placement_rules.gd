@@ -34,6 +34,9 @@ static func corners(position: Vector2, half: Vector2, rotation: float) -> Packed
 static func floor_fits(data: HouseData, floor_index: int, object: PlacedObject,
 		others: Dictionary[int, PlacedObject], ignore: Array[int] = []) -> bool:
 	var item := Catalog.get_item(object.item_id)
+	# Up on the roof there are no rooms or walls, only the other things up there.
+	if object.on_roof:
+		return item.flat or _clear(object, others, ignore)
 	var half := half_size(item) - Vector2.ONE * SLACK
 	var shape := corners(object.position, half, object.rotation)
 	var story := data.get_floor(floor_index)
@@ -70,10 +73,17 @@ static func floor_fits(data: HouseData, floor_index: int, object: PlacedObject,
 	if absf(low.x) > HouseSpace.half_lot.x or absf(high.x) > HouseSpace.half_lot.x \
 			or absf(low.y) > HouseSpace.half_lot.y or absf(high.y) > HouseSpace.half_lot.y:
 		return false
-	if item.flat:
-		return true
+	return item.flat or _clear(object, others, ignore)
+
+
+# True if no other floor thing on the same level, roof or ground, runs into it.
+static func _clear(object: PlacedObject, others: Dictionary[int, PlacedObject],
+		ignore: Array[int]) -> bool:
+	var item := Catalog.get_item(object.item_id)
+	var shape := corners(object.position, half_size(item) - Vector2.ONE * SLACK, object.rotation)
 	for other: PlacedObject in others.values():
-		if other.id == object.id or ignore.has(other.id) or other.parent_id != 0:
+		if other.id == object.id or ignore.has(other.id) or other.parent_id != 0 \
+				or other.on_roof != object.on_roof:
 			continue
 		var other_item := Catalog.get_item(other.item_id)
 		if other_item.flat or other_item.placement_type != ItemDef.PlacementType.FLOOR:

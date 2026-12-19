@@ -13,6 +13,8 @@ signal object_dropped(item: ItemDef, at: Vector3)
 
 @export var data: HouseData
 @export var house: HouseView
+## Where things on the roof stand. Without one they stand at the top of the walls.
+@export var roof: HouseRoof
 ## A new object is set down from this far up.
 @export var drop_height: float = 0.04
 @export var drop_seconds: float = 0.12
@@ -42,6 +44,10 @@ func _ready() -> void:
 	data.objects_changed.connect(_on_objects_changed)
 	house.walls_rebuilt.connect(_update_visibility)
 	house.floors_shown.connect(_update_visibility)
+	if roof != null:
+		roof.rebuilt.connect(_stand_on_roof)
+		# After the roof itself has been shown or hidden.
+		house.exterior_changed.connect(func(_on: bool) -> void: _update_visibility(), CONNECT_DEFERRED)
 	house.heights_changed.connect(func() -> void:
 			for floor_index in HouseData.MAX_FLOORS:
 				var ids: Array[int] = []
@@ -62,9 +68,27 @@ func transform_of(object: PlacedObject, floor_index: int) -> Transform3D:
 	if item.placement_type == ItemDef.PlacementType.CEILING:
 		at.y = house.floor_top(floor_index) + house.wall_height(floor_index) - house.look.cap_height \
 				- item.size.y
+	elif object.on_roof:
+		at.y = _roof_under(object, floor_index) + object.height
 	elif object.side == 0:
 		at.y += WalkShapes.deck_under(data.get_floor(floor_index).objects, object)
 	return Transform3D(Basis(Vector3.UP, deg_to_rad(object.rotation)), at)
+
+
+# The height of the roof a thing stands on; a prop takes that of the thing under it.
+func _roof_under(object: PlacedObject, floor_index: int) -> float:
+	var parent: PlacedObject = data.get_floor(floor_index).objects.get(object.parent_id)
+	var under := 0.0
+	if roof != null:
+		under = roof.height_under(object.position if parent == null else parent.position)
+	return under if under > 0.0 else house.floor_top(floor_index) + house.wall_height(floor_index)
+
+
+func _stand_on_roof() -> void:
+	for floor_index in HouseData.MAX_FLOORS:
+		for object: PlacedObject in data.get_floor(floor_index).objects.values():
+			if object.on_roof and _nodes.has(object.id):
+				_nodes[object.id].position.y = transform_of(object, floor_index).origin.y
 
 
 ## The object a ray hits first, or 0. Flat things only count if nothing stands on them.
@@ -283,7 +307,8 @@ func _update_visibility() -> void:
 		if object == null:
 			continue
 		if object.side == 0 or not house.is_floor_shown(floor_index):
-			node.visible = house.is_floor_shown(floor_index)
+			node.visible = house.is_floor_shown(floor_index) \
+					and (not object.on_roof or roof == null or roof.visible)
 			continue
 		var item := Catalog.get_item(object.item_id)
 		# Doors and windows stay, whatever the wall around them is cut to.

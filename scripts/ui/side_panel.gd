@@ -58,6 +58,7 @@ var _waiting: Array[ItemDef] = []
 var _grid := GridContainer.new()
 var _palette := ColourPalette.new()
 var _roof_panel := RoofPanel.new()
+var _scope := HFlowContainer.new()
 var _height_panel := HeightPanel.new()
 var _note := Label.new()
 var _list := VBoxContainer.new()
@@ -116,6 +117,7 @@ func _ready() -> void:
 	margin.add_child(list)
 	_grid.add_theme_constant_override(&"h_separation", 8)
 	_grid.add_theme_constant_override(&"v_separation", 8)
+	_add_scope(list)
 	list.add_child(_grid)
 	_palette.visible = false
 	_palette.chosen.connect(controller.use_colour)
@@ -124,6 +126,7 @@ func _ready() -> void:
 	list.add_child(_palette)
 	_roof_panel.visible = false
 	_roof_panel.chosen.connect(controller.set_roof)
+	_roof_panel.brush.connect(controller.paint_roof)
 	controller.data.roof_changed.connect(func() -> void: _roof_panel.show_options(controller.data.roof))
 	list.add_child(_roof_panel)
 	_height_panel.visible = false
@@ -383,6 +386,7 @@ func _fill() -> void:
 	var roofing := _category == "Roof" and wanted.is_empty()
 	colours = colours or roofing
 	_grid.visible = not colours
+	_scope.visible = _category in ["Floors", "Wall styles"] and wanted.is_empty()
 	_palette.visible = colours and _category == "Paint"
 	_roof_panel.visible = roofing
 	_height_panel.visible = _category == "Walls" and wanted.is_empty()
@@ -501,6 +505,25 @@ func _add_tile(item: ItemDef, title: String, picture: Control, eraser := &"erase
 	_grid.add_child(tile)
 	tile.set_selected(_key_of(tile) == _selected)
 	_tiles.append(tile)
+
+
+# How much a click of a floor covering or wall finish paints.
+func _add_scope(list: Control) -> void:
+	_scope.add_theme_constant_override(&"h_separation", 6)
+	_scope.add_theme_constant_override(&"v_separation", 6)
+	list.add_child(_scope)
+	var group := ButtonGroup.new()
+	for entry: Array in [["Small squares", PaintTool.Scope.SQUARE],
+			["Room or wall", PaintTool.Scope.AREA], ["Whole house", PaintTool.Scope.HOUSE]]:
+		var button := Button.new()
+		button.theme_type_variation = &"Chip"
+		button.toggle_mode = true
+		button.button_group = group
+		button.focus_mode = Control.FOCUS_NONE
+		button.text = entry[0]
+		button.button_pressed = entry[1] == controller.paint_scope
+		button.pressed.connect(controller.set_paint_scope.bind(entry[1]))
+		_scope.add_child(button)
 
 
 func _fit_columns() -> void:

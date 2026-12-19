@@ -73,7 +73,7 @@ static func _wall(wall: HouseWall) -> Array:
 static func _object(object: PlacedObject) -> Array:
 	return [object.id, object.item_id, object.position, object.rotation, object.height,
 			object.edge, object.side, object.parent_id, object.tint,
-			object.mirrored]
+			object.mirrored, object.on_roof]
 
 
 static func _to_tile(saved: Array) -> HouseTile:
@@ -100,4 +100,5 @@ static func _to_object(saved: Array) -> PlacedObject:
 	object.tint = saved[8]
 	# Films saved before things could be mirrored are shorter.
 	object.mirrored = saved.size() > 9 and saved[9]
+	object.on_roof = saved.size() > 10 and saved[10]
 	return object

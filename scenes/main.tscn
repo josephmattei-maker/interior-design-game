@@ -142,10 +142,11 @@ script = ExtResource("42_chimneys")
 data = SubResource("house")
 roof = NodePath("../Roof")
 
-[node name="Objects" type="Node3D" parent="." unique_id=1402365097 node_paths=PackedStringArray("house")]
+[node name="Objects" type="Node3D" parent="." unique_id=1402365097 node_paths=PackedStringArray("house", "roof")]
 script = ExtResource("24_objects")
 data = SubResource("house")
 house = NodePath("../House")
+roof = NodePath("../Roof")
 
 [node name="Ghost" type="Node3D" parent="." unique_id=1330721563 node_paths=PackedStringArray("house", "things")]
 script = ExtResource("16_ghost")
@@ -154,7 +155,7 @@ look = ExtResource("14_look")
 house = NodePath("../House")
 things = NodePath("../Objects")
 
-[node name="BuildController" type="Node" parent="." unique_id=2084996908 node_paths=PackedStringArray("grid", "ghost", "house", "things", "camera_rig")]
+[node name="BuildController" type="Node" parent="." unique_id=2084996908 node_paths=PackedStringArray("grid", "ghost", "house", "things", "camera_rig", "roof")]
 script = ExtResource("17_build")
 data = SubResource("house")
 lot = ExtResource("3_lot")
@@ -163,6 +164,7 @@ ghost = NodePath("../Ghost")
 house = NodePath("../House")
 things = NodePath("../Objects")
 camera_rig = NodePath("../CameraRig")
+roof = NodePath("../Roof")
 
 [node name="CameraRig" type="Node3D" parent="." unique_id=1949431612]
 script = ExtResource("4_cam")

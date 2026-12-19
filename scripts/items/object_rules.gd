@@ -31,4 +31,5 @@ static func follow(data: HouseData, edit: HouseEdit) -> void:
 			var moved := prop.copy()
 			moved.position = parent.position + (prop.position - old.position).rotated(turn)
 			moved.rotation = prop.rotation + parent.rotation - old.rotation
+			moved.on_roof = parent.on_roof
 			edit.set_object(data, id, moved)

@@ -300,7 +300,7 @@ func _add_furniture(floor_index: int) -> void:
 	for object: PlacedObject in _data.get_floor(floor_index).objects.values():
 		var item := Catalog.get_item(object.item_id)
 		if item == null or item.placement_type != ItemDef.PlacementType.FLOOR \
-				or object.parent_id != 0 or item.flat or item.stairs \
+				or object.parent_id != 0 or object.on_roof or item.flat or item.stairs \
 				or item.category == "Plants" or SOFT.has(item.id):
 			continue
 		if String(item.id).contains("tree"):

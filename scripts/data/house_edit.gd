@@ -56,6 +56,19 @@ func set_roof(data: HouseData, options: PackedStringArray) -> void:
 	roof = options
 
 
+# The painted roof squares this edit sets, if it sets any.
+var _paint_after: Dictionary[Vector3i, String] = {}
+var _paint_before: Dictionary[Vector3i, String] = {}
+var _paints := false
+
+
+## Plans the squares of roof that have a covering of their own.
+func set_roof_paint(data: HouseData, paint: Dictionary[Vector3i, String]) -> void:
+	_paint_before = data.roof_paint
+	_paint_after = paint
+	_paints = true
+
+
 ## The wall heights this edit sets, or empty to leave them alone.
 var wall_heights := PackedFloat32Array()
 var _heights_before := PackedFloat32Array()
@@ -96,6 +109,8 @@ func leaves(plots: Plots) -> bool:
 func is_empty() -> bool:
 	if not roof.is_empty() and roof != _roof_before:
 		return false
+	if _paints and _paint_after != _paint_before:
+		return false
 	if not wall_heights.is_empty() and wall_heights != _heights_before:
 		return false
 	if upper != null and not upper.is_empty():
@@ -107,6 +122,8 @@ func is_empty() -> bool:
 func apply(data: HouseData) -> void:
 	if not roof.is_empty():
 		data.set_roof(roof)
+	if _paints:
+		data.set_roof_paint(_paint_after)
 	if not wall_heights.is_empty():
 		data.set_wall_heights(wall_heights)
 	data.change_tiles(floor_index, _tiles_after)
@@ -119,6 +136,8 @@ func apply(data: HouseData) -> void:
 func revert(data: HouseData) -> void:
 	if not roof.is_empty():
 		data.set_roof(_roof_before)
+	if _paints:
+		data.set_roof_paint(_paint_before)
 	if not wall_heights.is_empty():
 		data.set_wall_heights(_heights_before)
 	data.change_tiles(floor_index, _tiles_before)
