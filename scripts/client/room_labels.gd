@@ -51,7 +51,7 @@ func _refresh() -> void:
 	var seen: Dictionary[String, bool] = {}
 	for room in client.rooms.rooms(client.data, lot):
 		var small := client.rating.quality.is_small_room(room, lot.cell_size * lot.cell_size)
-		if room.rules.is_empty() and not small:
+		if room.cells.is_empty() or room.rules.is_empty() and not small:
 			continue
 		var middle := Vector2.ZERO
 		var first: Vector2i = room.cells[0]

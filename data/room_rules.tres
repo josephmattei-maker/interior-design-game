@@ -7,7 +7,7 @@
 script = ExtResource("2")
 type = &"bathroom"
 display_name = "Bathroom"
-needs = Array[String](["toilet", "bathtub,clawfoot_tub,shower,walk_in_shower"])
+needs = Array[String](["toilet", "bathtub,shower", "wall_sink,vanity"])
 min_area = 3.0
 
 [sub_resource type="Resource" id="kitchen"]
@@ -84,16 +84,26 @@ min_area = 6.0
 script = ExtResource("2")
 type = &"porch"
 display_name = "Porch"
-needs = Array[String](["bench,bench_seat,lawn_chair,lounge_chair,swing,armchair,mc_armchair,sc_armchair,ind_armchair,rus_armchair,deco_armchair", "outdoor_lamp,plant_small,plant_medium,plant_large,planter,hanging_plant"])
+place = 1
+needs = Array[String](["bench,lawn_chair,swing,armchair", "outdoor_lamp,plant_small"])
 min_area = 3.0
 
 [sub_resource type="Resource" id="garage"]
 script = ExtResource("2")
 type = &"garage"
 display_name = "Garage"
+place = 2
 needs = Array[String](["car,blue_car,motorbike"])
 min_area = 12.0
 
+[sub_resource type="Resource" id="backyard"]
+script = ExtResource("2")
+type = &"backyard"
+display_name = "Backyard"
+place = 3
+needs = Array[String](["bbq,picnic_table,hammock,pool,fire_pit", "flower_bed,tree,shrub"])
+min_area = 16.0
+
 [resource]
 script = ExtResource("1")
-rules = Array[ExtResource("2")]([SubResource("bathroom"), SubResource("kitchen"), SubResource("bedroom"), SubResource("dining"), SubResource("living"), SubResource("study"), SubResource("games"), SubResource("media"), SubResource("music"), SubResource("laundry"), SubResource("nursery"), SubResource("porch"), SubResource("garage")])
+rules = Array[ExtResource("2")]([SubResource("bathroom"), SubResource("kitchen"), SubResource("bedroom"), SubResource("dining"), SubResource("living"), SubResource("study"), SubResource("games"), SubResource("media"), SubResource("music"), SubResource("laundry"), SubResource("nursery"), SubResource("porch"), SubResource("garage"), SubResource("backyard")])

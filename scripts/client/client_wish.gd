@@ -20,7 +20,7 @@ func have(data: HouseData, rooms: Array[Dictionary]) -> int:
 		match kind:
 			Kind.ITEMS:
 				for object: PlacedObject in story.objects.values():
-					found += 1 if matches.has(object.item_id) else 0
+					found += 1 if ItemKinds.any_covers(Array(matches), [object.item_id]) else 0
 			Kind.CATEGORY:
 				for object: PlacedObject in story.objects.values():
 					var item := Catalog.get_item(object.item_id)
@@ -56,7 +56,9 @@ func hint(book: RoomRules) -> String:
 					var ids := need.split(",")
 					var names := _names(ids, 4)
 					needs.append(names if ids.size() == 1 else "one of " + names)
-				parts.append("%s: %s" % [rule.display_name, "; ".join(needs)])
+				var where: String = ["", " (a Porch or Patio room)", "",
+						" (outside, behind the house)"][rule.place]
+				parts.append("%s%s: %s" % [rule.display_name, where, "; ".join(needs)])
 			return "\n".join(parts)
 		Kind.ITEMS:
 			return "Any of: " + _names(matches, 6)

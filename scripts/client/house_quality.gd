@@ -54,6 +54,9 @@ func assess(data: HouseData, lot: LotSettings, rooms: Array[Dictionary]) -> Dict
 	var sq := lot.cell_size * lot.cell_size
 	var spaces: Array[Dictionary] = []
 	for room in rooms:
+		# The backyard has no floor to judge.
+		if room.cells.is_empty():
+			continue
 		var first: Vector2i = room.cells[0]
 		if data.indoor(room.floor, first):
 			spaces.append({"room": room, "furniture": 0, "light": false, "windows": 0})

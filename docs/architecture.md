@@ -303,6 +303,12 @@ Entry template:
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
 
+### [Extra] Room requirements count every version of an item: 2026-12-18
+- `ItemKinds` groups items into families (rug, toilet, tub or shower, basin, sofa and so on). A collection's piece counts like the plain one, so any rug meets a rug wish and any washstand is a sink.
+- A bathroom now needs a toilet, a tub or shower, and a sink. A porch has to be an open room (Porch or Patio). A backyard is a new room type: something to use and something growing, anywhere behind the house. Garages work indoors or on a driveway.
+- Made-up clients ask for garages, porches and backyards. The written client list asks for porches as before.
+- **How to test it:** furnish a bathroom with a collection washstand, then put a picnic table and a flower bed behind the house.
+
 ### [Extra] Paint by the square or the whole house, and use the roof: 2026-12-18
 - Floor coverings and wall styles have three sizes: **Small squares**, **Room or wall** (as before) and **Whole house** (both stories).
 - The Roof tab has **Whole roof** and **Small squares**. With squares on, a covering becomes a brush (`RoofPaintTool`), and there is a new **Grass** covering. Picking a covering for the whole roof clears the painted squares.
