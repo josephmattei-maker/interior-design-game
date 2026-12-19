@@ -594,7 +594,8 @@ func _mount() -> void:
 	_velocity = Vector2.ZERO
 	_crouch = 0.0
 	_step_lag = 0.0
-	_glance = Vector2(0.0, -0.16)
+	_glance = Vector2(0.0, -0.2)
+	_bike.rider.visible = true
 	_help.text = "W pedal   ·   S brake, back   ·   A D steer   ·   Shift sprint   ·   Space hand brake   ·   " \
 			+ "V view   ·   R back to road   ·   %s get off   ·   Esc: menu" % _key_of(&"interact")
 	_position = _bike.at
@@ -605,6 +606,8 @@ func _mount() -> void:
 # Off on the right of it, or the left if something is there.
 func _dismount() -> void:
 	_riding = false
+	_bike.rider.visible = false
+	_bike.lean_shown = 1.0
 	var right := Vector2(cos(_bike.yaw), -sin(_bike.yaw))
 	var spot := _bike.at
 	for step: Vector2 in [right * 0.65, -right * 0.65, -_bike.forward() * 1.0, _bike.forward() * 1.0]:
@@ -636,12 +639,14 @@ func _cycle(delta: float) -> void:
 	_floor = 0
 	_glanced += delta
 	if _glanced > 1.5 and absf(_bike.speed) > 1.0:
-		_glance = _glance.lerp(Vector2(0.0, -0.16), 1.0 - exp(-3.0 * delta))
+		_glance = _glance.lerp(Vector2(0.0, -0.2), 1.0 - exp(-3.0 * delta))
 	_ride_camera()
 	_prompt.text = _notice if Time.get_ticks_msec() / 1000.0 < _notice_until else ""
 
 
 func _ride_camera() -> void:
+	_bike.rider.show_whole(_behind)
+	_bike.lean_shown = 1.0 if _behind else 0.35
 	_bike.pose(_ground)
 	# Kept up to date so that leaving, pausing or saving mid-ride looks the way the bike goes.
 	_yaw = _bike.yaw
@@ -661,8 +666,11 @@ func _ride_camera() -> void:
 		_camera.position = Vector3(spot.x, high, spot.y)
 		_camera.look_at(Vector3(_bike.at.x, _ground + 1.0, _bike.at.y))
 	else:
-		var eye := _bike.at - _bike.forward() * 0.24
-		_camera.position = Vector3(eye.x, _ground + 1.5, eye.y)
+		# The rider's eyes, leaning with the bicycle.
+		var eye: Vector3 = _bike.transform * Vector3(0.0, 1.6, -0.2)
+		# Leaning into a turn beside a wall must not carry them through it.
+		var clear := _world.push_out(Vector2(eye.x, eye.z), 0.12, 0, _doors.open)
+		_camera.position = Vector3(clear.x, eye.y, clear.y)
 		_camera.rotation = Vector3(_glance.y - 0.14, look_yaw, 0.0)
 
 
@@ -834,6 +842,8 @@ func _begin(spot: Vector2, yaw: float, ground: float, far: float) -> void:
 	_step_lag = 0.0
 	_board.stow()
 	_riding = false
+	_bike.rider.visible = false
+	_bike.lean_shown = 1.0
 	_size = 0.5 if tiny_next else 1.0
 	tiny_next = false
 	_prompt.text = ""
@@ -848,6 +858,8 @@ func _begin(spot: Vector2, yaw: float, ground: float, far: float) -> void:
 
 func _leave() -> void:
 	_riding = false
+	_bike.rider.visible = false
+	_bike.lean_shown = 1.0
 	_bike.park(_bike.at, _bike.yaw)
 	_bike.pose(Terrain.height(_bike.at.x, _bike.at.y))
 	_active = false

@@ -866,3 +866,4 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
 - `scripts/vehicles/bicycle.gd` moves it by hand on the walk's collision (two circles, at the axles), with its own speed, turn, lean and road or grass handling from `TownPlan.paved`.
 - `walkthrough.gd` owns mounting, both cameras, back to road, and moves it out if the house was changed around it. The save file's `vehicles` list holds where it stands.
 - `assets/blender/make_vehicles.py` makes the model; moving parts are separate nodes with their origins on the axles.
+- The rider: `assets/blender/make_rider.py` builds the skeleton, skinned meshes and texture atlas; `scripts/vehicles/rider.gd` poses it each frame with two-bone inverse kinematics to grips (children of the fork) and pedals. From the saddle the body and head only cast shadows. T6 can reuse the skeleton (built standing, arms out).

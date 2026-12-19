@@ -28,6 +28,7 @@ paint("rim", linear("868d8e"), 0.3, "", metal=0.85)
 paint("spoke", linear("6f7476"), 0.35, "", metal=0.9)
 paint("alloy", linear("8a8d8f"), 0.35, "", metal=0.75)
 paint("saddle", linear("3f413f"), 0.6, "")
+paint("reflector", linear("ff9a14"), 0.25, "", glow=0.35)
 
 WHEEL = 0.33
 WHEELBASE = 1.07
@@ -103,6 +104,12 @@ def wheel(centre):
         tube("spoke", [(side, -centre[0] + math.cos(start) * 0.025, centre[1] + math.sin(start) * 0.025),
                        (0.0, -centre[0] + math.cos(a) * (WHEEL - 0.07), centre[1] + math.sin(a) * (WHEEL - 0.07))],
              0.0016, 5)
+
+
+def reflector(centre):
+    """One on each wheel, so that you can see it going round."""
+    for s in (-1, 1):
+        box("reflector", 0.014 * s, -centre[0], centre[1] + 0.185, 0.008, 0.07, 0.034, 0.006)
 
 
 def frame():
@@ -260,8 +267,8 @@ def bicycle():
     made = [
         part("frame", (0, 0, 0), frame),
         part("fork", at(HEAD_LOW), fork),
-        part("wheel_front", at(FRONT), lambda: wheel(FRONT)),
-        part("wheel_rear", at(REAR), lambda: wheel(REAR)),
+        part("wheel_front", at(FRONT), lambda: (wheel(FRONT), reflector(FRONT))),
+        part("wheel_rear", at(REAR), lambda: (wheel(REAR), reflector(REAR))),
         part("crank", at(CRANK), chainset),
         part("pedal_right", at(crank_low), lambda: pedal(1, -1)),
         part("pedal_left", at(crank_high), lambda: pedal(-1, 1)),

@@ -25,7 +25,7 @@ Reference: `docs/refs/vehicles/bicycle_mountain.jpg` (shape and colour only, no 
 - Looks like the reference side by side.
 
 ## Not in this step
-Other vehicles, buying, a visible rider (characters are T6), engine sounds.
+Other vehicles, buying, engine sounds. Character customisation and the full NPC pipeline (T6).
 
 ## Results
 Bicycle built, waiting for Joseph's approval.
@@ -41,3 +41,21 @@ Bicycle built, waiting for Joseph's approval.
 - [ ] Skipped: frame time with the bike (BUG-009 is for T13); visible rider and sounds (not in this step).
 
 Review: 4 Medium (bike left inside a changed house, getting off through a fence, camera through walls, F1 list) and 5 Low. All fixed except: typing the fly command while riding only takes effect after getting off (Low, logged).
+
+## Joseph's feedback: hands, turning bars, spinning wheels
+"I should see my hands on the bike's handlebars. The handlebars should actually rotate and the wheels should rotate and the front wheel should turn. Hands and arms should follow the reference people's arms, with mesh, rig, skeleton, skinning, UV mapping, texture maps, shaders, hitbox, inverse kinematics. Very basic for now; customisation comes later."
+
+Cause: the bars turned only 7 degrees at speed, and fine spokes look still at that rate (nothing on the wheel to follow).
+
+Acceptance: hands stay on the grips in both views while steering and riding; the bars and front wheel visibly turn; each wheel visibly goes round; feet stay on the pedals.
+Test plan: scripted ride measuring hand-to-grip and ankle-to-pedal distance, screenshots from the saddle, behind, side and front.
+
+- [x] Bars and front wheel turn 24 degrees either way at any speed.
+- [x] An amber reflector on each wheel shows the spin.
+- [x] `make_rider.py`: 17-bone skeleton, skinned arms, body and head, UVs, albedo and normal atlas, `painted_person.gdshader`.
+- [x] Own two-bone inverse kinematics in `rider.gd`: hands and ankles within 0.02 mm of grips and pedals while pedalling and steering.
+- [x] Hitbox capsule on the rider (nothing uses it yet).
+- [x] Screenshots from the saddle (ahead, looking down, turning), behind, side and front. From the saddle the shoulders are drawn a little low and back so they do not fill the view.
+- [x] Review: 3 Medium (body shadow missing from the saddle, eye could lean through a wall, these records) and 3 Low (mipmaps, normal map direction, hitbox left on), fixed.
+- [ ] Skipped: walking hands (only asked for on the bike), frame time (BUG-009, T13).
+

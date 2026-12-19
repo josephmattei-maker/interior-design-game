@@ -35,6 +35,13 @@ var at := Vector2.ZERO
 var yaw := 0.0
 ## Positive is forward.
 var speed := 0.0
+## How much of the lean is drawn. Less from the saddle, where the whole view would swing.
+var lean_shown := 1.0
+var rider := Rider.new()
+# How far the handlebar is drawn turned: a clear turn at any speed, more than it takes to steer.
+var _bars := 0.0
+# Grips on the fork, left then right.
+var _grips: Array[Node3D] = []
 
 var _steer := 0.0
 var _lean := 0.0
@@ -62,6 +69,14 @@ func _ready() -> void:
 	for name: String in ["pedal_right", "pedal_left"]:
 		var pedal := _model.get_node(name) as Node3D
 		_pedals.append([pedal, pedal.position - _crank.position])
+	for side: float in [1.0, -1.0]:
+		var grip := Node3D.new()
+		add_child(grip)
+		grip.position = Vector3(0.285 * side, 1.082, 0.357)
+		grip.reparent(_fork)
+		_grips.append(grip)
+	add_child(rider)
+	rider.visible = false
 
 
 ## The way it points, on the ground.
@@ -75,6 +90,7 @@ func park(spot: Vector2, facing: float) -> void:
 	yaw = facing
 	speed = 0.0
 	_steer = 0.0
+	_bars = 0.0
 	_lean = 0.0
 
 
@@ -85,6 +101,7 @@ func ride(delta: float, throttle: float, turn: float, sprint: bool, hand_brake: 
 	_change_speed(delta, throttle, sprint, hand_brake, on_grass)
 	var limit := lerpf(slow_steer, fast_steer, clampf(absf(speed) / top_speed, 0.0, 1.0))
 	_steer = lerpf(_steer, turn * limit, 1.0 - exp(-6.0 * delta))
+	_bars = lerpf(_bars, turn * 0.42, 1.0 - exp(-7.0 * delta))
 	var was_yaw := yaw
 	var was_at := at
 	var rate := speed * tan(_steer) / (HALF_BASE * 2.0)
@@ -166,8 +183,8 @@ func _hop(distance: float, world: WalkWorld, data: HouseData, open: Dictionary[i
 func pose(ground: float) -> void:
 	position = Vector3(at.x, ground, at.y)
 	# The model faces +z.
-	rotation = Vector3(0.0, yaw + PI, _lean)
-	_fork.basis = Basis(_head_axis, -_steer) * _fork_rest
+	rotation = Vector3(0.0, yaw + PI, _lean * lean_shown)
+	_fork.basis = Basis(_head_axis, -_bars) * _fork_rest
 	var spin := Basis(Vector3.RIGHT, _turned / WHEEL_RADIUS)
 	for wheel in _wheels:
 		wheel.basis = spin
@@ -176,3 +193,17 @@ func pose(ground: float) -> void:
 	_crank.basis = pedalling
 	for pair in _pedals:
 		(pair[0] as Node3D).position = _crank.position + pedalling * (pair[1] as Vector3)
+	if rider.visible:
+		_pose_rider()
+
+
+func _pose_rider() -> void:
+	var grips: Array[Vector3] = []
+	for grip in _grips:
+		grips.append(to_local(grip.global_position))
+	var pedals: Array[Vector3] = []
+	# The right pedal is listed first; the rider wants left then right.
+	for i: int in [1, 0]:
+		var at_pedal := (_pedals[i][0] as Node3D).position
+		pedals.append(Vector3(0.125 if i == 1 else -0.125, at_pedal.y, at_pedal.z))
+	rider.pose(grips, (grips[0] - grips[1]).normalized(), pedals)
