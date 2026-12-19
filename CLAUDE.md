@@ -1,51 +1,52 @@
-# CLAUDE.md — Project rules for Claude
+# CLAUDE.md: project rules for Claude
 
-Read this first, every session. Keep it short; details live in `docs/`.
+Each new session: read this file, `docs/ROADMAP.md` and `docs/bugs.md`, then continue the first incomplete ticket.
 
 ## Project
 - **Name:** Interior Design Game (working title)
-- **Engine:** Godot 4.x, GDScript, Forward+ renderer, realistic 3D
-- **One-line pitch:** Isometric house builder: drag rooms onto a grid, furnish and style them, and build for clients on a budget.
+- **Engine:** Godot 4 (4.8), GDScript, Forward+ on D3D12
+- **Pitch:** drive around a sprawling town, meet clients, build and furnish their houses, grow your money, vehicles and portfolio.
 
-## Environment (Joseph's PC)
-- **Repo:** `C:\Users\josep\interior-design-game` (GitHub connected). Progress is tracked in its history: one commit per approved ticket.
-- **Godot project:** "interior design game", created by Joseph inside/with the repo. Use it; never create a new project. Find `project.godot` first.
-- **Blender 5.3.1:** `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe` (headless; not `blender-launcher.exe`). Claude makes all 3D models here.
-- **Hardware:** Ryzen 5 2600X, RX 590 8 GB, 32 GB RAM, 1080p. Target 60 fps on Medium graphics.
-- **AI model rule:** coding on Sonnet 5.5, design and brainstorming on Opus 5.5. Docs are Markdown, not HTML.
+## Art direction
+- Keep the CURRENT stylized look, beefed up: clean low-poly, soft gradient skies, chunky stylized pines, power poles and lines, warm sunsets, readable colours.
+- Reference images (`docs/refs/`, local only, never committed) are for style and shape only.
+- All assets are original: no copied characters, buildings, signs, logos, brand badges or names.
+
+## Hardware target
+- Ryzen 5 2600X, RX 590 8 GB, 32 GB RAM, Windows 11, 1080p. **60 fps at the High preset.**
+
+## Working rules (every ticket)
+- One ticket at a time, in the order of `docs/ROADMAP.md`. Write the ticket into `docs/tickets/` first: goal, every sub-item, acceptance criteria, test plan.
+- Before coding, read the relevant code and scenes; state root cause and plan.
+- Verify IN GAME, not just headless: screenshots per sub-item; noon, sunset and night where lighting matters; Godot profiler and Monitors for performance.
+- End each ticket with a checklist of EVERY sub-item: Done (proof), Tested, or Skipped (reason). Never summarise as "bug fixes".
+- Commit per ticket, update `docs/architecture.md` (manual and journal), report, move on. Stop only at a STOP gate.
+- After each ticket, start one REVIEWER subagent and wait for it (never in parallel). Give it only this file (art direction, rules, performance target), the ticket and the diff. It hunts bugs, edge cases, performance issues and claims the code does not back up, and rates each High, Med or Low.
+- Then a BREAK-IT playtest scoped to the ticket: spam clicks, window resize, Esc mid-action, walking into corners and geometry, overlapping placements, save and load mid-change, max settings; for vehicles: ramming, flipping, exiting at speed. Screenshot anything found.
+- Fix High and Med, log Low in `docs/bugs.md`. At most 2 review and fix rounds per ticket.
+- State lives in the repo docs, not in chat.
+- Nothing rushed; polished over fast. Exact Godot class and property names; no unneeded systems.
 
 ## Where things are
-- `docs/spec.md` — the game design. Source of truth for *what* to build.
-- `docs/backlog.md` — the kanban board (one line per ticket) and the workflow.
-- `docs/tickets/` — one file per epic with the full tickets. Open only the epic you need.
-- `docs/spec.md` section 10 lists every decision Joseph made, with dates.
-- `docs/architecture.md` — the manual. How the code fits together and how to change it by hand.
-- `docs/references/` — reference images and `credits.md` for any outside assets.
+- `docs/ROADMAP.md`: the current plan and its status. It replaces the old board for new work.
+- `docs/tickets/`: one file per ticket (`T1a-...md`); `E*.md` are the earlier epics.
+- `docs/bugs.md`: bug log. Claude moves bugs up to Review; only Joseph moves them to Done.
+- `docs/architecture.md`: the manual and ticket journal, written in plain language for Joseph.
+- `docs/spec.md`: the original design and Joseph's decisions. Where it disagrees with the roadmap, the roadmap wins.
+- `docs/backlog.md`: the earlier board.
 
-## How to work
-1. Take the top ticket in **To do** (or the one Joseph names). Move its line to **Doing**.
-2. Read the ticket in its epic file, and only the code files it needs (use `docs/architecture.md` to find them).
-3. Build it. Meet every acceptance criterion.
-4. Update `docs/architecture.md`: the system sections, signal map and tunable values, plus a new **Ticket journal** entry (section 8) written in plain language for Joseph: what you did, why, how it works, files, how to test, how to change it by hand. Fill in the ticket's Notes with a short version.
-5. Move the line to **Review**.
-6. Commit automatically when it makes sense (Joseph's rule, 2026-12-17; no approval needed): commit everything for the ticket (code, scenes, assets, the architecture.md journal entry, the board and ticket files) in one commit whose message starts with `[ID]`, push to the repo, then move it to **Done** (a second small commit for the board is fine). Only Joseph moves a ticket to **Done**. Stage only the files you changed, never `git add -A`. The repo history is the record of progress.
-- If a ticket is too big, propose a split and wait for Joseph's OK before building.
-
-**One chat per ticket group.** The groups are the epics (E0 to E8). When Joseph approves the last ticket of an epic and calls for the next ticket, commit and push as usual, make sure the board and journal are fully up to date, then ask the coordinator for a new chat for the next epic instead of starting it in the old one.
-
-One ticket at a time. No parallel agents (saves credits). Coding uses Sonnet; design and brainstorming use Opus.
+## Environment
+- Repo: `C:\Users\josep\interior-design-game` (public on GitHub). Never create a new Godot project.
+- Godot: `D:\GODOT\Godot_v4.8-stable_win64.exe`.
+- Blender 5.3: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`, headless. Claude makes all 3D models here.
+- Joseph often has the editor or game open. Test runs use a throwaway user folder (`APPDATA` override) and never touch his saves or settings. An editor left open can save stale scripts over newer ones: check `git status` first and ask him to reload.
 
 ## Code rules
-- Very organized code: one responsibility per script, clear names, no dead code.
+- One responsibility per script, clear names, no dead code. Static typing. A short comment at the top of each script.
 - Folders: `scenes/`, `scripts/`, `data/`, `assets/`, `docs/`.
-- Data (`HouseData`) is separate from visuals (`HouseView`). Every edit goes through a command so undo/redo works.
-- Tunable numbers (sizes, speeds, prices, animation times) live in `data/` resources or exported vars, never hard-coded in logic.
-- Use signals to talk between systems; avoid reaching into other nodes' children.
-- Static typing in GDScript. Short comment at the top of each script saying what it is for.
-- Performance target: 60 fps at 1080p on an RX 590 (Medium graphics).
-
-## Don't
-- Don't finish a ticket that adds or changes UI (including the side panel) unless the shortcuts panel (ticket 301, F1) is still reachable and lists every current shortcut. Add new shortcuts to it in the same ticket.
-- Don't change `docs/spec.md` without asking Joseph.
-- Don't add features that aren't on a ticket. Suggest a new ticket instead.
-- Models are made by Claude in Blender (see ticket 600 and `assets/blender/`). Don't add outside art, models, textures or sounds without Joseph approving the source and license.
+- Data (`HouseData`) is separate from visuals (`HouseView`). Every build edit goes through a command so undo and redo work.
+- Tunable numbers live in `data/` resources or exported vars.
+- Signals between systems; no reaching into other nodes' children.
+- The F1 shortcuts panel lists every current shortcut.
+- No outside art, models, textures, sounds or fonts without a licence that allows it, recorded in `docs/references/credits.md`.
+- Stage only the files you changed; never `git add -A`. Push after each commit.
