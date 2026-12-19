@@ -50,8 +50,6 @@ var _look: HouseLook
 var _boxes: Array[Array] = []
 var _solids: Array[Array] = [[], []]
 var _ramps: Array[Ramp] = []
-# Low decks that lift the walker: [story, centre, radius, height].
-var _decks: Array[Array] = []
 # How far the walker may go out of doors, and what stands out there.
 var _outside := Rect2()
 var _yard: Array[Box] = []
@@ -69,7 +67,6 @@ func rebuild() -> void:
 	_boxes.clear()
 	_solids.clear()
 	_ramps.clear()
-	_decks.clear()
 	_outside = Rect2(-HouseSpace.half_lot, HouseSpace.half_lot * 2.0).grow(-0.3)
 	for floor_index in HouseData.MAX_FLOORS:
 		_boxes.append([])
@@ -137,14 +134,6 @@ func solid_story(position: Vector2, floor_index: int, ramp: Ramp) -> int:
 	if on == null:
 		return spot["floor"]
 	return on.low + (1 if _progress(on, position) > 0.5 else 0)
-
-
-## The feet height here, up on a deck such as the gazebo's if the spot is on one.
-func raised(position: Vector2, floor_index: int, height: float) -> float:
-	for deck in _decks:
-		if deck[0] == floor_index and position.distance_to(deck[1]) < deck[2]:
-			return height + deck[3]
-	return height
 
 
 ## Lets the walker out as far as the road and its pavements.
@@ -314,9 +303,6 @@ func _add_furniture(floor_index: int) -> void:
 				or object.parent_id != 0 or item.flat or item.stairs \
 				or item.category == "Plants" or SOFT.has(item.id):
 			continue
-		if item.id == &"gazebo":
-			_add_gazebo(floor_index, object)
-			continue
 		if String(item.id).contains("tree"):
 			var trunk := Box.new()
 			trunk.centre = object.position
@@ -331,36 +317,57 @@ func _add_furniture(floor_index: int) -> void:
 		var feet := _house.floor_top(floor_index)
 		if floor_index == 0 and not _data.get_floor(0).tiles.has(HouseSpace.cell_at(object.position)):
 			feet = 0.0
-		solid.base = feet + object.height
+		solid.base = feet + object.height \
+				+ WalkShapes.deck_under(_data.get_floor(floor_index).objects, object)
 		solid.reach = Vector2(item.size.x, item.size.z).length() / 2.0 + 0.2
 		_solids[floor_index].append(solid)
 
 
-## The highest thing under a circle that is no higher than `limit`, or `ground` if there is none.
+## The highest thing under a circle that can be stood on and is no higher than `limit`, or `ground`
+## if there is none.
 func support(position: Vector2, radius: float, floor_index: int, limit: float,
 		ground: float) -> float:
 	var best := ground
 	for solid: Solid in _solids[floor_index]:
-		for top in _tops(solid, position, radius):
-			if top <= limit and top > best:
-				best = top
+		for square in _squares(solid, position, radius):
+			var filled := solid.field.slices[square]
+			# Only where something ends is there a top to stand on.
+			var ends := filled & ~(filled >> 1)
+			var reach := floori((limit - solid.base) / WalkShapes.CELL)
+			if reach < 0:
+				continue
+			ends &= WalkShapes.span(0, mini(reach, WalkShapes.SLICES - 1))
+			if ends == 0:
+				continue
+			var highest := WalkShapes.SLICES - 1
+			while ends & (1 << highest) == 0:
+				highest -= 1
+			var top := solid.field.heights[square]
+			if highest != WalkShapes.slice(top):
+				top = (highest + 1) * WalkShapes.CELL
+			if solid.base + top <= limit and solid.base + top > best:
+				best = solid.base + top
 	return best
 
 
-## How many squares under a circle stick up past `limit`. A walker may not move to where there
-## are more than where they stand, so they can always get out of one.
-func in_the_way(position: Vector2, radius: float, floor_index: int, limit: float) -> int:
+## How many squares under a circle are filled somewhere between `limit` and `head`. A walker may not
+## move to where there are more than where they stand, so they can always get out of one.
+func in_the_way(position: Vector2, radius: float, floor_index: int, limit: float,
+		head: float) -> int:
 	var count := 0
 	for solid: Solid in _solids[floor_index]:
-		for top in _tops(solid, position, radius):
-			if top > limit:
+		var from := maxi(0, ceili((limit - solid.base) / WalkShapes.CELL))
+		var to := mini(WalkShapes.SLICES - 1, floori((head - solid.base) / WalkShapes.CELL))
+		var body := WalkShapes.span(from, to)
+		for square in _squares(solid, position, radius):
+			if solid.field.slices[square] & body != 0:
 				count += 1
 	return count
 
 
-# The heights of a model's squares that a circle on the ground covers.
-func _tops(solid: Solid, position: Vector2, radius: float) -> PackedFloat32Array:
-	var found := PackedFloat32Array()
+# The model's squares that a circle on the ground covers.
+func _squares(solid: Solid, position: Vector2, radius: float) -> PackedInt32Array:
+	var found := PackedInt32Array()
 	var away := position - solid.centre
 	if away.length() > solid.reach + radius:
 		return found
@@ -372,35 +379,10 @@ func _tops(solid: Solid, position: Vector2, radius: float) -> PackedFloat32Array
 	var cells := radius / WalkShapes.CELL
 	for x in range(maxi(0, floori(middle.x - cells)), mini(field.wide, ceili(middle.x + cells))):
 		for y in range(maxi(0, floori(middle.y - cells)), mini(field.deep, ceili(middle.y + cells))):
-			var height := field.heights[y * field.wide + x]
-			if height > 0.0 and Vector2(x + 0.5, y + 0.5).distance_to(middle) <= cells:
-				found.append(solid.base + height)
+			var square := y * field.wide + x
+			if field.slices[square] != 0 and Vector2(x + 0.5, y + 0.5).distance_to(middle) <= cells:
+				found.append(square)
 	return found
-
-
-# Open inside: only the rails and posts round the edge are solid, with a way in on one side.
-# The numbers follow gazebo() in assets/blender/set_outdoor.py.
-func _add_gazebo(floor_index: int, object: PlacedObject, size := 1.0) -> void:
-	var turn := deg_to_rad(-object.rotation)
-	var points: Array[Vector2] = []
-	for i in 8:
-		var angle := i * TAU / 8.0
-		points.append(object.position + Vector2(cos(angle), -sin(angle)).rotated(turn) * 1.4 * size)
-	for i in 8:
-		var a := points[i]
-		var b := points[(i + 1) % 8]
-		var post := Box.new()
-		post.centre = a
-		post.half = Vector2.ONE * 0.06
-		_boxes[floor_index].append(post)
-		if i == 5:
-			continue
-		var rail := Box.new()
-		rail.centre = (a + b) / 2.0
-		rail.half = Vector2(a.distance_to(b) / 2.0, 0.04)
-		rail.turn = (b - a).angle()
-		_boxes[floor_index].append(rail)
-	_decks.append([floor_index, object.position, 1.3 * size, 0.14 * size])
 
 
 # Upstairs a stairwell has a railing on every side but the one you step off on. Downstairs the

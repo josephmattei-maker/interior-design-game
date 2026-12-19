@@ -303,6 +303,12 @@ Entry template:
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
 
+### [Extra] Things block only where they really are: 2026-12-18
+- `WalkShapes` now keeps which heights of each square of a model are filled, not just its tallest point. You walk under a pergola and between its posts, a table stops you unless you crouch under it, and things can be placed in each other's gaps (`WalkShapes.clash`).
+- Things placed in a gazebo stand on its deck. Clicking through a gap in a pergola reaches what is behind it.
+- Each model is measured the first time it is needed, which takes about 60 ms on average, twice as long as before.
+- **How to test it:** walk through a pergola and into a gazebo through its opening, then put a lawn chair inside each.
+
 ### [Extra] Two wall delete tools: 2026-12-18
 - **Delete full wall** takes every straight wall you click or drag across. **Delete wall piece** takes only the small pieces themselves (`WallTool.fine`).
 - **How to test it:** Structure, then Walls, and try both on a room.

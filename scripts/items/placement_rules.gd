@@ -78,8 +78,9 @@ static func floor_fits(data: HouseData, floor_index: int, object: PlacedObject,
 		var other_item := Catalog.get_item(other.item_id)
 		if other_item.flat or other_item.placement_type != ItemDef.PlacementType.FLOOR:
 			continue
+		# Footprints may overlap where the shapes themselves leave room, as under a pergola.
 		if overlap(shape, corners(other.position, half_size(other_item) - Vector2.ONE * SLACK,
-				other.rotation)):
+				other.rotation)) and WalkShapes.clash(item, object, other_item, other):
 			return false
 	return true
 

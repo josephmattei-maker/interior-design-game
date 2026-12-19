@@ -62,6 +62,8 @@ func transform_of(object: PlacedObject, floor_index: int) -> Transform3D:
 	if item.placement_type == ItemDef.PlacementType.CEILING:
 		at.y = house.floor_top(floor_index) + house.wall_height(floor_index) - house.look.cap_height \
 				- item.size.y
+	elif object.side == 0:
+		at.y += WalkShapes.deck_under(data.get_floor(floor_index).objects, object)
 	return Transform3D(Basis(Vector3.UP, deg_to_rad(object.rotation)), at)
 
 
@@ -77,14 +79,34 @@ func pick(floor_index: int, origin: Vector3, direction: Vector3) -> int:
 		var start := into * origin
 		var size := item.size.max(Vector3(0.12, 0.05, 0.12))
 		var box := AABB(Vector3(-size.x / 2.0, 0.0, -size.z / 2.0), size)
-		var hit: Variant = box.intersects_ray(start, into.basis * direction)
+		var along := into.basis * direction
+		var hit: Variant = box.intersects_ray(start, along)
 		if hit == null:
 			continue
+		# A pergola or a table is mostly air, so the ray has to meet the thing itself.
+		if item.placement_type == ItemDef.PlacementType.FLOOR and not item.stairs and not item.flat:
+			hit = _meets(item, object, box.grow(0.05), start, along)
+			if hit == null:
+				continue
 		var distance := start.distance_to(hit) + (100.0 if item.flat else 0.0)
 		if distance < best_distance:
 			best = object.id
 			best_distance = distance
 	return best
+
+
+# Where a ray, in model space, first enters a filled part of the model, or null.
+func _meets(item: ItemDef, object: PlacedObject, box: AABB, start: Vector3,
+		along: Vector3) -> Variant:
+	var field := WalkShapes.of(item)
+	var point: Vector3 = start if box.has_point(start) else box.intersects_ray(start, along)
+	var step := along.normalized() * WalkShapes.CELL / 2.0
+	while box.has_point(point + step):
+		point += step
+		var x := -point.x if object.mirrored else point.x
+		if point.y >= 0.0 and field.at(Vector2(x, point.z)) & (1 << WalkShapes.slice(point.y)) != 0:
+			return point
+	return null
 
 
 ## The colour an object has before it is dyed, for the eyedropper.
@@ -150,6 +172,10 @@ func _on_objects_changed(floor_index: int, ids: Array[int]) -> void:
 		else:
 			_add(object, floor_index, target, delay)
 			delay += ripple_seconds
+	# A deck that came, went or moved lifts or drops whatever stands where it is.
+	for id: int in objects:
+		if _nodes.has(id) and not ids.has(id):
+			_nodes[id].position.y = transform_of(objects[id], floor_index).origin.y
 	_update_flips(floor_index)
 	_update_visibility()
 

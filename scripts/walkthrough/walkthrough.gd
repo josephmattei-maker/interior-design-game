@@ -343,14 +343,16 @@ func _move(step: Vector2) -> void:
 	var feet := _ground + _lift
 	var limit := feet + (step_height if _lift == 0.0 else air_step_height) * _size
 	var body := radius * _size * 0.8
-	var already := _world.in_the_way(_position, body, level, limit)
-	if _world.in_the_way(target, body, level, limit) > already:
+	# The top of your head, so a table or a low beam stops you unless you crouch under it.
+	var head := feet + (lerpf(eye_height, crouch_height, _crouch) + 0.1) * _size
+	var already := _world.in_the_way(_position, body, level, limit, head)
+	if _world.in_the_way(target, body, level, limit, head) > already:
 		var along_x := Vector2(target.x, _position.y)
 		var along_y := Vector2(_position.x, target.y)
-		if _world.in_the_way(along_x, body, level, limit) <= already:
+		if _world.in_the_way(along_x, body, level, limit, head) <= already:
 			target = along_x
 			_velocity.y = 0.0
-		elif _world.in_the_way(along_y, body, level, limit) <= already:
+		elif _world.in_the_way(along_y, body, level, limit, head) <= already:
 			target = along_y
 			_velocity.x = 0.0
 		else:
@@ -368,7 +370,7 @@ func _move(step: Vector2) -> void:
 	_position = target
 	_floor = story
 	_ramp = ramp
-	var ground := _world.raised(_position, story, spot["y"])
+	var ground: float = spot["y"]
 	if ramp == null:
 		ground = _world.support(_position, body, story, limit, ground)
 		# Off an edge you fall from where you were; up onto a thing the view follows smoothly.
