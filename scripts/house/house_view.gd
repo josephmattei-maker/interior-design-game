@@ -319,8 +319,12 @@ func _update_walls() -> void:
 			# The story underfoot is cut down so it does not get in the way.
 			if floor_index < shown_floor and not _rules.exterior:
 				height = minf(height, look.low_wall_height)
+			# A wall carried on by one upstairs has no cap, so the two faces run into each other.
+			var stacked := floor_index + 1 < HouseData.MAX_FLOORS and is_floor_shown(floor_index + 1) \
+					and data.get_floor(floor_index + 1).walls.has(edge) \
+					and height >= _full_height(wall.kind, floor_index)
 			styles[edge] = [wall.kind, height, _floor_sides(floor_index, edge), wall.style_low,
-					wall.style_high, holes.get(edge, [])]
+					wall.style_high, holes.get(edge, []), stacked]
 			_heights[Vector4i(edge.x, edge.y, edge.z, floor_index)] = height
 		var post_heights: Dictionary[Vector2i, float] = {}
 		var boundary_posts: Dictionary[Vector2i, StringName] = {}
@@ -358,11 +362,12 @@ func _update_walls() -> void:
 			var kind: StringName = boundary_posts[corner]
 			var faces := {} if not kind.is_empty() \
 					else _post_faces(floor_index, corner, outside_corners.has(corner))
-			var key := str(floor_index, corner, post_heights[corner], faces, kind)
+			var cap: float = 0.0 if _carried_on(floor_index, corner) else look.cap_height
+			var key := str(floor_index, corner, post_heights[corner], faces, kind, cap)
 			if _posts.has(key):
 				posts[key] = _posts[key]
 			elif kind.is_empty():
-				posts[key] = _build_post(floor_index, corner, post_heights[corner], faces)
+				posts[key] = _build_post(floor_index, corner, post_heights[corner], faces, cap)
 			else:
 				posts[key] = _build_boundary_post(floor_index, corner, kind)
 	for key in _runs:
@@ -399,7 +404,9 @@ func _is_joint(walls: Dictionary, corner: Vector2i, axis: int) -> bool:
 
 func _full_height(kind: StringName, floor_index: int) -> float:
 	var item := Catalog.get_item(kind) as WallItemDef
-	return wall_height(floor_index) if item == null or item.height <= 0.0 else item.height
+	# A full wall runs from under its own floor to under the floor above, so stories meet.
+	return wall_height(floor_index) + look.floor_thickness if item == null or item.height <= 0.0 \
+			else item.height
 
 
 func _run_box(floor_index: int, edge: Vector3i, length: int, height: float) -> AABB:
@@ -412,7 +419,7 @@ func _run_box(floor_index: int, edge: Vector3i, length: int, height: float) -> A
 
 
 ## A wall cut off at the shown height. Whatever is above the cut is simply not built.
-## style is [kind, height, floor sides, style low, style high, hole].
+## style is [kind, height, floor sides, style low, style high, hole, stacked].
 func _build_run(floor_index: int, edge: Vector3i, length: int, style: Array,
 		joints: Array[bool]) -> Node3D:
 	var item := Catalog.get_item(style[0]) as WallItemDef
@@ -421,8 +428,9 @@ func _build_run(floor_index: int, edge: Vector3i, length: int, style: Array,
 	# A run stops short of a post, and runs straight on where the wall just changes its look.
 	var from := look.wall_thickness / 2.0 if joints[0] else 0.0
 	var to := long - (look.wall_thickness / 2.0 if joints[1] else 0.0)
-	var full := _full_height(style[0], floor_index) - look.cap_height
-	var top: float = style[1] - look.cap_height
+	var cap: float = 0.0 if style[6] else look.cap_height
+	var full := _full_height(style[0], floor_index) - cap
+	var top: float = style[1] - cap
 	# Each part is [left, right, bottom, top] along the wall.
 	var parts: Array[Array] = [[from, to, 0.0, full]]
 	var hole: Array = style[5]
@@ -446,8 +454,8 @@ func _build_run(floor_index: int, edge: Vector3i, length: int, style: Array,
 		var right: float = part[1] - long / 2.0
 		var part_top := minf(part[3], top)
 		_add_box(node, left, right, part[2], part_top, _plain_material(color))
-		if part[3] >= top:
-			_add_box(node, left, right, part_top, part_top + look.cap_height,
+		if part[3] >= top and cap > 0.0:
+			_add_box(node, left, right, part_top, part_top + cap,
 					_plain_material(_cap_color()))
 		if color.a >= 1.0:
 			_add_faces(node, [left, right, part[2], part_top], edge.z, style)
@@ -637,13 +645,25 @@ func _paint_beside(story: FloorData, corner: Vector2i, direction: Vector2) -> St
 	return &""
 
 
-func _build_post(floor_index: int, corner: Vector2i, height: float, faces: Dictionary) -> Node3D:
+# True if a wall upstairs stands on this corner, so the post below shows no cap.
+func _carried_on(floor_index: int, corner: Vector2i) -> bool:
+	if floor_index + 1 >= HouseData.MAX_FLOORS or not is_floor_shown(floor_index + 1):
+		return false
+	var walls := data.get_floor(floor_index + 1).walls
+	return [Vector3i(corner.x, corner.y, WallEdge.Axis.X), Vector3i(corner.x - 1, corner.y, WallEdge.Axis.X),
+			Vector3i(corner.x, corner.y, WallEdge.Axis.Z), Vector3i(corner.x, corner.y - 1, WallEdge.Axis.Z)
+			].any(func(edge: Vector3i) -> bool: return walls.has(edge))
+
+
+func _build_post(floor_index: int, corner: Vector2i, height: float, faces: Dictionary,
+		cap: float) -> Node3D:
 	var node := Node3D.new()
 	node.position = _corner_position(corner, floor_index)
 	_layers[floor_index].add_child(node)
 	var half := look.wall_thickness / 2.0
-	_add_box(node, -half, half, 0.0, height - look.cap_height, _plain_material(look.wall_color))
-	_add_box(node, -half, half, height - look.cap_height, height, _plain_material(_cap_color()))
+	_add_box(node, -half, half, 0.0, height - cap, _plain_material(look.wall_color))
+	if cap > 0.0:
+		_add_box(node, -half, half, height - cap, height, _plain_material(_cap_color()))
 	for direction: Vector2 in faces:
 		var painted: StringName = faces[direction][0]
 		var turn := 0.0 if direction.x == 0.0 else PI / 2.0
@@ -654,7 +674,7 @@ func _build_post(floor_index: int, corner: Vector2i, height: float, faces: Dicti
 			# Siding wraps a little further, to close the outside corner.
 			var wide := look.wall_thickness \
 					+ (look.skin_thickness * 2.0 if painted == &"siding" else 0.0)
-			_add_post_skin(node, wide, height - look.cap_height, material, at, turn)
+			_add_post_skin(node, wide, height - cap, material, at, turn)
 		if faces[direction][1]:
 			_add_post_skin(node, look.wall_thickness, minf(look.baseboard_height, height),
 					_plain_material(look.baseboard_color),

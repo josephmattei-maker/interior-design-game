@@ -1,6 +1,5 @@
-# A plain ceiling under the roof, so walking inside does not show the underside of the roof tiles.
-# Only rooms with nothing above them get one: a second story already is the ceiling below it, and
-# porches and stairwells stay open.
+# A plain ceiling over every room, so walking inside shows neither the underside of the roof tiles
+# nor that of the floor upstairs. Porches and stairwells stay open.
 class_name WalkCeiling
 extends MultiMeshInstance3D
 
@@ -13,12 +12,10 @@ func build(data: HouseData, house: HouseView) -> void:
 	var places: Array[Vector3] = []
 	for floor_index in HouseData.MAX_FLOORS:
 		var tiles := data.get_floor(floor_index).tiles
-		# Cells with something above them: a room on the next story, or a stairwell.
+		# A stairwell above leaves the cell open.
 		var above: Dictionary[Vector2i, bool] = {}
 		if floor_index + 1 < HouseData.MAX_FLOORS:
-			for cell: Vector2i in data.get_floor(floor_index + 1).tiles:
-				above[cell] = true
-			above.merge(Stairs.holes(data, floor_index + 1))
+			above = Stairs.holes(data, floor_index + 1)
 		var top := house.floor_top(floor_index) + house.wall_height(floor_index)
 		for cell: Vector2i in tiles:
 			if tiles[cell].open or above.has(cell):

@@ -303,6 +303,11 @@ Entry template:
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
 
+### [Extra] Stories join up: 2026-12-18
+- Full walls are now one floor thickness taller, so a story upstairs sits on them with no gap and no cap line between.
+- The roof of a single-story part no longer dips into the room where it meets the second story, or runs through a balcony floor, and walking shows a plain ceiling under every upstairs floor.
+- **How to test it:** build upstairs over only part of the house, look from outside, then walk in and look up.
+
 ### [Extra] No invisible block at the top of stairs: 2026-12-18
 - While on the stairs the walker bumped into the walls of the story below, so a downstairs wall under the landing stopped you. The upper half of a staircase now uses the upper story's walls (`WalkWorld.solid_story`).
 - **How to test it:** put a wall downstairs just past where the stairs land, then walk up.

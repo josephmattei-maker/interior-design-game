@@ -108,19 +108,23 @@ func _add_story(tool: SurfaceTool, floor_index: int) -> bool:
 	var cells: Dictionary[Vector2i, bool] = {}
 	var top := floor_index + 1 == HouseData.MAX_FLOORS
 	for tile: Vector2i in data.get_floor(floor_index).tiles:
-		if not data.indoor(floor_index, tile) or (not top and data.indoor(floor_index + 1, tile)):
+		# A porch or balcony upstairs covers the room below as much as a room does.
+		if not data.indoor(floor_index, tile) \
+				or (not top and data.get_floor(floor_index + 1).tiles.has(tile)):
 			continue
 		for x in range(-reach, reach + 1):
 			for y in range(-reach, reach + 1):
 				# A lower roof stops at the walls of the story above.
 				var cell := tile + Vector2i(x, y)
-				if top or not data.indoor(floor_index + 1, cell):
+				if top or not data.get_floor(floor_index + 1).tiles.has(cell):
 					cells[cell] = true
 	if cells.is_empty():
 		return false
 	var profile := RoofProfile.new(cells, lot.cell_size, shape, reach)
 	profile.height_scale = float(data.roof[3]) / 100.0
-	var eaves := house.floor_top(floor_index) + house.wall_height(floor_index) + look.cap_height
+	# Just over the top of the walls.
+	var wall_top := house.floor_top(floor_index) + house.wall_height(floor_index)
+	var eaves := wall_top + 0.01
 	eaves += 0.04 if shape == &"flat" else -profile.drop()
 	var half := lot.size_m() / 2.0
 	for cell in cells:
@@ -129,6 +133,9 @@ func _add_story(tool: SurfaceTool, floor_index: int) -> bool:
 			var corner := cell + step
 			var at := Vector2(corner) * lot.cell_size - half
 			var height := eaves + profile.rise(corner)
+			# Over a room the roof never dips into it, as it would where it meets a story above.
+			if _over_room(floor_index, corner):
+				height = maxf(height, wall_top + 0.01)
 			corners.append(Vector3(at.x, height, at.y))
 			_tops[corner] = maxf(_tops.get(corner, 0.0), height)
 		# Split along the level diagonal, so the hips come out as straight lines.
@@ -136,7 +143,15 @@ func _add_story(tool: SurfaceTool, floor_index: int) -> bool:
 				else [0, 1, 3, 1, 2, 3]
 		for i in range(0, 6, 3):
 			_triangle(tool, corners[order[i]], corners[order[i + 1]], corners[order[i + 2]])
-	_close_edges(tool, profile, eaves, shape == &"flat")
+	_close_edges(tool, profile, floor_index, eaves, shape == &"flat")
+	return true
+
+
+# True if a grid corner has a room of this story on every side.
+func _over_room(floor_index: int, corner: Vector2i) -> bool:
+	for step in CORNERS:
+		if not data.indoor(floor_index, corner - step):
+			return false
 	return true
 
 
@@ -154,11 +169,16 @@ func _quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) ->
 
 ## Boards along every open side of the roof: a fascia under a low edge, the closed triangle of
 ## a gable end, and the rim around a flat roof.
-func _close_edges(tool: SurfaceTool, profile: RoofProfile, eaves: float, rimmed: bool) -> void:
+func _close_edges(tool: SurfaceTool, profile: RoofProfile, floor_index: int, eaves: float,
+		rimmed: bool) -> void:
 	var half := lot.size_m() / 2.0
 	for cell in profile.cells:
 		for side in RoofProfile.SIDES:
 			if profile.cells.has(cell + side):
+				continue
+			# Against the story above there is its wall, and a board would hang into the room below.
+			if floor_index + 1 < HouseData.MAX_FLOORS \
+					and data.get_floor(floor_index + 1).tiles.has(cell + side):
 				continue
 			# The two corners of this cell side, found by which way it faces.
 			var from := cell + (Vector2i(1, 0) if side.x > 0 else Vector2i(0, 1) if side.y > 0 else Vector2i.ZERO)
