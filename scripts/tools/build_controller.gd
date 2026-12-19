@@ -134,9 +134,10 @@ func start_sampling() -> void:
 	colour.sampling = true
 
 
-func choose_eraser() -> void:
+func choose_eraser(fine := false) -> void:
 	var tool := WallTool.new()
 	tool.eraser = true
+	tool.fine = fine
 	use_tool(tool)
 
 

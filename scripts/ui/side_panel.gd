@@ -417,7 +417,8 @@ func _fill() -> void:
 	_add_batch()
 	_scroll.scroll_vertical = 0
 	if _category == "Walls" and wanted.is_empty():
-		_add_tile(null, "Erase walls", _icon(ERASER_ICON))
+		_add_tile(null, "Delete full wall", _icon(ERASER_ICON))
+		_add_tile(null, "Delete wall piece", _icon(ERASER_ICON), &"eraser_fine")
 	_title.text = _category if colours else "%s  ·  %d" % [
 			_category if wanted.is_empty() else "Search results", _tiles.size() + _waiting.size()]
 	_offer_example()
@@ -487,8 +488,10 @@ func _room_order(item: ItemDef) -> int:
 	return 100000 if item.footprint == Vector2i.ZERO else item.footprint.x * item.footprint.y
 
 
-func _add_tile(item: ItemDef, title: String, picture: Control) -> void:
+# A tile without an item is an eraser, told apart by `eraser`.
+func _add_tile(item: ItemDef, title: String, picture: Control, eraser := &"eraser") -> void:
 	var tile := ItemTile.new()
+	tile.set_meta(&"eraser", eraser)
 	tile.lift = hover_lift
 	tile.grow = hover_scale
 	tile.hover_seconds = hover_seconds
@@ -528,7 +531,7 @@ func _icon(texture: Texture2D) -> Control:
 
 
 func _key_of(tile: ItemTile) -> StringName:
-	return &"eraser" if tile.item == null else tile.item.id
+	return tile.get_meta(&"eraser") if tile.item == null else tile.item.id
 
 
 ## Clicking the selected tile again puts its tool away.
@@ -542,7 +545,7 @@ func _choose(tile: ItemTile) -> void:
 		return
 	_select(_key_of(tile))
 	if tile.item == null:
-		controller.choose_eraser()
+		controller.choose_eraser(_selected == &"eraser_fine")
 	else:
 		controller.choose(tile.item)
 

@@ -303,6 +303,10 @@ Entry template:
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
 
+### [Extra] Two wall delete tools: 2026-12-18
+- **Delete full wall** takes every straight wall you click or drag across. **Delete wall piece** takes only the small pieces themselves (`WallTool.fine`).
+- **How to test it:** Structure, then Walls, and try both on a room.
+
 ### [Extra] Stories join up: 2026-12-18
 - Full walls are now one floor thickness taller, so a story upstairs sits on them with no gap and no cap line between.
 - The roof of a single-story part no longer dips into the room where it meets the second story, or runs through a balcony floor, and walking shows a plain ceiling under every upstairs floor.

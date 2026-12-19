@@ -1,5 +1,5 @@
-# Draws or erases walls along the small grid. The eraser takes a whole straight wall with one
-# click, or just the stretch you drag over.
+# Draws or erases walls along the small grid. The full eraser takes whole straight walls, every
+# one you click or drag across; the fine eraser takes only the pieces themselves.
 class_name WallTool
 extends BuildTool
 
@@ -7,6 +7,8 @@ extends BuildTool
 var kind: StringName
 ## The eraser button. Holding Shift while pressing erases too.
 var eraser := false
+## With the eraser: one small piece at a time.
+var fine := false
 
 var _start := HouseView.NO_EDGE
 var _end := HouseView.NO_EDGE
@@ -79,7 +81,9 @@ func preview() -> GhostShape:
 
 func hint() -> String:
 	if eraser:
-		return "Click a wall to erase all of it, or drag to erase part.  Ctrl+Z brings it back."
+		if fine:
+			return "Click one small piece of wall, or drag along several.  Ctrl+Z brings them back."
+		return "Click a wall to erase all of it, or drag across several.  Ctrl+Z brings them back."
 	return "Drag along the grid to draw a wall.  Shift erases.  Esc to stop."
 
 
@@ -95,23 +99,27 @@ func _make_preview(erasing: bool) -> GhostShape:
 	return shape
 
 
-## The edges the tool is on: from start to end, or for an untouched eraser the whole straight wall.
+## The edges the tool is on: from start to end, or for the full eraser every straight wall that
+## stretch touches.
 func _run(erasing: bool) -> Array[Vector3i]:
 	var walls := data.get_floor(floor_index).walls
 	var step := WallEdge.step(_start)
-	var first := _start
-	var last := _end
-	if erasing and _start == _end and walls.has(_start):
-		var whole := WallEdge.straight_run(walls, _start)
-		first = whole.front()
-		last = whole.back()
-	var length := (last.x - first.x) + (last.y - first.y)
+	var length := (_end.x - _start.x) + (_end.y - _start.y)
 	var run: Array[Vector3i] = []
 	for i in absi(length) + 1:
-		var edge := first + step * i * signi(length)
+		var edge := _start + step * i * signi(length)
 		if _on_lot(edge):
 			run.append(edge)
-	return run
+	if not erasing or fine:
+		return run
+	var whole: Dictionary[Vector3i, bool] = {}
+	for edge in run:
+		if walls.has(edge) and not whole.has(edge):
+			for piece in WallEdge.straight_run(walls, edge):
+				whole[piece] = true
+	var found: Array[Vector3i] = []
+	found.assign(whole.keys())
+	return found
 
 
 func _wants_to_erase() -> bool:
