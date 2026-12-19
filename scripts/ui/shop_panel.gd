@@ -57,8 +57,16 @@ func _ready() -> void:
 	done.focus_mode = Control.FOCUS_NONE
 	done.pressed.connect(UiFade.close.bind(self))
 	column.add_child(done)
-	client.wallet_changed.connect(func(_money: int) -> void: _fill())
-	client.xp_gained.connect(func(_amount: int, _level: int, _up: bool) -> void: _fill())
+	# A closed shop is filled when it opens, so money changes cost nothing until then.
+	client.wallet_changed.connect(func(_money: int) -> void:
+			if visible:
+				_fill())
+	client.stock_changed.connect(func() -> void:
+			if visible:
+				_fill())
+	client.xp_gained.connect(func(_amount: int, _level: int, _up: bool) -> void:
+			if visible:
+				_fill())
 
 
 func _unhandled_input(event: InputEvent) -> void:

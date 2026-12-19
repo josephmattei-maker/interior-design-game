@@ -47,8 +47,13 @@ static func height(x: float, z: float) -> float:
 	return ground * (1.0 - flat)
 
 
-## The height at many spots at once, worked out on every core.
-static func heights(spots: PackedVector2Array) -> PackedFloat32Array:
+## The height at many spots at once, worked out on every core unless `parallel` is off.
+static func heights(spots: PackedVector2Array, parallel := true) -> PackedFloat32Array:
+	if not parallel:
+		var one_by_one := PackedFloat32Array()
+		for spot in spots:
+			one_by_one.append(height(spot.x, spot.y))
+		return one_by_one
 	var batches := []
 	batches.resize(ceili(float(spots.size()) / BATCH))
 	var task := WorkerThreadPool.add_group_task(func(batch: int) -> void:

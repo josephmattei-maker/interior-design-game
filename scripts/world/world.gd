@@ -14,6 +14,11 @@ extends Node
 @export var neighbors: Neighbors
 @export var layout := WorldLayout.new()
 
+# Reshapes the land after a purchase, so the game keeps running meanwhile.
+var _worker: Thread
+# Land changed again while the worker was busy.
+var _again := false
+
 
 func _ready() -> void:
 	client.land_changed.connect(_on_land_changed)
@@ -25,26 +30,70 @@ func _ready() -> void:
 
 
 func _start() -> void:
-	_on_land_changed()
+	_level()
+	ground.rebuild()
+	scenery.rebuild(layout)
+	plot_trees.rebuild(layout)
+	grass.rebuild(lot, layout, _mown.bind(client.plots))
 	road.build(lot, layout)
 	_move_in()
 
 
+func _exit_tree() -> void:
+	if _worker != null and _worker.is_started():
+		_worker.wait_to_finish()
+
+
 func _on_land_changed() -> void:
+	# The worker reads the levelled land, so it is not changed under its feet.
+	if _worker != null:
+		_again = true
+		return
+	_level()
+	plot_trees.rebuild(layout)
+	# The woods stand outside the lot, so only land bought at its edge moves them.
+	var inner := Rect2i(Vector2i.ONE, lot.lot_tiles - Vector2i.ONE * 2)
+	if not client.plots.tiles().all(inner.has_point):
+		scenery.rebuild(layout)
+	# A copy of the plots, so the worker never reads them while another one is being bought.
+	var plots := Plots.new(lot)
+	plots.set_tiles(client.plots.tiles())
+	_worker = Thread.new()
+	_worker.start(_reshape.bind(_mown.bind(plots)))
+
+
+func _reshape(trim: Callable) -> void:
+	var shaped := ground.shape(false)
+	var found := grass.scatter(lot, layout, trim, false)
+	_show_land.call_deferred(shaped, found, trim)
+
+
+# The worker stays set until the grass is in, so a second purchase waits for all of it.
+func _show_land(shaped: Array, found: Dictionary, trim: Callable) -> void:
+	if _worker == null:
+		return
+	_worker.wait_to_finish()
+	ground.apply(shaped)
+	# The grass goes in a frame later, so the two do not add up to one long frame.
+	await get_tree().process_frame
+	await grass.plant(lot, layout, trim, found, true)
+	_worker = null
+	if _again:
+		_again = false
+		_on_land_changed()
+
+
+func _level() -> void:
 	var pads: Array[Rect2] = [layout.corridor(lot)]
 	for i in layout.places.size():
 		pads.append(layout.plot(lot, i))
 	Terrain.level(lot, client.plots.tiles(), pads)
-	ground.rebuild()
-	scenery.rebuild(layout)
-	plot_trees.rebuild(layout)
-	grass.rebuild(lot, layout, _mown)
 
 
 # Your own plots, and the ones you could buy, are kept as lawn.
-func _mown(x: float, z: float) -> bool:
+func _mown(x: float, z: float, plots: Plots) -> bool:
 	var tile := Vector2i(((Vector2(x, z) + lot.size_m() / 2.0) / lot.tile_size).floor())
-	return client.plots.has_tile(tile) or client.plots.can_buy(tile)
+	return plots.has_tile(tile) or plots.can_buy(tile)
 
 
 func _move_in() -> void:

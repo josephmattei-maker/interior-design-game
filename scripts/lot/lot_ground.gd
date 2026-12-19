@@ -27,6 +27,12 @@ func _ready() -> void:
 
 ## Shapes the ground again from the terrain.
 func rebuild() -> void:
+	apply(shape(true))
+
+
+## Works out the new ground without touching the node, so it can be done off the main thread.
+## There `parallel` is off, to leave the other cores to the game.
+func shape(parallel: bool) -> Array:
 	var lines := PackedFloat32Array()
 	var at := -reach
 	while at < reach:
@@ -47,7 +53,7 @@ func rebuild() -> void:
 			spots.append(spot + Vector2(0.5, 0.0))
 			spots.append(spot + Vector2(0.0, -0.5))
 			spots.append(spot + Vector2(0.0, 0.5))
-	var high := Terrain.heights(spots)
+	var high := Terrain.heights(spots, parallel)
 	for i in range(0, spots.size(), 5):
 		points.append(Vector3(spots[i].x, high[i], spots[i].y))
 		normals.append(Vector3(high[i + 1] - high[i + 2], 1.0, high[i + 3] - high[i + 4]).normalized())
@@ -61,6 +67,10 @@ func rebuild() -> void:
 	arrays[Mesh.ARRAY_VERTEX] = points
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_INDEX] = triangles
+	return arrays
+
+
+func apply(arrays: Array) -> void:
 	var shaped := ArrayMesh.new()
 	shaped.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mesh = shaped

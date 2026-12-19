@@ -8,6 +8,8 @@ signal changed(brief: ClientBrief, report: Dictionary)
 signal rated(brief: ClientBrief, stars: int, reaction: String, pay: int, notes: PackedStringArray)
 ## The bank balance changed.
 signal wallet_changed(money: int)
+## What is owned or unlocked changed, apart from through a job.
+signal stock_changed
 ## A job gave experience. leveled_up is true if it made a new level.
 signal xp_gained(amount: int, level: int, leveled_up: bool)
 ## A plot of land was bought, or the land was reset.
@@ -57,7 +59,7 @@ func _ready() -> void:
 	_restore_land()
 	controller.plots = plots
 	_unlock_timer.one_shot = true
-	_unlock_timer.timeout.connect(func() -> void: wallet_changed.emit(progress.money()))
+	_unlock_timer.timeout.connect(func() -> void: stock_changed.emit())
 	add_child(_unlock_timer)
 	data.room_added.connect(_queue.unbind(3))
 	data.room_removed.connect(_queue.unbind(3))
@@ -185,6 +187,7 @@ func buy(item: ItemDef) -> bool:
 	if level() < item_level(item) or not progress.buy(item, shop.cost_of(item)):
 		return false
 	wallet_changed.emit(progress.money())
+	stock_changed.emit()
 	return true
 
 
@@ -192,7 +195,7 @@ func buy(item: ItemDef) -> bool:
 func unlock_all(minutes: float) -> void:
 	progress.unlock_all(minutes)
 	_unlock_timer.start(minutes * 60.0)
-	wallet_changed.emit(progress.money())
+	stock_changed.emit()
 
 
 ## Throws away all progress and puts the lot back to free build.
@@ -203,6 +206,7 @@ func reset_account() -> void:
 	land_changed.emit()
 	_unlock_timer.stop()
 	wallet_changed.emit(progress.money())
+	stock_changed.emit()
 
 
 ## Items that must be won from a client first, with who gives each.
@@ -415,7 +419,7 @@ func gift_item() -> ItemDef:
 		return null
 	var item: ItemDef = choices.pick_random()
 	progress.give(item.id)
-	wallet_changed.emit(progress.money())
+	stock_changed.emit()
 	return item
 
 

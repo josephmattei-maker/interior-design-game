@@ -26,8 +26,12 @@ const SHADER := preload("res://assets/shaders/leaves.gdshader")
 ## Plants everything again. `trim` says which spots are kept mown; `layout` which are road or
 ## neighbours' plots.
 func rebuild(lot: LotSettings, layout: WorldLayout, trim: Callable) -> void:
-	for child in get_children():
-		child.queue_free()
+	plant(lot, layout, trim, scatter(lot, layout, trim, true))
+
+
+## Works out where every clump goes without touching the nodes, so it can be done off the main
+## thread. There `parallel` is off, to leave the other cores to the game.
+func scatter(lot: LotSettings, layout: WorldLayout, trim: Callable, parallel: bool) -> Dictionary:
 	var random := RandomNumberGenerator.new()
 	random.seed = planting_seed
 	var lawn: Array[Array] = []
@@ -45,16 +49,38 @@ func rebuild(lot: LotSettings, layout: WorldLayout, trim: Callable) -> void:
 			spots, bases, into)
 	_scatter(random, lot, layout, road, trim, far_reach, near_reach, far_density, 2.2, lawn, wild,
 			spots, bases, into)
-	var high := Terrain.heights(spots)
+	var high := Terrain.heights(spots, parallel)
 	for i in spots.size():
 		into[i].append(Transform3D(bases[i], Vector3(spots[i].x, high[i], spots[i].y)))
+	return {"random": random, "lawn": lawn, "wild": wild}
+
+
+## Swaps the old grass for what scatter() worked out. With `spread` on, one kind of clump goes in
+## each frame and the old grass stays until all of them are ready.
+func plant(lot: LotSettings, layout: WorldLayout, trim: Callable, found: Dictionary,
+		spread := false) -> void:
+	var old := get_children()
+	var fresh := Node3D.new()
+	fresh.visible = not spread
+	add_child(fresh)
+	var random: RandomNumberGenerator = found.random
+	var lawn: Array[Array] = found.lawn
+	var wild: Array[Array] = found.wild
+	var road := layout.corridor(lot).grow(-0.1)
 	var short_clump := _clump(random, 1.0, 0.3, 18, 0.028)
 	for i in lawn_colors.size():
-		_plant(short_clump, _leafy(lawn_colors[i], 0.008), lawn[i])
+		_plant(fresh, short_clump, _leafy(lawn_colors[i], 0.008), lawn[i])
+		if spread:
+			await get_tree().process_frame
 	var long_clump := _clump(random, 1.0, 0.34, 16, 0.024)
 	for i in wild_colors.size():
-		_plant(long_clump, _leafy(wild_colors[i], 0.05), wild[i])
-	_flowers(random, lot, road, trim)
+		_plant(fresh, long_clump, _leafy(wild_colors[i], 0.05), wild[i])
+		if spread:
+			await get_tree().process_frame
+	_flowers(fresh, random, lot, road, trim)
+	for child in old:
+		child.queue_free()
+	fresh.visible = true
 
 
 # One clump on every cell of a jittered grid, so no bare spots are left by chance.
@@ -87,7 +113,7 @@ func _scatter(random: RandomNumberGenerator, lot: LotSettings, layout: WorldLayo
 				into.append(wild[1 if drift > 0.7 else (2 if drift > -0.2 else 0)])
 
 
-func _flowers(random: RandomNumberGenerator, lot: LotSettings, road: Rect2,
+func _flowers(into: Node3D, random: RandomNumberGenerator, lot: LotSettings, road: Rect2,
 		trim: Callable) -> void:
 	var head := Foliage.ball(random, 0.07, 9, 0.032)
 	for color in flower_colors:
@@ -105,7 +131,7 @@ func _flowers(random: RandomNumberGenerator, lot: LotSettings, road: Rect2,
 		petals.albedo_color = color
 		petals.roughness = 0.9
 		petals.cull_mode = BaseMaterial3D.CULL_DISABLED
-		_plant(head, petals, places)
+		_plant(into, head, petals, places)
 
 
 # Blades of height 1 fanning out over a small circle; each clump is stretched to the height wanted.
@@ -135,5 +161,5 @@ func _leafy(color: Color, sway: float) -> ShaderMaterial:
 	return material
 
 
-func _plant(mesh: Mesh, material: Material, places: Array) -> void:
-	Foliage.plant(self, mesh, material, places, chunk_size, false)
+func _plant(into: Node3D, mesh: Mesh, material: Material, places: Array) -> void:
+	Foliage.plant(into, mesh, material, places, chunk_size, false)

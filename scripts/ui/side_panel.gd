@@ -46,6 +46,9 @@ var _drag_picture: Control
 var _job: ClientBrief
 
 var _search := LineEdit.new()
+# Money at or past which the list would gain something for sale, or below which it loses one.
+var _gains_at := INF
+var _loses_below := 0
 var _collections := OptionButton.new()
 var _scroll := ScrollContainer.new()
 # The collection shown: a name, "" for every one, or ORIGINALS.
@@ -161,6 +164,7 @@ func _add_header(column: VBoxContainer) -> void:
 	heading.add_child(_level)
 	_update_level()
 	client.wallet_changed.connect(_update_wallet)
+	client.stock_changed.connect(_fill)
 	client.xp_gained.connect(func(_amount: int, _now: int, _up: bool) -> void:
 			_update_level()
 			_fill())
@@ -186,7 +190,24 @@ func _update_level() -> void:
 
 func _update_wallet(money: int) -> void:
 	_wallet.text = MoneyText.of(money)
-	_fill()
+	# Building the tiles again stalls the game, so only when money changes what is listed.
+	if money >= _gains_at or money < _loses_below:
+		_fill()
+
+
+# Notes the prices at which money alone would change the list.
+func _note_prices(items: Array[ItemDef]) -> void:
+	_gains_at = INF
+	_loses_below = 0
+	var level := client.level()
+	for item in items:
+		if not client.is_for_sale(item) or level < client.item_level(item):
+			continue
+		var cost := client.unlock_cost(item)
+		if cost > client.money():
+			_gains_at = minf(_gains_at, cost)
+		else:
+			_loses_below = maxi(_loses_below, cost)
 
 
 func _on_job_changed(brief: ClientBrief, _report: Dictionary) -> void:
@@ -382,6 +403,7 @@ func _fill() -> void:
 					by_tag.append(item)
 		items.append_array(by_tag)
 	var locked := client.locked_items()
+	_note_prices(items)
 	# Locked things, and things for sale that cannot be afforded yet, stay out of the list.
 	items = items.filter(func(item: ItemDef) -> bool:
 			return not locked.has(item.id) and (not client.is_for_sale(item) or client.can_afford(item)))

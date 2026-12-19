@@ -303,6 +303,11 @@ Entry template:
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
 
+### [Extra] Buying land no longer freezes: 2026-12-18
+- Buying a plot stopped the game for about 2 s. The ground and grass are now worked out on a second thread (`world.gd`) and swapped in about 3 s later, one grass kind per frame.
+- The side panel and shop only rebuild when the purchase changes what they list.
+- **How to test it:** buy a plot and keep moving the camera.
+
 ### [Extra] Search no longer freezes the game: 2026-12-18
 - Typing in the search box hit a script error (an untyped empty list in `side_panel.gd`), which pauses a game run from the editor.
 - **How to test it:** type "sofa" in the search box.
