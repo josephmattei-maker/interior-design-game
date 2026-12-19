@@ -15,9 +15,19 @@ One master body in the style of the references, reused for every person. Faces a
 **G2 face and clothes:** painted 1024x1024 textures, hair cap and clothing shells, overlays again. STOP.
 **G3 rig:** armature, weights, glTF, Godot skeleton, idle, walk and ride, hands to handlebar, head look-at, capsule hitbox; checked in game at noon and sunset, first and third person. STOP.
 
-## G1 results (waiting for approval)
+## G1 results (approved 2026-12-19)
 - `assets/blender/make_base_body.py` builds it: 845 control faces (840 quads), no open edges, subdivision left live, seams and UVs, hair cap as its own shell.
 - Outline overlap with the turnaround sheet (`docs/refs/npc/npc_turnaround.png`): front 91%, back 91%, after five correction passes.
 - The sheet has no side view, so depth is inferred; the image empties are front and back.
 - The three game screenshots are overlaid with a fitted camera. They are different builds, with outlines traced by hand (75 to 82% overlap), for judging style only.
 - Not in the game. The bicycle still has the old rider.
+
+## Asked with the G1 approval
+Height, width and head size must be easy to change later without destroying the model.
+
+## G2 results (waiting for approval)
+- `assets/blender/make_person.py` reads the approved body and never writes it. It paints the face and plaid (numpy, as there is no PIL here), cuts shirt, trousers and shoes as thin shells, adds the hair cap and exports `assets/models/people/person.glb`.
+- Sizes are three blend shapes (height, width, head size) from one rule in `assets/blender/person_shape.py`; `scripts/people/person_shape.gd` sets them and moves joints the same way (for G3).
+- Checked in Godot: 1.55 to 1.98 m, broad, big and small head, with no gaps between parts. Matte: roughness 0.85, specular 0.1.
+- Outline overlap with the sheet, dressed: front 90%, back 92%.
+- Not in the game yet; rig, animation and the bike are G3.
