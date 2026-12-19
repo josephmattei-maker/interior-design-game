@@ -63,6 +63,16 @@ func show_time(new_index: int) -> void:
 	time_changed.emit(index, times[index])
 
 
+## The same without the easing, for loading a save.
+func set_time(new_index: int) -> void:
+	if _tween != null:
+		_tween.kill()
+	index = new_index
+	_from = times[index]
+	_blend(1.0, times[index])
+	time_changed.emit(index, times[index])
+
+
 ## The light as it is this moment, so a change can start halfway through another.
 func _now() -> TimeOfDay:
 	var now := TimeOfDay.new()

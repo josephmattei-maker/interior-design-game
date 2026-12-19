@@ -107,6 +107,27 @@ func _zoom_locked() -> bool:
 			func(panel: Node) -> bool: return (panel as CanvasItem).is_visible_in_tree())
 
 
+## Where the view is and how it is turned and zoomed, for the save file.
+func state() -> Dictionary:
+	return {"x": _target_position.x, "z": _target_position.z, "size": _target_size,
+			"yaw": _target_yaw, "pitch": _pitch}
+
+
+## Puts a saved view back at once, without gliding there.
+func restore(saved: Dictionary) -> void:
+	if not saved.has_all(["x", "z", "size", "yaw", "pitch"]):
+		return
+	_target_position = Vector3(saved.x, position.y, saved.z)
+	position = _target_position
+	_target_size = clampf(saved.size, min_size, max_size)
+	_size = _target_size
+	_pitch = clampf(saved.pitch, min_pitch_degrees, max_pitch_degrees)
+	_target_yaw = fposmod(saved.yaw, 360.0)
+	_set_yaw(_target_yaw)
+	yaw_target_changed.emit(_target_yaw)
+	_place_camera()
+
+
 ## The object F moves to. The selection system (ticket 308) sets this; null clears it.
 func set_focus_target(target: Node3D) -> void:
 	_focus_target = target

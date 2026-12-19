@@ -207,6 +207,7 @@ func reset_account() -> void:
 	_unlock_timer.stop()
 	wallet_changed.emit(progress.money())
 	stock_changed.emit()
+	get_tree().call_group(SaveGame.GROUP, &"drop_old_copy")
 
 
 ## Items that must be won from a client first, with who gives each.
@@ -249,7 +250,7 @@ func make_next_picky() -> void:
 
 ## True once a job has been handed in. A finished job is closed for good.
 func is_finished(client: ClientBrief) -> bool:
-	return _handed_in.has(client.id) or (not client.random and progress.stars(client) > 0)
+	return _handed_in.has(client.id) or progress.stars(client) > 0
 
 
 ## Starts a job on a clean lot, or picks up where it was left.
@@ -263,6 +264,22 @@ func start(client: ClientBrief) -> void:
 	_base_text = HouseFile.to_text(data)
 	brief = client
 	_evaluate()
+
+
+## Takes a job up again as it was saved, over the free build house now on the lot.
+func resume(client: ClientBrief, house_text: String) -> void:
+	_film = {}
+	leave()
+	_free_house = HouseFile.to_text(data)
+	controller.swap_house(house_text)
+	_base_text = HouseFile.to_text(data)
+	brief = client
+	_evaluate()
+
+
+## The free build house, whether it is on the lot or waiting for a job to end.
+func free_house() -> String:
+	return _free_house if brief != null else HouseFile.to_text(data)
 
 
 ## Opens the timelapse of the job that was just handed in, if there was building to replay.
@@ -312,11 +329,6 @@ func leave() -> void:
 	changed.emit(null, report)
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		keep()
-
-
 func submit() -> void:
 	if brief == null:
 		return
@@ -348,6 +360,8 @@ func submit() -> void:
 	var level_before := level()
 	progress.add_xp(earned)
 	if handed_in.random:
+		# Recorded like any other, so a save from before this cannot pay for it twice.
+		progress.record(handed_in, maxi(stars, 1))
 		progress.count_random_job()
 	else:
 		if not _film.edits.is_empty():

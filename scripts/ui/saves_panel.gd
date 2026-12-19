@@ -132,6 +132,11 @@ func save_new() -> void:
 
 
 func save() -> void:
+	# A job's house is the client's, not one of yours: only the game is saved.
+	if client.brief != null:
+		get_tree().call_group(SaveGame.GROUP, &"save")
+		told.emit("Game saved.")
+		return
 	DirAccess.make_dir_recursive_absolute(folder)
 	if current.is_empty():
 		var number := 1
@@ -161,8 +166,18 @@ func save() -> void:
 		picture.resize(picture_size.x, picture_size.y, Image.INTERPOLATE_LANCZOS)
 		picture.save_png(current.get_basename() + ".png")
 	told.emit("Saved %s." % _title(current))
+	get_tree().call_group(SaveGame.GROUP, &"save")
 	if visible:
 		_fill()
+
+
+## Keeps a house that has nowhere else to go.
+func keep_recovered(text: String) -> void:
+	DirAccess.make_dir_recursive_absolute(folder)
+	var path := folder.path_join("Recovered %d.json" % Time.get_unix_time_from_system())
+	var out := FileAccess.open(path, FileAccess.WRITE)
+	if out != null:
+		out.store_string(text)
 
 
 ## Puts a saved house on the lot. Undo brings back what was there.

@@ -20,6 +20,11 @@ Flow: To do -> Doing -> Review -> Done. Claude moves bugs up to Review. Only the
 - Priority: Low
 - Reported: T2. With walls or roof cut away, a street lamp lights the floor over the wall and its post can leave a thin shadow across it. Not the case on a walk.
 
+### [BUG-008] A job reopened after quitting has a timelapse of only the later building
+- Subsystem: Timelapse
+- Priority: Low
+- Reported: T3. The edits made before quitting are not saved.
+
 ## Doing
 
 ## Review

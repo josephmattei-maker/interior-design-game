@@ -176,6 +176,46 @@ func stop() -> void:
 	_busy = false
 
 
+## Where you are and where you look, for the save file. Empty when not walking.
+func state() -> Dictionary:
+	if not _active:
+		return {}
+	return {"x": _position.x, "y": _position.y, "ground": _ground, "floor": _floor,
+			"yaw": _yaw, "pitch": _pitch, "skating": _board.riding}
+
+
+## How the house was shown before the walk closed it up.
+func was_exterior() -> bool:
+	return _was_exterior
+
+
+## Steps straight back into a saved walk.
+func resume_at(saved: Dictionary) -> void:
+	if _active or _busy or not saved.has_all(["x", "y", "ground", "floor", "yaw", "pitch"]) \
+			or data.get_floor(0).tiles.is_empty():
+		return
+	_busy = true
+	await _fade_to(1.0)
+	var spot := Vector2(saved.x, saved.y)
+	_enter({"position": spot, "yaw": float(saved.yaw)})
+	_position = spot
+	_floor = clampi(int(saved.floor), 0, HouseData.MAX_FLOORS - 1)
+	_pitch = saved.pitch
+	_ground = saved.ground
+	# Halfway up stairs, the climb is picked up again.
+	var stood := _world.stand(spot, _floor, null)
+	if stood["ramp"] != null:
+		_ramp = stood["ramp"]
+		_floor = stood["floor"]
+		_ground = stood["y"]
+	_story.text = "Floor %d" % (_floor + 1)
+	if saved.get("skating", false):
+		_board.toggle()
+	_place_camera()
+	await _fade_to(0.0)
+	_busy = false
+
+
 # Escape stops the walk where you stand and brings up the menu.
 func _pause() -> void:
 	var menu := get_node(menu_path) as MainMenu

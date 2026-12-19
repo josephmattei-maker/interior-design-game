@@ -145,9 +145,12 @@ func house_of(brief: ClientBrief) -> String:
 
 func keep_house(brief: ClientBrief, text: String) -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
-	var file := FileAccess.open(_house_path(brief), FileAccess.WRITE)
-	if file != null:
-		file.store_string(text)
+	# Written beside the old one first: this happens on every autosave.
+	var temporary := _house_path(brief) + ".tmp"
+	var file := FileAccess.open(temporary, FileAccess.WRITE)
+	if file != null and file.store_string(text):
+		file.close()
+		DirAccess.rename_absolute(temporary, _house_path(brief))
 
 
 func keep_film(brief: ClientBrief, base: String, edits: Array[HouseEdit]) -> void:

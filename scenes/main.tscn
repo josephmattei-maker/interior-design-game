@@ -63,6 +63,7 @@
 [ext_resource type="Script" uid="uid://o3oju8038yqj" path="res://scripts/world/neighbors.gd" id="103_neighbors"]
 [ext_resource type="Script" uid="uid://fsg678q68hpy" path="res://scripts/world/horizon.gd" id="104_horizon"]
 [ext_resource type="Script" uid="uid://chwk2t7itd6xk" path="res://scripts/ui/command_console.gd" id="105_console"]
+[ext_resource type="Script" path="res://scripts/client/save_game.gd" id="96_save"]
 
 [sub_resource type="PlaneMesh" id="mesh_ground"]
 material = ExtResource("10_mat")
@@ -300,12 +301,13 @@ theme = ExtResource("44_theme")
 script = ExtResource("52_cp")
 client = NodePath("../../ClientMode")
 
-[node name="MainMenu" type="Control" parent="UI" unique_id=103986158 node_paths=PackedStringArray("client", "settings", "shop")]
+[node name="MainMenu" type="Control" parent="UI" unique_id=103986158 node_paths=PackedStringArray("client", "settings", "shop", "save_game")]
 layout_mode = 3
 anchors_preset = 0
 theme = ExtResource("44_theme")
 script = ExtResource("53_menu")
 client = NodePath("../../ClientMode")
+save_game = NodePath("../../SaveGame")
 settings = NodePath("../SettingsPanel")
 shop = NodePath("../ShopPanel")
 
@@ -373,6 +375,18 @@ neighbors = NodePath("../Neighbors")
 
 [node name="Toast" type="CanvasLayer" parent="." unique_id=107141760]
 script = ExtResource("98_toast")
+
+[node name="SaveGame" type="Node" parent="." node_paths=PackedStringArray("client", "controller", "house", "rig", "day", "walk", "saves", "view")]
+script = ExtResource("96_save")
+data = SubResource("house")
+client = NodePath("../ClientMode")
+controller = NodePath("../BuildController")
+house = NodePath("../House")
+rig = NodePath("../CameraRig")
+day = NodePath("../DayCycle")
+walk = NodePath("../Walkthrough")
+saves = NodePath("../UI/SavesPanel")
+view = NodePath("../UI/ViewBar")
 
 [node name="Walkthrough" type="Node3D" parent="." unique_id=391003112 node_paths=PackedStringArray("house", "things", "rig", "rig_camera", "controller", "interface", "lens")]
 script = ExtResource("95_walk")

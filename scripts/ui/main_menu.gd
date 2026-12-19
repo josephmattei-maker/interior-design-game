@@ -9,6 +9,7 @@ signal resumed
 @export var client: ClientMode
 @export var settings: SettingsPanel
 @export var shop: ShopPanel
+@export var save_game: SaveGame
 @export var show_on_start := true
 @export var shade_color := Color(0.09, 0.11, 0.17, 0.55)
 
@@ -38,6 +39,10 @@ func _ready() -> void:
 	settings.visibility_changed.connect(_on_settings_closed)
 	# The panels opened from here must draw over the shade.
 	visible = show_on_start
+	# The saved game arrives a moment later, and may add a way to carry on.
+	save_game.restored.connect(func() -> void:
+			if visible and not _started:
+				_show_home())
 	if visible:
 		_show_home()
 		UiFade.rise(_card)
@@ -113,9 +118,19 @@ func _show_home() -> void:
 		_show_pause()
 		return
 	_clear("House Builder", "Build a home you love.")
+	# A saved walk stays on offer until you go somewhere else, settings and shop apart.
+	var walking := save_game.has_waiting_walk()
+	var carry_on := not _started and save_game.was_loaded() and not walking
+	if walking:
+		_button("Continue your walk", true).pressed.connect(func() -> void:
+				close()
+				save_game.resume())
 	if _started:
-		_button("Back to building", true).pressed.connect(close)
-	_button("My Home", not _started).pressed.connect(func() -> void:
+		_button("Back to building", not walking).pressed.connect(close)
+	elif carry_on:
+		_button("Continue", true).pressed.connect(close)
+	_button("My Home", not _started and not walking and not carry_on).pressed.connect(func() -> void:
+			save_game.forget_walk()
 			client.leave()
 			close())
 	_button("Client work").pressed.connect(_show_clients)
@@ -126,9 +141,14 @@ func _show_home() -> void:
 	_button("Settings").pressed.connect(func() -> void:
 			close()
 			UiFade.open(settings))
-	_button("Quit").pressed.connect(func() -> void:
-			client.keep()
-			get_tree().quit())
+	if _started:
+		_save_button()
+	_button("Quit").pressed.connect(save_game.quit_game)
+
+
+func _save_button() -> void:
+	_button("Save game").pressed.connect(func() -> void:
+			Toast.say("Game saved." if save_game.save() else "The game could not be saved."))
 
 
 func _show_pause() -> void:
@@ -141,9 +161,8 @@ func _show_pause() -> void:
 	_button("Settings").pressed.connect(func() -> void:
 			UiFade.close(self)
 			UiFade.open(settings))
-	_button("Quit").pressed.connect(func() -> void:
-			client.keep()
-			get_tree().quit())
+	_save_button()
+	_button("Quit").pressed.connect(save_game.quit_game)
 
 
 ## Time played, jobs done and the level reached.

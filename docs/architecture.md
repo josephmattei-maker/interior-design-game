@@ -843,3 +843,12 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
 - **Street lamps cast shadows** (`road.gd`), so their light stops at house walls.
 - **Bounced light** was steady in measurements. The limits that keep it so are `BOUNCE_FEEDBACK` and switching SDFGI off on a walk, both in `graphics_applier.gd`.
 - **How to test:** at night, walk into a closed room beside the road. It should not be tinted orange.
+
+## T3: save system
+
+- **`SaveGame`** (`scripts/client/save_game.gd`, a node in `main.tscn`) writes `user://save.json`: the My Home house, the job in hand, view, floor, time of day and a walk. The last good file is kept as `save.json.bak`.
+- **Still written as they change:** money, XP, stars, purchases and land (`progress.cfg`), job houses, and "My houses".
+- **A new version of the format:** raise `VERSION` and add the step to `_migrate()`.
+- **Vehicles and characters:** the file has empty `vehicles` and `people` lists for T5 and T6 to fill.
+- **Test scripts:** the game now restores the last save on start, so delete `save.json*` in the throwaway folder first.
+- **How to test:** quit in the middle of a walk, start again and press "Continue your walk".

@@ -142,7 +142,8 @@ func _ready() -> void:
 	# The panel fades back in whenever the interface returns, from a walk or from the menu.
 	var layer := get_parent() as CanvasLayer
 	layer.visibility_changed.connect(func() -> void:
-			if layer.visible:
+			# Not when the pause menu has hidden the panel and only shows the layer for itself.
+			if layer.visible and visible:
 				_fade_in(self))
 
 

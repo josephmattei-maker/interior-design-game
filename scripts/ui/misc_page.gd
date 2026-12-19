@@ -8,6 +8,10 @@ signal look_requested(values: Dictionary)
 signal stiffness_changed(value: float)
 ## The walking field of view slider moved.
 signal fov_changed(value: float)
+## The autosave choice changed, in minutes. 0 is off.
+signal autosave_changed(minutes: float)
+
+const AUTOSAVE_MINUTES: Array[float] = [0.0, 1.0, 2.0, 5.0, 10.0]
 
 @export var client: ClientMode
 ## The camera stiffness to start with, and the range of the slider.
@@ -91,6 +95,28 @@ func _ready() -> void:
 	slippery.pressed.connect(func() -> void: slider.value = stiffness_default)
 	camera.add_child(slippery)
 	_build_fov()
+	_build_saving()
+
+
+func _build_saving() -> void:
+	var card := _card("Saving")
+	_note(card, "The game also saves when you quit, when a job starts or ends, and with Ctrl + S.")
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 12)
+	card.add_child(row)
+	var label := Label.new()
+	label.text = "Autosave"
+	label.theme_type_variation = &"Body"
+	label.custom_minimum_size.x = 120
+	row.add_child(label)
+	var choice := OptionButton.new()
+	choice.focus_mode = Control.FOCUS_NONE
+	for minutes in AUTOSAVE_MINUTES:
+		choice.add_item("Off" if minutes == 0.0 else "Every %d min" % int(minutes))
+	choice.select(maxi(AUTOSAVE_MINUTES.find(SaveGame.autosave_minutes), 0))
+	choice.item_selected.connect(func(index: int) -> void:
+			autosave_changed.emit(AUTOSAVE_MINUTES[index]))
+	row.add_child(choice)
 
 
 func _build_fov() -> void:
