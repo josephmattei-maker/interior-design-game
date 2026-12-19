@@ -31,3 +31,9 @@ Height, width and head size must be easy to change later without destroying the 
 - Checked in Godot: 1.55 to 1.98 m, broad, big and small head, with no gaps between parts. Matte: roughness 0.85, specular 0.1.
 - Outline overlap with the sheet, dressed: front 90%, back 92%.
 - Not in the game yet; rig, animation and the bike are G3.
+
+## Joseph's change at G2 (2026-12-19)
+"Remove the wrinkles. The facial features should be 3D, creating depth on the face." This replaces the flat painted face and line wrinkles in the prompt.
+- [x] Wrinkles removed; only soft shading is painted.
+- [x] Eyeballs, pupils, lids, brows, nose and lips are shapes set on the head by `face_parts`; they follow the size blend shapes.
+- [x] Checked front, three-quarter and side in Godot; sizes and outline overlap (90% front, 92% back) rechecked.

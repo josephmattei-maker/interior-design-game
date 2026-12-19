@@ -1,13 +1,15 @@
-# Dresses the master body (assets/characters/base_body.blend, which this only reads): painted
-# face, hair, shirt, trousers and shoes, plus the size blend shapes. Writes person.glb.
+# Dresses the master body (assets/characters/base_body.blend, which this only reads): the
+# features of the face, hair, shirt, trousers and shoes, plus the size blend shapes. Writes person.glb.
 #   blender --background --python assets/blender/make_person.py -- <folder for check pictures>
 import math
 import os
 import sys
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -34,6 +36,8 @@ def colour(r, g, b):
 # The face texture covers all the way round the head, and from the neck up to the crown.
 FACE_LOW, FACE_HIGH = z(330), z(20)
 SKIN = colour(206, 146, 104)
+# The eyes: how far out from the middle, how high, and how big.
+EYE_X, EYE_Z, EYE_R = 0.055, z(172), 0.038
 
 
 def canvas(base):
@@ -59,47 +63,20 @@ def paint_face():
     def ellipse(cx, cy, rx, ry):
         return (np.sqrt(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2) - 1.0) * min(rx, ry)
 
-    def stroke(points, thick):
-        best = np.full(x.shape, 9.0)
-        for (ax, ay), (bx, by) in zip(points, points[1:]):
-            dx, dy = bx - ax, by - ay
-            t = np.clip(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1)
-            best = np.minimum(best, np.hypot(x - ax - t * dx, y - ay - t * dy))
-        return best - thick / 2
-
-    eye_y, line = z(172), colour(112, 70, 52)
-    for s in (-1, 1):
-        cx = s * 0.050
-        # Tired skin round the eye, then a heavy bag under it.
-        blend(image, soft(ellipse(cx, eye_y - 0.008, 0.050, 0.052), 0.020), colour(168, 98, 84), 0.55)
-        blend(image, soft(stroke([(cx - 0.036, eye_y - 0.033), (cx - 0.016, eye_y - 0.050), (cx + 0.010, eye_y - 0.052),
-                                  (cx + 0.035, eye_y - 0.037)], 0.0045)), line, 0.85)
-        # A big round eyeball: white going pink toward the rim, a dark outline and a small pupil.
-        blend(image, soft(ellipse(cx, eye_y, 0.042, 0.042)), colour(70, 40, 32))
-        white = ellipse(cx, eye_y, 0.0386, 0.0386)
-        blend(image, soft(white), colour(242, 236, 222))
-        rim = np.clip((np.hypot(x - cx, y - eye_y) - 0.024) / 0.016, 0, 1)
-        blend(image, soft(white) * rim, colour(226, 138, 136), 0.75)
-        blend(image, soft(ellipse(cx - s * 0.004, eye_y - 0.002, 0.0075, 0.0075)), colour(28, 20, 18))
-        # A lid resting on the top of the ball.
-        lid = np.maximum(white - 0.0015, (eye_y + 0.023) - y)
-        blend(image, soft(lid), colour(190, 126, 94))
-        blend(image, soft(stroke([(cx - 0.032, eye_y + 0.022), (cx + 0.032, eye_y + 0.022)], 0.0038)), colour(84, 48, 36))
-        # Brows: thick and nearly flat, a little low on the outside.
-        blend(image, soft(stroke([(s * 0.018, eye_y + 0.054), (s * 0.052, eye_y + 0.061), (s * 0.092, eye_y + 0.049)],
-                                 0.012)), colour(46, 32, 26))
-        # A line at the corner of the eye and one beside the mouth.
-        blend(image, soft(stroke([(s * 0.096, eye_y - 0.006), (s * 0.110, eye_y - 0.015)], 0.0025)), line, 0.7)
-        blend(image, soft(stroke([(s * 0.040, z(212)), (s * 0.050, z(232))], 0.003)), line, 0.6)
-    # Two lines across the forehead.
-    for row, half in ((100, 0.048), (112, 0.038)):
-        blend(image, soft(stroke([(-half, z(row) - 0.003), (-half / 3, z(row)), (half / 3, z(row) - 0.001),
-                                  (half, z(row) - 0.004)], 0.0028)), line, 0.7)
-    # Shade under the nose nub, and a flat mouth.
-    blend(image, soft(ellipse(0, z(200), 0.017, 0.008), 0.008), colour(150, 90, 66), 0.6)
-    blend(image, soft(stroke([(-0.030, z(230)), (0.030, z(230))], 0.0055)), colour(58, 30, 26))
+    # Only soft colour is painted. Eyes, lids, brows, nose and mouth are shapes (face_parts).
+    for side in (-1, 1):
+        blend(image, soft(ellipse(side * EYE_X, EYE_Z - 0.004, 0.048, 0.050), 0.024), colour(176, 106, 90), 0.4)
     # Stubble shadow along the jaw.
-    blend(image, soft(ellipse(0, z(243), 0.075, 0.034), 0.03), colour(128, 92, 76), 0.35)
+    blend(image, soft(ellipse(0, z(245), 0.075, 0.032), 0.03), colour(128, 92, 76), 0.3)
+    return image
+
+
+def paint_eye():
+    """An eyeball seen from the front: off white, going pink toward the rim."""
+    t = (np.arange(SIZE) + 0.5) / SIZE * 2 - 1
+    away = np.hypot(t[None, :], t[:, None])
+    image = canvas(colour(244, 238, 224))
+    blend(image, np.clip((away - 0.55) / 0.35, 0, 1), colour(224, 140, 136), 0.75)
     return image
 
 
@@ -278,6 +255,138 @@ def hair(source_colour):
     return body
 
 
+def mesh_part(name, points, faces, made_of):
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(points, [], faces)
+    mesh.update()
+    work = bmesh.new()
+    work.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(work, faces=work.faces)
+    work.to_mesh(mesh)
+    work.free()
+    part = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(part)
+    mesh.materials.append(made_of)
+    for polygon in mesh.polygons:
+        polygon.use_smooth = True
+    return part
+
+
+class Shapes:
+    """Collects several rounded shapes into one mesh."""
+
+    def __init__(self):
+        self.points, self.faces = [], []
+
+    def grid(self, rows):
+        """Joins rings of equal length, closed round each ring."""
+        start, n = len(self.points), len(rows[0])
+        for row in rows:
+            self.points.extend(row)
+        for k in range(len(rows) - 1):
+            for i in range(n):
+                a, b = start + k * n + i, start + k * n + (i + 1) % n
+                self.faces.append((a, b, b + n, a + n))
+        return start, n
+
+    def tube(self, path, radii, sides=10):
+        """A round bar along a smooth line through the path, rounded off at both ends."""
+        line, thick = [], []
+        for i in range(len(path) - 1):
+            p0, p1 = path[max(i - 1, 0)], path[i]
+            p2, p3 = path[i + 1], path[min(i + 2, len(path) - 1)]
+            for step in range(6):
+                t = step / 6
+                line.append(0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t
+                                   + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3))
+                thick.append(radii[i] + (radii[i + 1] - radii[i]) * t)
+        line.append(path[-1])
+        thick.append(radii[-1])
+        ways = [(line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]).normalized() for i in range(len(line))]
+        caps = [(math.cos(a), math.sin(a)) for a in (1.45, 0.95, 0.45)]
+        stations = [(line[0] - ways[0] * thick[0] * s, thick[0] * c, ways[0]) for c, s in caps]
+        stations += list(zip(line, thick, ways))
+        stations += [(line[-1] + ways[-1] * thick[-1] * s, thick[-1] * c, ways[-1]) for c, s in caps[::-1]]
+        rows = []
+        for centre, radius, way in stations:
+            across = way.cross(Vector((0, 1, 0))).normalized()
+            up = across.cross(way)
+            rows.append([centre + (across * math.cos(math.tau * i / sides) + up * math.sin(math.tau * i / sides))
+                         * radius for i in range(sides)])
+        start, n = self.grid(rows)
+        self.faces.append(tuple(range(start, start + n)))
+        self.faces.append(tuple(range(start + (len(rows) - 1) * n, start + len(rows) * n)))
+
+    def dome(self, centre, size, low, high, sides=28, rings=10):
+        """Part of an ellipsoid facing the front, between two heights given as -1 to 1."""
+        rows = []
+        for k in range(rings + 1):
+            a = math.asin(low) + (math.asin(high) - math.asin(low)) * k / rings
+            rows.append([centre + Vector((size[0] * math.cos(a) * math.cos(math.tau * i / sides),
+                                          size[1] * math.cos(a) * math.sin(math.tau * i / sides),
+                                          size[2] * math.sin(a))) for i in range(sides)])
+        self.grid(rows)
+
+    def make(self, name, made_of):
+        return mesh_part(name, self.points, self.faces, made_of)
+
+
+def face_parts(head, skin, iris, lips, dark, brow, eye):
+    """Eyes, lids, brows, nose and mouth as real shapes, set on the surface of the head."""
+    surface = BVHTree.FromPolygons([v.co for v in head.data.vertices], [p.vertices for p in head.data.polygons])
+
+    def on(x, height, out=0.0):
+        hit = surface.ray_cast(Vector((x, -1.0, height)), Vector((0, 1, 0)))[0]
+        assert hit is not None, "no head at %.3f %.3f" % (x, height)
+        return Vector((x, hit.y - out, height))
+
+    balls, pupils, flesh, mouth, line, brows = (Shapes() for _ in range(6))
+    r = EYE_R
+    deep = r * 0.72
+    for s in (-1, 1):
+        cx = s * EYE_X
+        centre = on(cx, EYE_Z) + Vector((0, 0.010, 0))
+        balls.dome(centre, (r, deep, r), -1.0, 1.0, rings=18)
+        pupils.dome(centre + Vector((-s * 0.003, -deep + 0.0015, -0.002)), (0.0082, 0.0042, 0.0082), -1.0, 1.0, 16, 8)
+        # The upper lid wraps the top of the ball and ends in a soft edge.
+        cut = 0.66
+        flesh.dome(centre, (r * 1.07, deep * 1.09, r * 1.07), cut, 1.0)
+        half = math.sqrt(1 - cut * cut) * r * 1.07
+        flesh.tube([centre + Vector((half * t, -deep * 1.09 * math.sqrt(max(1 - cut * cut - (t * half / r / 1.07) ** 2, 0)),
+                                     r * 1.07 * cut - 0.007 * t * t)) for t in (-1.0, -0.6, 0.0, 0.6, 1.0)], [0.0038] * 5)
+
+        def round_eye(angle, wide, out):
+            x = cx + math.cos(math.radians(angle)) * r * wide
+            height = EYE_Z + math.sin(math.radians(angle)) * r * wide
+            return on(x, height, out)
+
+        # The lower lid, running up into the corners of the upper one.
+        flesh.tube([round_eye(a, 1.03, 0.006) for a in (198, 232, 270, 308, 342)], [0.0028, 0.0046, 0.0054, 0.0046, 0.0028])
+        brows.tube([on(s * x, EYE_Z + h, 0.004) for x, h in ((0.020, 0.052), (0.052, 0.062), (0.090, 0.050))],
+                   [0.0062, 0.0072, 0.005])
+    # A nose with a bridge, a rounded tip and wings.
+    nose = [on(0, z(158), 0.000), on(0, z(174), 0.004), on(0, z(188), 0.008), on(0, z(198), 0.010)]
+    flesh.tube(nose, [0.005, 0.007, 0.010, 0.0125], 14)
+    for s in (-1, 1):
+        flesh.tube([nose[-1], on(s * 0.017, z(200), 0.002)], [0.0095, 0.0065])
+    # Two soft lips with a shadowed line between them.
+    for height, thick, curve in ((z(226), 0.0042, -0.001), (z(235), 0.0052, 0.002)):
+        mouth.tube([on(x, height + (curve if x else 0), 0.0005) for x in (-0.030, -0.015, 0.0, 0.015, 0.030)],
+                   [0.0015, thick * 0.85, thick, thick * 0.85, 0.0015])
+    line.tube([on(x, z(230.5), 0.0022) for x in (-0.031, 0.0, 0.031)], [0.0017, 0.0026, 0.0017], 8)
+
+    parts = [balls.make("eyes", eye), pupils.make("pupils", iris), flesh.make("features", skin),
+             mouth.make("lips", lips), line.make("mouth_line", dark), brows.make("brows", brow)]
+    layer = parts[0].data.uv_layers.new(name="UVMap")
+    for polygon in parts[0].data.polygons:
+        for loop, v in zip(polygon.loop_indices, polygon.vertices):
+            p = parts[0].data.vertices[v].co
+            cx = EYE_X if p.x > 0 else -EYE_X
+            layer.data[loop].uv = (0.5 + (p.x - cx) / (2 * r), 0.5 + (p.z - EYE_Z) / (2 * r))
+    wrap(parts[2], round_head)   # the same picture as the face, so the colour matches
+    return parts
+
+
 def add_shapes(part):
     part.shape_key_add(name="Basis")
     base = [v.co.copy() for v in part.data.vertices]
@@ -321,6 +430,10 @@ def main():
              extract("shoes", smoothed, {SHOE}, 0.006, shoes)]
     wrap(parts[0], round_head)
     wrap(parts[1], round_shirt)
+    eye_picture = save_image("person_eye", paint_eye())
+    parts += face_parts(parts[0], skin, material("pupil", tone=colour(26, 18, 16)),
+                        material("lips", tone=colour(178, 108, 92)), material("mouth", tone=colour(72, 36, 32)),
+                        locks, material("eye", picture=eye_picture))
     cap = hair(locks)
     parts.append(cap)
     bpy.data.objects.remove(body)
