@@ -43,3 +43,5 @@ Later the same day Joseph asked for the other head and body shapes to be removed
 - [x] `PersonShape` keeps height, width and head size (base by default) and resizes a copy of the meshes only when asked.
 
 Hip dips removed at Joseph's request: the body outline now runs straight from waist to thigh (`base_body` widened at three rows).
+
+Polish pass ("make it 100x better looking"): side-parted hair grown from the head, ears, softer nose and mouth, catch-lights, open collar, cuffs, hem, buttons, belt, shoe soles, baked crease shading as vertex colour, mottled skin and woven plaid. Dressed overlap with the sheet is now front 89.5%, back 92% (the new hairstyle differs from the sheet).

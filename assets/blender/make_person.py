@@ -34,7 +34,7 @@ def colour(r, g, b):
 
 # The face texture covers all the way round the head, and from the neck up to the crown.
 FACE_LOW, FACE_HIGH = z(330), z(20)
-SKIN = colour(206, 146, 104)
+SKIN = colour(214, 150, 108)
 # The eyes: how far out from the middle, how high, and how big.
 EYE_X, EYE_Z, EYE_R = 0.055, z(172), 0.038
 
@@ -46,6 +46,19 @@ def canvas(base):
 def blend(image, mask, tone, strength=1.0):
     a = (np.clip(mask, 0, 1) * strength)[..., None]
     image[:] = image * (1 - a) + tone * a
+
+
+def mottle(seed, cells=40):
+    """Soft blotches, 0 to 1, that tile: the unevenness of a hand-finished surface."""
+    random = np.random.default_rng(seed).random((cells, cells))
+    at = np.arange(SIZE) * cells / SIZE
+    low = at.astype(int)
+    t = at - low
+    t = t * t * (3 - 2 * t)
+    high = (low + 1) % cells
+    top = random[low][:, low] * (1 - t) + random[low][:, high] * t
+    bottom = random[high][:, low] * (1 - t) + random[high][:, high] * t
+    return top * (1 - t[:, None]) + bottom * t[:, None]
 
 
 def paint_face():
@@ -65,6 +78,10 @@ def paint_face():
     # Only soft colour is painted. Eyes, lids, brows, nose and mouth are shapes (face_parts).
     for side in (-1, 1):
         blend(image, soft(ellipse(side * EYE_X, EYE_Z - 0.004, 0.048, 0.050), 0.024), colour(176, 106, 90), 0.4)
+    for side in (-1, 1):
+        blend(image, soft(ellipse(side * 0.078, z(207), 0.030, 0.022), 0.035), colour(214, 110, 92), 0.30)
+    blend(image, soft(ellipse(0, z(199), 0.016, 0.013), 0.02), colour(212, 112, 90), 0.35)
+    blend(image, mottle(1), SKIN * 0.90, 0.22)
     # Stubble shadow along the jaw.
     blend(image, soft(ellipse(0, z(245), 0.075, 0.032), 0.03), colour(128, 92, 76), 0.3)
     return image
@@ -96,19 +113,8 @@ def paint_plaid():
     y = (1.0 - (np.arange(SIZE) + 0.5) / SIZE)[:, None]
     blend(image, (np.abs(x) < 0.016).astype(np.float32) * np.ones((SIZE, 1)), dark, 0.35)
     blend(image, (np.abs(np.abs(x) - 0.016) < 0.0015).astype(np.float32) * np.ones((SIZE, 1)), dark, 0.9)
-    for button in range(5):
-        away = np.hypot(x * 0.9, (y - (button + 0.5) / 5) * 0.55)
-        blend(image, (away < 0.0085).astype(np.float32), dark, 0.9)
-        blend(image, (away < 0.0062).astype(np.float32), pale)
-    top = (z(306) / 0.55) % 1.0
-    drop = (top - y) * 0.55   # metres below the neckline
-    side = np.abs(x)
-    flap = ((drop > -0.01) & (side > 0.008) & (side < 0.12)
-            & (drop < 0.062 - np.abs(side - 0.045) * 0.75)).astype(np.float32)
-    edge = ((drop > -0.01) & (side > 0.005) & (side < 0.124)
-            & (drop < 0.067 - np.abs(side - 0.045) * 0.75)).astype(np.float32)
-    blend(image, edge, dark, 0.9)
-    blend(image, flap, base * 1.18)
+    blend(image, mottle(2, 256), dark, 0.22)
+    blend(image, mottle(3, 24), pale, 0.07)
     return image
 
 
@@ -133,11 +139,21 @@ def material(name, tone=None, picture=None):
     node.inputs["Specular IOR Level"].default_value = 0.1
     if tone is not None:
         linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in tone]
-        node.inputs["Base Color"].default_value = (*linear, 1)
+    # Colour (flat or painted) times the soft shade stored on each vertex.
+    shade = tree.nodes.new("ShaderNodeVertexColor")
+    shade.layer_name = "shade"
+    mix = tree.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.blend_type = "MULTIPLY"
+    mix.inputs["Factor"].default_value = 1.0
+    tree.links.new(shade.outputs["Color"], mix.inputs[7])
+    if tone is not None:
+        mix.inputs[6].default_value = (*linear, 1)
     if picture is not None:
         texture = tree.nodes.new("ShaderNodeTexImage")
         texture.image = picture
-        tree.links.new(texture.outputs["Color"], node.inputs["Base Color"])
+        tree.links.new(texture.outputs["Color"], mix.inputs[6])
+    tree.links.new(mix.outputs[2], node.inputs["Base Color"])
     return made
 
 
@@ -242,16 +258,159 @@ def round_shirt(p, middle, arm):
     return 0.5 + math.atan2(p.x, -p.y) / math.tau * 1.0, p.z / 0.55
 
 
-def hair(source_colour):
-    """A short cap of its own, a little off the skull, with a clean hairline."""
-    body = bpy.data.objects["hair"]
-    body.data.materials.clear()
-    body.data.materials.append(source_colour)
-    depsgraph = bpy.context.evaluated_depsgraph_get()
-    mesh = bpy.data.meshes.new_from_object(body.evaluated_get(depsgraph))
-    body.modifiers.clear()
-    body.data = mesh
-    return body
+def styled_hair(head, made_of):
+    """A side-parted crop with a swept fringe, grown out from the surface of the head."""
+    surface = surface_of(head)
+    middle = Vector((0, 0, z(150)))
+    # Hairline height (degrees above the middle of the head) by the angle round from the face.
+    line = [(-180, -30), (-135, -22), (-112, -4), (-96, 14), (-80, 2), (-66, 8), (-52, 24), (-30, 33),
+            (-8, 37), (14, 42), (28, 49), (38, 41), (52, 25), (66, 8), (80, 2), (96, 14), (112, -4),
+            (135, -22), (180, -30)]
+    around, up = 128, 28
+
+    def bump(value, centre, wide):
+        return math.exp(-((value - centre) / wide) ** 2)
+
+    points, faces = [], []
+    for k in range(up):
+        for i in range(around):
+            turn = -180 + 360 * i / around
+            low = float(np.interp(turn, *zip(*line)))
+            t = k / up
+            high = low + (90 - low) * t ** 1.25
+            a, b = math.radians(turn), math.radians(high)
+            way = Vector((math.sin(a) * math.cos(b), -math.cos(a) * math.cos(b), math.sin(b)))
+            hit = surface.ray_cast(middle, way)[0]
+            thick = 0.010 + 0.016 * math.sin(max(b, 0)) ** 2
+            thick += 0.030 * bump(turn, -14, 46) * bump(high, 56, 20)        # the swept fringe
+            thick -= 0.013 * bump(turn, 30, 5) * min(max((high - 40) / 15, 0), 1) * (1 - t ** 4)   # parting
+            thick += 0.0024 * math.sin(math.radians(turn * 13 + high * 4.5)) * min(t * 4, 1) * (1 - t ** 3)  # locks
+            edge = min(t / 0.16, 1.0)
+            points.append(hit + way * (-0.002 + (thick + 0.002) * math.sqrt(edge * (2 - edge))))
+    top = surface.ray_cast(middle, Vector((0, 0, 1)))[0]
+    points.append(top + Vector((0, 0, 0.026)))
+    for k in range(up - 1):
+        for i in range(around):
+            a, b = k * around + i, k * around + (i + 1) % around
+            faces.append((a, b, b + around, a + around))
+    for i in range(around):
+        faces.append(((up - 1) * around + i, (up - 1) * around + (i + 1) % around, up * around))
+    return mesh_part("hair", points, faces, made_of)
+
+
+def surface_of(*parts):
+    points, faces = [], []
+    for part in parts:
+        start = len(points)
+        points += [v.co.copy() for v in part.data.vertices]
+        faces += [[start + v for v in p.vertices] for p in part.data.polygons]
+    return BVHTree.FromPolygons(points, faces)
+
+
+def band(shapes, surface, axis, height, out, wide, tall, sides=72):
+    """A rounded strip right round a body part (hem, cuff, belt, sole)."""
+    rows = []
+    for i in range(sides):
+        a = math.tau * i / sides
+        way = Vector((math.cos(a), math.sin(a), 0))
+        hit = surface.ray_cast(Vector((axis[0], axis[1], height)), way)[0]
+        centre = hit + way * out
+        rows.append([centre + way * (wide * math.cos(math.tau * j / 10))
+                     + Vector((0, 0, tall * math.sin(math.tau * j / 10))) for j in range(10)])
+    shapes.grid(rows + [rows[0]])
+
+
+def outfit_parts(shirt_part, trousers_part, shoe_part, skin, collar, hem, denim, button, leather, metal, sole):
+    """What makes flat shells read as clothes: open collar, cuffs, hem, buttons, belt, soles."""
+    shirt = surface_of(shirt_part)
+    trousers = surface_of(trousers_part)
+    shoes = surface_of(shoe_part)
+    flaps, chest, cloth, turnups, studs, belt, buckle, soles = (Shapes() for _ in range(8))
+
+    def on(x, height, out):
+        hit = shirt.ray_cast(Vector((x, -1.0, height)), Vector((0, 1, 0)))[0]
+        if hit is None:   # just above the neckline
+            hit = shirt.ray_cast(Vector((x, -1.0, height - 0.012)), Vector((0, 1, 0)))[0]
+        return Vector((x, hit.y - out, height))
+
+    top, point = z(313), z(362)
+    steps = 12
+    # The open neck: a V of skin laid on the shirt.
+    rows = []
+    for k in range(steps + 1):
+        t = k / steps
+        half = 0.050 * (1 - t) + 0.001
+        rows.append([on(half * (j / 5 - 1), top + (point - top) * t, 0.0016) for j in range(11)])
+    start = len(chest.points)
+    for row in rows:
+        chest.points.extend(row)
+    for k in range(steps):
+        for j in range(10):
+            a = start + k * 11 + j
+            chest.faces.append((a, a + 1, a + 12, a + 11))
+    # The two points of the collar, lying open either side of it.
+    for s in (-1, 1):
+        rows = []
+        for k in range(steps + 1):
+            t = k / steps
+            inner = Vector((s * (0.050 * (1 - t) + 0.002), 0, top + (point - top) * t))
+            outer = Vector((s * float(np.interp(t, [0, 0.55, 0.8, 1], [0.088, 0.072, 0.060, 0.004])), 0,
+                            float(np.interp(t, [0, 0.55, 0.8, 1], [top - 0.004, z(342), z(352), point]))))
+            rows.append([on((inner.x * (1 - u) + outer.x * u), inner.z * (1 - u) + outer.z * u,
+                            0.0025 + 0.0085 * math.sin(math.pi * min(u * 0.9 + 0.05, 1)) ** 0.5)
+                         for u in (0, 0.2, 0.4, 0.6, 0.8, 1)])
+        start = len(flaps.points)
+        for row in rows:
+            flaps.points.extend(row)
+        for k in range(steps):
+            for j in range(5):
+                a = start + k * 6 + j
+                flaps.faces.append((a, a + 1, a + 7, a + 6))
+    band(flaps, shirt, (0, 0), z(314), -0.001, 0.0052, 0.0085)    # collar stand round the neck
+    band(cloth, shirt, (0, 0), z(641), 0.000, 0.0052, 0.0075)   # hem
+    for s in (-1, 1):
+        band(cloth, shirt, (s * arm_centre(z(640)), 0), z(640), 0.001, 0.0065, 0.011, 40)
+        band(turnups, trousers, (s * 68 / PPM, 0), z(1086), 0.001, 0.0045, 0.008, 40)
+        band(soles, shoes, (s * 82 / PPM, -0.030), 0.014, 0.001, 0.008, 0.012, 56)
+    for k in range(5):
+        height = z(385) + (z(618) - z(385)) * k / 4
+        studs.dome(on(0, height, 0.002), (0.0085, 0.0045, 0.0085), -1.0, 1.0, 14, 8)
+    band(belt, trousers, (0, 0), z(662), 0.001, 0.0045, 0.015)
+    front = trousers.ray_cast(Vector((0, -1, z(662))), Vector((0, 1, 0)))[0]
+    frame = [Vector((x, front.y - 0.007, z(662) + h)) for x, h in
+             ((-0.022, -0.016), (0.022, -0.016), (0.022, 0.016), (-0.022, 0.016), (-0.022, -0.016))]
+    for a, b in zip(frame, frame[1:]):
+        buckle.tube([a, b], [0.0042, 0.0042], 8)
+
+    made = [chest.make("open_neck", skin), flaps.make("collar", collar), cloth.make("trim", hem), turnups.make("turnups", denim),
+            studs.make("buttons", button), belt.make("belt", leather), buckle.make("buckle", metal),
+            soles.make("soles", sole)]
+    wrap(made[0], round_head)
+    return made
+
+
+def soft_shade(parts):
+    """Darkens creases: how much of the sky above each vertex is blocked close by."""
+    everything = surface_of(*parts)
+    random = np.random.default_rng(7)
+    ways = [Vector(v).normalized() for v in random.normal(size=(40, 3))]
+    for part in parts:
+        strength = 0.18 if part.name in ("eyes", "pupils", "glints") else 0.55
+        normals = [n.vector.copy() for n in part.data.vertex_normals]
+        values = []
+        for vertex, normal in zip(part.data.vertices, normals):
+            blocked = 0.0
+            for way in ways:
+                if way.dot(normal) < 0:
+                    way = -way
+                hit = everything.ray_cast(vertex.co + normal * 0.0025, way, 0.07)
+                if hit[0] is not None:
+                    blocked += 1.0 - hit[3] / 0.07
+            values.append(1.0 - strength * min(blocked / len(ways) * 1.6, 1.0))
+        layer = part.data.color_attributes.new("shade", "FLOAT_COLOR", "POINT")
+        for i, value in enumerate(values):
+            # Creases go a little warm, not grey.
+            layer.data[i].color = (value ** 0.8, value, value * value ** 0.15, 1.0)
 
 
 def mesh_part(name, points, faces, made_of):
@@ -330,7 +489,7 @@ class Shapes:
         return mesh_part(name, self.points, self.faces, made_of)
 
 
-def face_parts(head, skin, iris, lips, dark, brow, eye):
+def face_parts(head, skin, iris, lips, dark, brow, eye, glint):
     """Eyes, lids, brows, nose and mouth as real shapes, set on the surface of the head."""
     surface = BVHTree.FromPolygons([v.co for v in head.data.vertices], [p.vertices for p in head.data.polygons])
 
@@ -339,7 +498,7 @@ def face_parts(head, skin, iris, lips, dark, brow, eye):
         assert hit is not None, "no head at %.3f %.3f" % (x, height)
         return Vector((x, hit.y - out, height))
 
-    balls, pupils, flesh, mouth, line, brows = (Shapes() for _ in range(6))
+    balls, pupils, flesh, mouth, line, brows, glints = (Shapes() for _ in range(7))
     r = EYE_R
     deep = r * 0.72
     for s in (-1, 1):
@@ -360,22 +519,35 @@ def face_parts(head, skin, iris, lips, dark, brow, eye):
             return on(x, height, out)
 
         # The lower lid, running up into the corners of the upper one.
-        flesh.tube([round_eye(a, 1.03, 0.006) for a in (198, 232, 270, 308, 342)], [0.0028, 0.0046, 0.0054, 0.0046, 0.0028])
-        brows.tube([on(s * x, EYE_Z + h, 0.004) for x, h in ((0.020, 0.052), (0.052, 0.062), (0.090, 0.050))],
-                   [0.0062, 0.0072, 0.005])
-    # A nose with a bridge, a rounded tip and wings.
-    nose = [on(0, z(158), 0.000), on(0, z(174), 0.004), on(0, z(188), 0.008), on(0, z(198), 0.010)]
-    flesh.tube(nose, [0.005, 0.007, 0.010, 0.0125], 14)
+        flesh.tube([round_eye(a, 1.0, 0.0015) for a in (200, 234, 270, 306, 340)], [0.0016, 0.004, 0.005, 0.004, 0.0016])
+        brows.tube([on(s * x, EYE_Z + h, 0.005) for x, h in ((0.018, 0.053), (0.050, 0.065), (0.093, 0.052))],
+                   [0.0078, 0.0095, 0.0055])
+    # A short soft nose: a low bridge running into a round tip.
+    nose = [on(0, z(176), -0.007), on(0, z(189), 0.001), on(0, z(199), 0.011)]
+    flesh.tube(nose, [0.0045, 0.0085, 0.0165], 18)
     for s in (-1, 1):
-        flesh.tube([nose[-1], on(s * 0.017, z(200), 0.002)], [0.0095, 0.0065])
+        flesh.tube([on(s * 0.008, z(202), 0.006), on(s * 0.019, z(202), 0.001)], [0.009, 0.0062])
+    # Small ears, tucked under the hair.
+    for s in (-1, 1):
+        side = surface.ray_cast(Vector((s, 0.012, z(186))), Vector((-s, 0, 0)))[0]
+        rim = [side + Vector((s * o, y, h)) for o, y, h in ((-0.002, -0.006, -0.026), (0.010, 0.008, -0.018),
+               (0.014, 0.016, 0.008), (0.012, 0.008, 0.030), (-0.001, -0.008, 0.024))]
+        flesh.tube(rim, [0.006, 0.0075, 0.0085, 0.008, 0.005], 10)
+        flesh.dome(side + Vector((s * 0.002, 0.004, 0.001)), (0.007, 0.012, 0.022), -1.0, 1.0, 16, 8)
     # Two soft lips with a shadowed line between them.
     for height, thick, curve in ((z(226), 0.0042, -0.001), (z(235), 0.0052, 0.002)):
-        mouth.tube([on(x, height + (curve if x else 0), 0.0005) for x in (-0.030, -0.015, 0.0, 0.015, 0.030)],
+        mouth.tube([on(x, height + curve * (x != 0) + 5.0 * x * x, 0.0012) for x in (-0.032, -0.016, 0.0, 0.016, 0.032)],
                    [0.0015, thick * 0.85, thick, thick * 0.85, 0.0015])
-    line.tube([on(x, z(230.5), 0.0022) for x in (-0.031, 0.0, 0.031)], [0.0017, 0.0026, 0.0017], 8)
+    line.tube([on(x, z(230.5) + 5.0 * x * x, 0.0028) for x in (-0.034, -0.017, 0.0, 0.017, 0.034)],
+              [0.0022, 0.0024, 0.0026, 0.0024, 0.0022], 8)
+    for s in (-1, 1):   # a dot of light in each eye
+        centre = on(s * EYE_X, EYE_Z) + Vector((0, 0.010, 0))
+        glints.dome(centre + Vector((-s * 0.003 + 0.0032, -deep - 0.0025, 0.0016)), (0.0024, 0.0014, 0.0024),
+                    -1.0, 1.0, 10, 6)
 
     parts = [balls.make("eyes", eye), pupils.make("pupils", iris), flesh.make("features", skin),
-             mouth.make("lips", lips), line.make("mouth_line", dark), brows.make("brows", brow)]
+             mouth.make("lips", lips), line.make("mouth_line", dark), brows.make("brows", brow),
+             glints.make("glints", glint)]
     layer = parts[0].data.uv_layers.new(name="UVMap")
     for polygon in parts[0].data.polygons:
         for loop, v in zip(polygon.loop_indices, polygon.vertices):
@@ -409,7 +581,7 @@ def main():
     shirt = material("shirt", picture=plaid_picture)
     trousers = material("trousers", tone=colour(52, 66, 96))
     shoes = material("shoes", tone=colour(74, 52, 40))
-    locks = material("hair", tone=colour(48, 34, 28))
+    locks = material("hair", tone=colour(74, 46, 30))
 
     # Skin that is covered is left out, so it can never show through the cloth.
     parts = [extract("skin", smoothed, {SKIN_ONLY}, 0.0, skin),
@@ -421,13 +593,20 @@ def main():
     eye_picture = save_image("person_eye", paint_eye())
     parts += face_parts(parts[0], skin, material("pupil", tone=colour(26, 18, 16)),
                         material("lips", tone=colour(178, 108, 92)), material("mouth", tone=colour(72, 36, 32)),
-                        locks, material("eye", picture=eye_picture))
-    cap = hair(locks)
-    parts.append(cap)
+                        material("brow", tone=colour(52, 32, 22)), material("eye", picture=eye_picture),
+                        material("glint", tone=colour(255, 255, 255)))
+    parts += outfit_parts(parts[1], parts[2], parts[3], skin, material("collar", tone=colour(58, 132, 120)),
+                          material("trim", tone=colour(30, 74, 72)),
+                          material("turnup", tone=colour(64, 80, 114)), material("button", tone=colour(222, 206, 160)),
+                          material("leather", tone=colour(62, 40, 28)), material("brass", tone=colour(196, 160, 84)),
+                          material("sole", tone=colour(198, 182, 158)))
+    bpy.data.objects.remove(bpy.data.objects["hair"])
+    parts.append(styled_hair(parts[0], locks))
     bpy.data.objects.remove(body)
     for part in parts:
         if not part.data.uv_layers:
             wrap(part, round_head)   # plain colours, but every part keeps UVs to paint on later
+    soft_shade(parts)
 
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "person.blend"), relative_remap=False)
     bpy.ops.object.select_all(action="DESELECT")
@@ -446,10 +625,17 @@ def pictures(out, parts):
     world = bpy.data.worlds.new("studio")
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.8, 0.8, 0.8, 1)
-    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.75
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.55
     scene.world = world
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
-    sun.data.energy = 1.8
+    sun.data.energy = 2.3
+    sun.data.color = (1.0, 0.93, 0.82)
+    sun.data.angle = math.radians(20)
+    rim = bpy.data.objects.new("rim", bpy.data.lights.new("rim", "SUN"))
+    rim.data.energy = 2.0
+    rim.data.color = (0.8, 0.88, 1.0)
+    rim.rotation_euler = (math.radians(55), 0, math.radians(150))
+    scene.collection.objects.link(rim)
     sun.rotation_euler = (math.radians(45), math.radians(-20), 0)
     scene.collection.objects.link(sun)
     data = bpy.data.cameras.new("check")
