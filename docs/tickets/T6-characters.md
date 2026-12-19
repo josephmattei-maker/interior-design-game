@@ -41,3 +41,5 @@ Height, width and head size must be easy to change later without destroying the 
 Later the same day Joseph asked for the other head and body shapes to be removed for now, with only the code to adjust them later.
 - [x] No size blend shapes in the model; `person_shape.py` deleted.
 - [x] `PersonShape` keeps height, width and head size (base by default) and resizes a copy of the meshes only when asked.
+
+Hip dips removed at Joseph's request: the body outline now runs straight from waist to thigh (`base_body` widened at three rows).
