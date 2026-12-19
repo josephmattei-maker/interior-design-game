@@ -837,3 +837,9 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
 - **Slow panels:** the shop builds its tiles first and arrives two frames later, or the long frame swallows the fade.
 - **Delete dialog:** a borderless `ConfirmationDialog` in `PresetsPage`, styled by `AcceptDialog/styles/panel` in `ui_theme.tres`.
 - **How to test:** Settings, My presets, Delete; open the menu, shop and buy-plot prompt and watch them come up.
+
+## T2: lighting stability
+
+- **Street lamps cast shadows** (`road.gd`), so their light stops at house walls.
+- **Bounced light** was steady in measurements. The limits that keep it so are `BOUNCE_FEEDBACK` and switching SDFGI off on a walk, both in `graphics_applier.gd`.
+- **How to test:** at night, walk into a closed room beside the road. It should not be tinted orange.

@@ -72,6 +72,8 @@ func _lamps(layout: WorldLayout, z: float) -> void:
 			var light := OmniLight3D.new()
 			light.position = Vector3(x, 3.95, z + 0.9)
 			light.omni_range = 11.0
+			# A house can stand in reach of a lamp, and its walls have to stop the light.
+			light.shadow_enabled = true
 			light.light_color = lamp_glow
 			light.light_energy = 0.0
 			light.visible = false

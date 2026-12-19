@@ -10,6 +10,16 @@ Flow: To do -> Doing -> Review -> Done. Claude moves bugs up to Review. Only the
 - Reported: T1a review, from reading `scripts/timelapse/timelapse.gd` (not reproduced).
 - Expected: The wheel does nothing to the view over the controls.
 
+### [BUG-006] Street lamp shadows cannot be turned down on the Low preset
+- Subsystem: Lighting
+- Priority: Low
+- Reported: T2 review. Four lit lamps cast shadows at night on every preset (about 1.5 ms a frame on the RX 590). Look at it in T13.
+
+### [BUG-007] Lamp light reaches into cut-away rooms in the building view
+- Subsystem: Lighting
+- Priority: Low
+- Reported: T2. With walls or roof cut away, a street lamp lights the floor over the wall and its post can leave a thin shadow across it. Not the case on a walk.
+
 ## Doing
 
 ## Review
