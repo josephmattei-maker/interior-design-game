@@ -868,4 +868,4 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
 - `assets/blender/make_vehicles.py` makes the model; moving parts are separate nodes with their origins on the axles.
 - The rider: `assets/blender/make_rider.py` builds the skeleton, skinned meshes and texture atlas; `scripts/vehicles/rider.gd` poses it each frame with two-bone inverse kinematics to grips (children of the fork) and pedals. From the saddle the body and head only cast shadows. T6 can reuse the skeleton (built standing, arms out).
 
-- 2026-12-19, T6: one master body (`assets/characters/base_body.blend`, never edited by later steps); people are built from it by `make_person.py`; size is blend shapes set by `PersonShape`, not model edits.
+- 2026-12-19, T6: one master body (`assets/characters/base_body.blend`, never edited by later steps); people are built from it by `make_person.py`; the model has one shape, and `PersonShape` can resize a copy of its meshes later.

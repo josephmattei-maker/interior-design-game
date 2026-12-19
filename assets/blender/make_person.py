@@ -1,5 +1,6 @@
 # Dresses the master body (assets/characters/base_body.blend, which this only reads): the
-# features of the face, hair, shirt, trousers and shoes, plus the size blend shapes. Writes person.glb.
+# features of the face, hair, shirt, trousers and shoes. Writes person.glb, in one
+# size only: scripts/people/person_shape.gd can resize a copy in the game.
 #   blender --background --python assets/blender/make_person.py -- <folder for check pictures>
 import math
 import os
@@ -14,8 +15,6 @@ from mathutils.bvhtree import BVHTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(ROOT, "assets", "characters")
-sys.path.insert(0, HERE)
-import person_shape  # noqa: E402
 
 # The sheet the body was traced from: pixel rows to metres.
 FLOOR, PPM = 1152, 1125 / 1.75
@@ -387,17 +386,6 @@ def face_parts(head, skin, iris, lips, dark, brow, eye):
     return parts
 
 
-def add_shapes(part):
-    part.shape_key_add(name="Basis")
-    base = [v.co.copy() for v in part.data.vertices]
-    for name, change in person_shape.SHAPES.items():
-        key = part.shape_key_add(name=name)
-        key.slider_min, key.slider_max = -2.0, 2.0
-        key.value = 0.0   # Blender 5 starts a new key switched on.
-        for i, p in enumerate(base):
-            key.data[i].co = p + change(p)
-
-
 def main():
     out = sys.argv[sys.argv.index("--") + 1]
     os.makedirs(out, exist_ok=True)
@@ -440,14 +428,13 @@ def main():
     for part in parts:
         if not part.data.uv_layers:
             wrap(part, round_head)   # plain colours, but every part keeps UVs to paint on later
-        add_shapes(part)
 
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "person.blend"), relative_remap=False)
     bpy.ops.object.select_all(action="DESELECT")
     for part in parts:
         part.select_set(True)
     bpy.ops.export_scene.gltf(filepath=os.path.join(ROOT, "assets", "models", "people", "person.glb"), export_format="GLB", use_selection=True,
-                              export_morph=True, export_morph_normal=True, export_animations=False)
+                              export_animations=False)
     print("PERSON", sum(len(p.data.polygons) for p in parts), "faces")
     pictures(out, parts)
 

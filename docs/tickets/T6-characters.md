@@ -27,7 +27,7 @@ Height, width and head size must be easy to change later without destroying the 
 
 ## G2 results (waiting for approval)
 - `assets/blender/make_person.py` reads the approved body and never writes it. It paints the face and plaid (numpy, as there is no PIL here), cuts shirt, trousers and shoes as thin shells, adds the hair cap and exports `assets/models/people/person.glb`.
-- Sizes are three blend shapes (height, width, head size) from one rule in `assets/blender/person_shape.py`; `scripts/people/person_shape.gd` sets them and moves joints the same way (for G3).
+- Sizes: see the last section; the model itself has one shape.
 - Checked in Godot: 1.55 to 1.98 m, broad, big and small head, with no gaps between parts. Matte: roughness 0.85, specular 0.1.
 - Outline overlap with the sheet, dressed: front 90%, back 92%.
 - Not in the game yet; rig, animation and the bike are G3.
@@ -37,3 +37,7 @@ Height, width and head size must be easy to change later without destroying the 
 - [x] Wrinkles removed; only soft shading is painted.
 - [x] Eyeballs, pupils, lids, brows, nose and lips are shapes set on the head by `face_parts`; they follow the size blend shapes.
 - [x] Checked front, three-quarter and side in Godot; sizes and outline overlap (90% front, 92% back) rechecked.
+
+Later the same day Joseph asked for the other head and body shapes to be removed for now, with only the code to adjust them later.
+- [x] No size blend shapes in the model; `person_shape.py` deleted.
+- [x] `PersonShape` keeps height, width and head size (base by default) and resizes a copy of the meshes only when asked.
