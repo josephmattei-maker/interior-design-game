@@ -45,3 +45,6 @@ Later the same day Joseph asked for the other head and body shapes to be removed
 Hip dips removed at Joseph's request: the body outline now runs straight from waist to thigh (`base_body` widened at three rows).
 
 Polish pass ("make it 100x better looking"): side-parted hair grown from the head, ears, softer nose and mouth, catch-lights, open collar, cuffs, hem, buttons, belt, shoe soles, baked crease shading as vertex colour, mottled skin and woven plaid. Dressed overlap with the sheet is now front 89.5%, back 92% (the new hairstyle differs from the sheet).
+
+## "It should be 1 to 1" (2026-12-19)
+The polish pass was rejected: it invented hair, a smile, ears and a belt. The person now follows the turnaround sheet for shape, face build, hair cap, colours, shirt cut and soft light, compared front, back and face with the same camera. Differences kept on purpose, so it is not a copy of another game's character: no goatee, a green plaid instead of red. Outline overlap: front 90%, back 93%. The sheet has no side view.
