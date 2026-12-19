@@ -303,6 +303,10 @@ Entry template:
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
 
+### [Extra] No invisible block at the top of stairs: 2026-12-18
+- While on the stairs the walker bumped into the walls of the story below, so a downstairs wall under the landing stopped you. The upper half of a staircase now uses the upper story's walls (`WalkWorld.solid_story`).
+- **How to test it:** put a wall downstairs just past where the stairs land, then walk up.
+
 ### [Extra] Pointing at walls picks the right piece: 2026-12-18
 - The pointer was read 7 cm off along each wall (`HouseView.pick_face`), so paint often went to the piece next door or nowhere.
 - **How to test it:** paint walls, clicking near the ends of pieces, from several angles.

@@ -337,19 +337,20 @@ func _stance(delta: float) -> void:
 # Takes a step if the way is clear: slides along walls, climbs stairs, and stops at the edge of
 # the floor upstairs.
 func _move(step: Vector2) -> void:
-	var target := _world.push_out(_position + step, radius * _size, _floor, _doors.open)
+	var level := _world.solid_story(_position + step, _floor, _ramp)
+	var target := _world.push_out(_position + step, radius * _size, level, _doors.open)
 	# Furniture blocks only where it is taller than your feet can clear; slide along it.
 	var feet := _ground + _lift
 	var limit := feet + (step_height if _lift == 0.0 else air_step_height) * _size
 	var body := radius * _size * 0.8
-	var already := _world.in_the_way(_position, body, _floor, limit)
-	if _world.in_the_way(target, body, _floor, limit) > already:
+	var already := _world.in_the_way(_position, body, level, limit)
+	if _world.in_the_way(target, body, level, limit) > already:
 		var along_x := Vector2(target.x, _position.y)
 		var along_y := Vector2(_position.x, target.y)
-		if _world.in_the_way(along_x, body, _floor, limit) <= already:
+		if _world.in_the_way(along_x, body, level, limit) <= already:
 			target = along_x
 			_velocity.y = 0.0
-		elif _world.in_the_way(along_y, body, _floor, limit) <= already:
+		elif _world.in_the_way(along_y, body, level, limit) <= already:
 			target = along_y
 			_velocity.x = 0.0
 		else:
@@ -357,8 +358,9 @@ func _move(step: Vector2) -> void:
 			_velocity = Vector2.ZERO
 	var spot := _world.stand(target, _floor, _ramp)
 	var story: int = spot["floor"]
-	if story != _floor:
-		target = _world.push_out(target, radius * _size, story, _doors.open)
+	var now := _world.solid_story(target, _floor, _ramp)
+	if now != level:
+		target = _world.push_out(target, radius * _size, now, _doors.open)
 	var ramp: WalkWorld.Ramp = spot["ramp"]
 	if ramp == null and not _world.has_floor(target, story):
 		_velocity = Vector2.ZERO

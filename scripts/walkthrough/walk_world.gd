@@ -129,6 +129,16 @@ func stand(position: Vector2, floor_index: int, ramp: Ramp) -> Dictionary:
 	return {"floor": floor_index, "y": y, "ramp": null}
 
 
+## The story whose walls and things are at the walker's height at this spot: the one stood on,
+## and on the upper half of a staircase the one above, so nothing under the landing is in the way.
+func solid_story(position: Vector2, floor_index: int, ramp: Ramp) -> int:
+	var spot := stand(position, floor_index, ramp)
+	var on: Ramp = spot["ramp"]
+	if on == null:
+		return spot["floor"]
+	return on.low + (1 if _progress(on, position) > 0.5 else 0)
+
+
 ## The feet height here, up on a deck such as the gazebo's if the spot is on one.
 func raised(position: Vector2, floor_index: int, height: float) -> float:
 	for deck in _decks:
