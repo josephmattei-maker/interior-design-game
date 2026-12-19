@@ -70,6 +70,12 @@ kind = 1
 matches = PackedStringArray("Small props")
 count = 4
 
+[sub_resource type="Resource" id="Resource_garage"]
+script = ExtResource("1_g6lsy")
+text = "A garage with a car"
+kind = 4
+matches = PackedStringArray("garage")
+
 [resource]
 script = ExtResource("2_o1v8s")
 id = &"client_45"
@@ -78,10 +84,10 @@ display_name = "Noor, the surgeon"
 emoji_color = Color(0.3825, 0.85, 0.50855356, 1)
 story = "I've found the spot and I'd love a home to match.
 I'd love to try the arcade cabinet."
-budget = 120400
-max_floor_m2 = 126
-needs = Array[ExtResource("1_g6lsy")]([SubResource("Resource_g6lsy"), SubResource("Resource_o1v8s"), SubResource("Resource_s1t8y"), SubResource("Resource_uiu6a"), SubResource("Resource_1gwgx"), SubResource("Resource_jvspe"), SubResource("Resource_ao1pl"), SubResource("Resource_43gli"), SubResource("Resource_jlxjl")])
+budget = 133400
+max_floor_m2 = 144
+needs = Array[ExtResource("1_g6lsy")]([SubResource("Resource_g6lsy"), SubResource("Resource_o1v8s"), SubResource("Resource_s1t8y"), SubResource("Resource_uiu6a"), SubResource("Resource_1gwgx"), SubResource("Resource_jvspe"), SubResource("Resource_ao1pl"), SubResource("Resource_43gli"), SubResource("Resource_jlxjl"), SubResource("Resource_garage")])
 wishes = Array[ExtResource("1_g6lsy")]([SubResource("Resource_wdymb"), SubResource("Resource_l1oxa")])
 reactions = PackedStringArray("It will do. Thank you.", "This is lovely, thank you!", "Better than I imagined!")
 unlocks = Array[StringName]([&"arcade"])
-min_plots = 6
+min_plots = 7

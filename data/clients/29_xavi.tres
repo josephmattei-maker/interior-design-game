@@ -58,6 +58,12 @@ kind = 1
 matches = PackedStringArray("Decor")
 count = 2
 
+[sub_resource type="Resource" id="Resource_garage"]
+script = ExtResource("1_ts0i3")
+text = "A garage with a car"
+kind = 4
+matches = PackedStringArray("garage")
+
 [resource]
 script = ExtResource("2_jk1so")
 id = &"client_29"
@@ -66,10 +72,10 @@ display_name = "Xavi, the sailor"
 emoji_color = Color(0.633635, 0.85, 0.3825, 1)
 story = "I know what I like, and I'd like to see it all in one place.
 I'd love to try the boucle armchair."
-budget = 39400
-max_floor_m2 = 86
-needs = Array[ExtResource("1_ts0i3")]([SubResource("Resource_ts0i3"), SubResource("Resource_jk1so"), SubResource("Resource_cflmw"), SubResource("Resource_msadp"), SubResource("Resource_nx55h"), SubResource("Resource_ht1m4"), SubResource("Resource_mnuka")])
+budget = 52400
+max_floor_m2 = 104
+needs = Array[ExtResource("1_ts0i3")]([SubResource("Resource_ts0i3"), SubResource("Resource_jk1so"), SubResource("Resource_cflmw"), SubResource("Resource_msadp"), SubResource("Resource_nx55h"), SubResource("Resource_ht1m4"), SubResource("Resource_mnuka"), SubResource("Resource_garage")])
 wishes = Array[ExtResource("1_ts0i3")]([SubResource("Resource_yufye"), SubResource("Resource_rpw6g")])
 reactions = PackedStringArray("That\'s a home.", "You listened. Thank you.", "I\'m speechless. In a good way!")
 unlocks = Array[StringName]([&"boucle_armchair"])
-min_plots = 4
+min_plots = 5

@@ -65,6 +65,12 @@ kind = 6
 matches = PackedStringArray("Timber")
 count = 5
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_rjhv6")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_i4ajh")
 id = &"client_104"
@@ -72,8 +78,8 @@ order = 81
 display_name = "Viktor, the surveyor"
 emoji_color = Color(0.455, 0.413, 0.841, 1)
 story = "I saw the Timber catalog and I can't stop thinking about it."
-budget = 44200
-needs = Array[ExtResource("1_rjhv6")]([SubResource("Resource_rjhv6"), SubResource("Resource_i4ajh"), SubResource("Resource_6v5n1"), SubResource("Resource_1eeq1"), SubResource("Resource_xf5y2"), SubResource("Resource_w7x0y"), SubResource("Resource_6bt7j")])
+budget = 45200
+needs = Array[ExtResource("1_rjhv6")]([SubResource("Resource_rjhv6"), SubResource("Resource_i4ajh"), SubResource("Resource_6v5n1"), SubResource("Resource_1eeq1"), SubResource("Resource_xf5y2"), SubResource("Resource_w7x0y"), SubResource("Resource_6bt7j"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_rjhv6")]([SubResource("Resource_set"), SubResource("Resource_tu23x")])
 reactions = PackedStringArray("Fine work.", "I\'m happy with this.", "Wow. Just wow.")
 unlocks = Array[StringName]([&"midcentury_desk"])

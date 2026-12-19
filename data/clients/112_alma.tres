@@ -64,6 +64,12 @@ kind = 6
 matches = PackedStringArray("Coastal")
 count = 6
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_6cc82")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_7bhjl")
 id = &"client_112"
@@ -71,9 +77,9 @@ order = 93
 display_name = "Alma, the ranger"
 emoji_color = Color(0.606, 0.639, 0.671, 1)
 story = "Build around the Coastal collection, please."
-budget = 63900
+budget = 64900
 max_floor_m2 = 108
-needs = Array[ExtResource("1_6cc82")]([SubResource("Resource_6cc82"), SubResource("Resource_7bhjl"), SubResource("Resource_liuvj"), SubResource("Resource_ym6mb"), SubResource("Resource_ok5ii"), SubResource("Resource_r7v5i"), SubResource("Resource_avcrq"), SubResource("Resource_pt70v")])
+needs = Array[ExtResource("1_6cc82")]([SubResource("Resource_6cc82"), SubResource("Resource_7bhjl"), SubResource("Resource_liuvj"), SubResource("Resource_ym6mb"), SubResource("Resource_ok5ii"), SubResource("Resource_r7v5i"), SubResource("Resource_avcrq"), SubResource("Resource_pt70v"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_6cc82")]([SubResource("Resource_set"), SubResource("Resource_yu2ix")])
 reactions = PackedStringArray("That\'s a home.", "You listened. Thank you.", "I\'m speechless. In a good way!")
 unlocks = Array[StringName]([&"foundry_bed_double"])

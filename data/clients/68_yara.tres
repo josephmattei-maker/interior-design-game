@@ -47,6 +47,12 @@ kind = 6
 matches = PackedStringArray("Scandi")
 count = 3
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_7qbqt")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_dnfuq")
 id = &"client_68"
@@ -54,8 +60,8 @@ order = 27
 display_name = "Yara, the roofer"
 emoji_color = Color(0.718, 0.808, 0.427, 1)
 story = "I saw the Scandi catalog and I can't stop thinking about it."
-budget = 8800
-needs = Array[ExtResource("1_7qbqt")]([SubResource("Resource_7qbqt"), SubResource("Resource_dnfuq"), SubResource("Resource_mu4q6"), SubResource("Resource_245j1")])
+budget = 9800
+needs = Array[ExtResource("1_7qbqt")]([SubResource("Resource_7qbqt"), SubResource("Resource_dnfuq"), SubResource("Resource_mu4q6"), SubResource("Resource_245j1"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_7qbqt")]([SubResource("Resource_set"), SubResource("Resource_2bol6")])
 reactions = PackedStringArray("That\'s a home.", "You listened. Thank you.", "I\'m speechless. In a good way!")
 unlocks = Array[StringName]([&"farmhouse_desk"])

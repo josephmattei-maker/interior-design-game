@@ -70,6 +70,12 @@ kind = 6
 matches = PackedStringArray("Japandi")
 count = 7
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_5fgjs")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_se5fu")
 id = &"client_142"
@@ -77,8 +83,8 @@ order = 138
 display_name = "Gideon, the botanist"
 emoji_color = Color(0.700, 0.780, 0.389, 1)
 story = "Build around the Japandi collection, please."
-budget = 109200
-needs = Array[ExtResource("1_5fgjs")]([SubResource("Resource_5fgjs"), SubResource("Resource_se5fu"), SubResource("Resource_j580o"), SubResource("Resource_alixn"), SubResource("Resource_wdwry"), SubResource("Resource_v8tjv"), SubResource("Resource_se62g"), SubResource("Resource_ftbq6"), SubResource("Resource_iwvu2")])
+budget = 110200
+needs = Array[ExtResource("1_5fgjs")]([SubResource("Resource_5fgjs"), SubResource("Resource_se5fu"), SubResource("Resource_j580o"), SubResource("Resource_alixn"), SubResource("Resource_wdwry"), SubResource("Resource_v8tjv"), SubResource("Resource_se62g"), SubResource("Resource_ftbq6"), SubResource("Resource_iwvu2"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_5fgjs")]([SubResource("Resource_set"), SubResource("Resource_aispe")])
 reactions = PackedStringArray("That\'s a home.", "You listened. Thank you.", "I\'m speechless. In a good way!")
 unlocks = Array[StringName]([&"loft_dressing_table"])

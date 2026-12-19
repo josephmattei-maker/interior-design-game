@@ -71,6 +71,12 @@ kind = 6
 matches = PackedStringArray("Teak")
 count = 5
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_mhxkv")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_ne65j")
 id = &"client_110"
@@ -78,8 +84,8 @@ order = 90
 display_name = "Mina, the cheesemaker"
 emoji_color = Color(0.568, 0.817, 0.596, 1)
 story = "I saw the Teak catalog and I can't stop thinking about it."
-budget = 51300
-needs = Array[ExtResource("1_mhxkv")]([SubResource("Resource_mhxkv"), SubResource("Resource_ne65j"), SubResource("Resource_1o6ua"), SubResource("Resource_8dul4"), SubResource("Resource_of1kv"), SubResource("Resource_stajy"), SubResource("Resource_qxeur"), SubResource("Resource_3gyme")])
+budget = 52300
+needs = Array[ExtResource("1_mhxkv")]([SubResource("Resource_mhxkv"), SubResource("Resource_ne65j"), SubResource("Resource_1o6ua"), SubResource("Resource_8dul4"), SubResource("Resource_of1kv"), SubResource("Resource_stajy"), SubResource("Resource_qxeur"), SubResource("Resource_3gyme"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_mhxkv")]([SubResource("Resource_set"), SubResource("Resource_4o3a2")])
 reactions = PackedStringArray("It will do. Thank you.", "This is lovely, thank you!", "Better than I imagined!")
 unlocks = Array[StringName]([&"seventies_chandelier"])

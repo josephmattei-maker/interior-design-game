@@ -64,6 +64,12 @@ kind = 6
 matches = PackedStringArray("Timber")
 count = 6
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_d6x2w")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_fgo1l")
 id = &"client_118"
@@ -71,8 +77,8 @@ order = 102
 display_name = "Rhea, the translator"
 emoji_color = Color(0.718, 0.573, 0.427, 1)
 story = "Build around the Timber collection, please."
-budget = 60000
-needs = Array[ExtResource("1_d6x2w")]([SubResource("Resource_d6x2w"), SubResource("Resource_fgo1l"), SubResource("Resource_43atm"), SubResource("Resource_co0xn"), SubResource("Resource_tobcc"), SubResource("Resource_arv20"), SubResource("Resource_opplq"), SubResource("Resource_qgmus")])
+budget = 61000
+needs = Array[ExtResource("1_d6x2w")]([SubResource("Resource_d6x2w"), SubResource("Resource_fgo1l"), SubResource("Resource_43atm"), SubResource("Resource_co0xn"), SubResource("Resource_tobcc"), SubResource("Resource_arv20"), SubResource("Resource_opplq"), SubResource("Resource_qgmus"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_d6x2w")]([SubResource("Resource_set"), SubResource("Resource_b8xg3")])
 reactions = PackedStringArray("It will do. Thank you.", "This is lovely, thank you!", "Better than I imagined!")
 unlocks = Array[StringName]([&"atelier_dressing_table"])

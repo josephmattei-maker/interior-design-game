@@ -70,6 +70,12 @@ kind = 1
 matches = PackedStringArray("Garden")
 count = 4
 
+[sub_resource type="Resource" id="Resource_garage"]
+script = ExtResource("1_bxibw")
+text = "A garage with a car"
+kind = 4
+matches = PackedStringArray("garage")
+
 [resource]
 script = ExtResource("2_p6xhu")
 id = &"client_40"
@@ -78,10 +84,10 @@ display_name = "Ivo, the chemist"
 emoji_color = Color(0.5579327, 0.3825, 0.85, 1)
 story = "We're moving in next month, so there's no time to waste!
 I'd love to try the double range oven."
-budget = 71400
-max_floor_m2 = 126
-needs = Array[ExtResource("1_bxibw")]([SubResource("Resource_bxibw"), SubResource("Resource_p6xhu"), SubResource("Resource_6ddql"), SubResource("Resource_uv4gn"), SubResource("Resource_e5naj"), SubResource("Resource_lmlmg"), SubResource("Resource_o1yfd"), SubResource("Resource_cinyw"), SubResource("Resource_cp0oh")])
+budget = 84400
+max_floor_m2 = 144
+needs = Array[ExtResource("1_bxibw")]([SubResource("Resource_bxibw"), SubResource("Resource_p6xhu"), SubResource("Resource_6ddql"), SubResource("Resource_uv4gn"), SubResource("Resource_e5naj"), SubResource("Resource_lmlmg"), SubResource("Resource_o1yfd"), SubResource("Resource_cinyw"), SubResource("Resource_cp0oh"), SubResource("Resource_garage")])
 wishes = Array[ExtResource("1_bxibw")]([SubResource("Resource_lqmh6"), SubResource("Resource_pvyfv")])
 reactions = PackedStringArray("It will do. Thank you.", "This is lovely, thank you!", "Better than I imagined!")
 unlocks = Array[StringName]([&"range_oven"])
-min_plots = 6
+min_plots = 7

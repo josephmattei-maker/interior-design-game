@@ -64,6 +64,12 @@ kind = 1
 matches = PackedStringArray("Plants")
 count = 4
 
+[sub_resource type="Resource" id="Resource_garage"]
+script = ExtResource("1_mhxkv")
+text = "A garage with a car"
+kind = 4
+matches = PackedStringArray("garage")
+
 [resource]
 script = ExtResource("2_ne65j")
 id = &"client_30"
@@ -72,9 +78,9 @@ display_name = "Yara, the writer"
 emoji_color = Color(0.5587586, 0.85, 0.3825, 1)
 story = "Friends are always over, so it has to work for company.
 I'd love to try the velvet armchair."
-budget = 36600
-needs = Array[ExtResource("1_mhxkv")]([SubResource("Resource_mhxkv"), SubResource("Resource_ne65j"), SubResource("Resource_1o6ua"), SubResource("Resource_8dul4"), SubResource("Resource_of1kv"), SubResource("Resource_stajy"), SubResource("Resource_qxeur"), SubResource("Resource_3gyme")])
+budget = 49600
+needs = Array[ExtResource("1_mhxkv")]([SubResource("Resource_mhxkv"), SubResource("Resource_ne65j"), SubResource("Resource_1o6ua"), SubResource("Resource_8dul4"), SubResource("Resource_of1kv"), SubResource("Resource_stajy"), SubResource("Resource_qxeur"), SubResource("Resource_3gyme"), SubResource("Resource_garage")])
 wishes = Array[ExtResource("1_mhxkv")]([SubResource("Resource_4o3a2"), SubResource("Resource_6p2mq")])
 reactions = PackedStringArray("It will do. Thank you.", "This is lovely, thank you!", "Better than I imagined!")
 unlocks = Array[StringName]([&"velvet_armchair"])
-min_plots = 5
+min_plots = 6

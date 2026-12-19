@@ -70,6 +70,12 @@ kind = 1
 matches = PackedStringArray("Lighting")
 count = 2
 
+[sub_resource type="Resource" id="Resource_garage"]
+script = ExtResource("1_1cg0u")
+text = "A garage with a car"
+kind = 4
+matches = PackedStringArray("garage")
+
 [resource]
 script = ExtResource("2_4l4te")
 id = &"client_48"
@@ -78,9 +84,9 @@ display_name = "Rafi, the magician"
 emoji_color = Color(0.3825, 0.7940503, 0.85, 1)
 story = "We're moving in next month, so there's no time to waste!
 I'd love to try the fireplace."
-budget = 130800
-needs = Array[ExtResource("1_1cg0u")]([SubResource("Resource_1cg0u"), SubResource("Resource_4l4te"), SubResource("Resource_2h0pp"), SubResource("Resource_cutmd"), SubResource("Resource_eiq2u"), SubResource("Resource_3oxrv"), SubResource("Resource_u84ji"), SubResource("Resource_f5stb"), SubResource("Resource_nwt0i")])
+budget = 143800
+needs = Array[ExtResource("1_1cg0u")]([SubResource("Resource_1cg0u"), SubResource("Resource_4l4te"), SubResource("Resource_2h0pp"), SubResource("Resource_cutmd"), SubResource("Resource_eiq2u"), SubResource("Resource_3oxrv"), SubResource("Resource_u84ji"), SubResource("Resource_f5stb"), SubResource("Resource_nwt0i"), SubResource("Resource_garage")])
 wishes = Array[ExtResource("1_1cg0u")]([SubResource("Resource_anchj"), SubResource("Resource_joxsr")])
 reactions = PackedStringArray("Fine work.", "I\'m happy with this.", "Wow. Just wow.")
 unlocks = Array[StringName]([&"fireplace"])
-min_plots = 6
+min_plots = 7

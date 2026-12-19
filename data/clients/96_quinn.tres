@@ -52,6 +52,12 @@ kind = 6
 matches = PackedStringArray("Shaker")
 count = 5
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_doe76")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_vw21t")
 id = &"client_96"
@@ -59,8 +65,8 @@ order = 69
 display_name = "Quinn, the animator"
 emoji_color = Color(0.775, 0.657, 0.540, 1)
 story = "My whole moodboard is Shaker. Show me."
-budget = 27700
-needs = Array[ExtResource("1_doe76")]([SubResource("Resource_doe76"), SubResource("Resource_vw21t"), SubResource("Resource_y1ol1"), SubResource("Resource_wbxp8"), SubResource("Resource_s4fqa"), SubResource("Resource_q4q6n")])
+budget = 28700
+needs = Array[ExtResource("1_doe76")]([SubResource("Resource_doe76"), SubResource("Resource_vw21t"), SubResource("Resource_y1ol1"), SubResource("Resource_wbxp8"), SubResource("Resource_s4fqa"), SubResource("Resource_q4q6n"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_doe76")]([SubResource("Resource_set"), SubResource("Resource_y1ge4")])
 reactions = PackedStringArray("It will do. Thank you.", "This is lovely, thank you!", "Better than I imagined!")
 unlocks = Array[StringName]([&"midcentury_armchair"])

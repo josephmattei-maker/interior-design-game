@@ -40,6 +40,12 @@ kind = 6
 matches = PackedStringArray("Scandi")
 count = 4
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_fc405")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_rc5xr")
 id = &"client_72"
@@ -47,8 +53,8 @@ order = 33
 display_name = "Bruno, the luthier"
 emoji_color = Color(0.794, 0.450, 0.577, 1)
 story = "My whole moodboard is Scandi. Show me."
-budget = 12200
-needs = Array[ExtResource("1_fc405")]([SubResource("Resource_fc405"), SubResource("Resource_rc5xr"), SubResource("Resource_go1js"), SubResource("Resource_bxfti")])
+budget = 13200
+needs = Array[ExtResource("1_fc405")]([SubResource("Resource_fc405"), SubResource("Resource_rc5xr"), SubResource("Resource_go1js"), SubResource("Resource_bxfti"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_fc405")]([SubResource("Resource_set"), SubResource("Resource_6xaih")])
 reactions = PackedStringArray("It will do. Thank you.", "This is lovely, thank you!", "Better than I imagined!")
 unlocks = Array[StringName]([&"coastal_armchair"])

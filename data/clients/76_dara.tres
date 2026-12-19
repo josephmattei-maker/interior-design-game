@@ -53,6 +53,12 @@ kind = 6
 matches = PackedStringArray("Bubble")
 count = 4
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_jnlvw")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_s6li6")
 id = &"client_76"
@@ -60,8 +66,8 @@ order = 39
 display_name = "Dara, the astronomer"
 emoji_color = Color(0.399, 0.563, 0.728, 1)
 story = "Build around the Bubble collection, please."
-budget = 13700
-needs = Array[ExtResource("1_jnlvw")]([SubResource("Resource_jnlvw"), SubResource("Resource_s6li6"), SubResource("Resource_knd3h"), SubResource("Resource_6i4ct"), SubResource("Resource_heaxx")])
+budget = 14700
+needs = Array[ExtResource("1_jnlvw")]([SubResource("Resource_jnlvw"), SubResource("Resource_s6li6"), SubResource("Resource_knd3h"), SubResource("Resource_6i4ct"), SubResource("Resource_heaxx"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_jnlvw")]([SubResource("Resource_set"), SubResource("Resource_18sib")])
 reactions = PackedStringArray("That\'s a home.", "You listened. Thank you.", "I\'m speechless. In a good way!")
 unlocks = Array[StringName]([&"timber_bed_double"])

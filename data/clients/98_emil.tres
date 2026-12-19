@@ -65,6 +65,12 @@ kind = 6
 matches = PackedStringArray("Coastal")
 count = 5
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_6vny7")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_04j1m")
 id = &"client_98"
@@ -72,8 +78,8 @@ order = 72
 display_name = "Emil, the perfumer"
 emoji_color = Color(0.812, 0.479, 0.615, 1)
 story = "I saw the Coastal catalog and I can't stop thinking about it."
-budget = 30500
-needs = Array[ExtResource("1_6vny7")]([SubResource("Resource_6vny7"), SubResource("Resource_04j1m"), SubResource("Resource_xgsr6"), SubResource("Resource_61ms4"), SubResource("Resource_a2icb"), SubResource("Resource_65071"), SubResource("Resource_4rckv")])
+budget = 31500
+needs = Array[ExtResource("1_6vny7")]([SubResource("Resource_6vny7"), SubResource("Resource_04j1m"), SubResource("Resource_xgsr6"), SubResource("Resource_61ms4"), SubResource("Resource_a2icb"), SubResource("Resource_65071"), SubResource("Resource_4rckv"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_6vny7")]([SubResource("Resource_set"), SubResource("Resource_hy3eh")])
 reactions = PackedStringArray("Fine work.", "I\'m happy with this.", "Wow. Just wow.")
 unlocks = Array[StringName]([&"timber_cabinet"])

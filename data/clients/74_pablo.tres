@@ -53,6 +53,12 @@ kind = 6
 matches = PackedStringArray("Farmhouse")
 count = 4
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_hdre5")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_lnoqf")
 id = &"client_74"
@@ -60,8 +66,8 @@ order = 36
 display_name = "Pablo, the glassblower"
 emoji_color = Color(0.831, 0.742, 0.653, 1)
 story = "I saw the Farmhouse catalog and I can't stop thinking about it."
-budget = 11700
-needs = Array[ExtResource("1_hdre5")]([SubResource("Resource_hdre5"), SubResource("Resource_lnoqf"), SubResource("Resource_qkdq5"), SubResource("Resource_v32yp"), SubResource("Resource_w2tkl")])
+budget = 12700
+needs = Array[ExtResource("1_hdre5")]([SubResource("Resource_hdre5"), SubResource("Resource_lnoqf"), SubResource("Resource_qkdq5"), SubResource("Resource_v32yp"), SubResource("Resource_w2tkl"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_hdre5")]([SubResource("Resource_set"), SubResource("Resource_rlurd")])
 reactions = PackedStringArray("It will do. Thank you.", "This is lovely, thank you!", "Better than I imagined!")
 unlocks = Array[StringName]([&"shaker_chandelier"])

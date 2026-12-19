@@ -58,6 +58,12 @@ kind = 1
 matches = PackedStringArray("Garden")
 count = 4
 
+[sub_resource type="Resource" id="Resource_garage"]
+script = ExtResource("1_k6gah")
+text = "A garage with a car"
+kind = 4
+matches = PackedStringArray("garage")
+
 [resource]
 script = ExtResource("2_vqveu")
 id = &"client_26"
@@ -66,9 +72,9 @@ display_name = "Uma, the banker"
 emoji_color = Color(0.5972867, 0.85, 0.3825, 1)
 story = "We're moving in next month, so there's no time to waste!
 I'd love to try the antique globe bar."
-budget = 35900
-needs = Array[ExtResource("1_k6gah")]([SubResource("Resource_k6gah"), SubResource("Resource_vqveu"), SubResource("Resource_p7xvn"), SubResource("Resource_2cylj"), SubResource("Resource_jtcf7"), SubResource("Resource_oi0am"), SubResource("Resource_45hlx")])
+budget = 48900
+needs = Array[ExtResource("1_k6gah")]([SubResource("Resource_k6gah"), SubResource("Resource_vqveu"), SubResource("Resource_p7xvn"), SubResource("Resource_2cylj"), SubResource("Resource_jtcf7"), SubResource("Resource_oi0am"), SubResource("Resource_45hlx"), SubResource("Resource_garage")])
 wishes = Array[ExtResource("1_k6gah")]([SubResource("Resource_tk158"), SubResource("Resource_xpqql")])
 reactions = PackedStringArray("Fine work.", "I\'m happy with this.", "Wow. Just wow.")
 unlocks = Array[StringName]([&"globe_bar"])
-min_plots = 5
+min_plots = 6

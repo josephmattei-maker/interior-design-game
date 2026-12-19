@@ -58,6 +58,12 @@ kind = 6
 matches = PackedStringArray("Shaker")
 count = 5
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_paoiv")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_81oi1")
 id = &"client_106"
@@ -65,8 +71,8 @@ order = 84
 display_name = "Juno, the diver"
 emoji_color = Color(0.493, 0.704, 0.446, 1)
 story = "Build around the Shaker collection, please."
-budget = 44200
-needs = Array[ExtResource("1_paoiv")]([SubResource("Resource_paoiv"), SubResource("Resource_81oi1"), SubResource("Resource_ltapm"), SubResource("Resource_qufko"), SubResource("Resource_5pl87"), SubResource("Resource_50fyh"), SubResource("Resource_8oun6")])
+budget = 45200
+needs = Array[ExtResource("1_paoiv")]([SubResource("Resource_paoiv"), SubResource("Resource_81oi1"), SubResource("Resource_ltapm"), SubResource("Resource_qufko"), SubResource("Resource_5pl87"), SubResource("Resource_50fyh"), SubResource("Resource_8oun6"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_paoiv")]([SubResource("Resource_set"), SubResource("Resource_wivyw")])
 reactions = PackedStringArray("Fine work.", "I\'m happy with this.", "Wow. Just wow.")
 unlocks = Array[StringName]([&"japandi_dressing_table"])

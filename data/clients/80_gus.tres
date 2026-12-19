@@ -53,6 +53,12 @@ kind = 6
 matches = PackedStringArray("Farmhouse")
 count = 4
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_j57tx")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_p554r")
 id = &"client_80"
@@ -60,8 +66,8 @@ order = 45
 display_name = "Gus, the botanist"
 emoji_color = Color(0.474, 0.676, 0.408, 1)
 story = "I saw the Farmhouse catalog and I can't stop thinking about it."
-budget = 14600
-needs = Array[ExtResource("1_j57tx")]([SubResource("Resource_j57tx"), SubResource("Resource_p554r"), SubResource("Resource_tb67t"), SubResource("Resource_bg1pa"), SubResource("Resource_gurdu")])
+budget = 15600
+needs = Array[ExtResource("1_j57tx")]([SubResource("Resource_j57tx"), SubResource("Resource_p554r"), SubResource("Resource_tb67t"), SubResource("Resource_bg1pa"), SubResource("Resource_gurdu"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_j57tx")]([SubResource("Resource_set"), SubResource("Resource_c6pxv")])
 reactions = PackedStringArray("That\'s a home.", "You listened. Thank you.", "I\'m speechless. In a good way!")
 unlocks = Array[StringName]([&"shaker_desk"])

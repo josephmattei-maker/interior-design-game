@@ -65,6 +65,12 @@ kind = 6
 matches = PackedStringArray("Coastal")
 count = 5
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_k6gah")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_vqveu")
 id = &"client_102"
@@ -72,8 +78,8 @@ order = 78
 display_name = "Hana, the ferry pilot"
 emoji_color = Color(0.418, 0.592, 0.765, 1)
 story = "My whole moodboard is Coastal. Show me."
-budget = 37900
-needs = Array[ExtResource("1_k6gah")]([SubResource("Resource_k6gah"), SubResource("Resource_vqveu"), SubResource("Resource_p7xvn"), SubResource("Resource_2cylj"), SubResource("Resource_jtcf7"), SubResource("Resource_oi0am"), SubResource("Resource_45hlx")])
+budget = 38900
+needs = Array[ExtResource("1_k6gah")]([SubResource("Resource_k6gah"), SubResource("Resource_vqveu"), SubResource("Resource_p7xvn"), SubResource("Resource_2cylj"), SubResource("Resource_jtcf7"), SubResource("Resource_oi0am"), SubResource("Resource_45hlx"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_k6gah")]([SubResource("Resource_set"), SubResource("Resource_tk158")])
 reactions = PackedStringArray("Fine work.", "I\'m happy with this.", "Wow. Just wow.")
 unlocks = Array[StringName]([&"seventies_chaise"])

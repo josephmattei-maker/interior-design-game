@@ -40,6 +40,12 @@ kind = 6
 matches = PackedStringArray("Bubble")
 count = 3
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_7q3lp")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_71mvy")
 id = &"client_66"
@@ -47,9 +53,9 @@ order = 24
 display_name = "Kira, the fisher"
 emoji_color = Color(0.681, 0.516, 0.822, 1)
 story = "My whole moodboard is Bubble. Show me."
-budget = 7700
+budget = 8700
 max_floor_m2 = 34
-needs = Array[ExtResource("1_7q3lp")]([SubResource("Resource_7q3lp"), SubResource("Resource_71mvy"), SubResource("Resource_g0j6o"), SubResource("Resource_hqgla")])
+needs = Array[ExtResource("1_7q3lp")]([SubResource("Resource_7q3lp"), SubResource("Resource_71mvy"), SubResource("Resource_g0j6o"), SubResource("Resource_hqgla"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_7q3lp")]([SubResource("Resource_set"), SubResource("Resource_h7vmr")])
 reactions = PackedStringArray("It will do. Thank you.", "This is lovely, thank you!", "Better than I imagined!")
 unlocks = Array[StringName]([&"shaker_chaise"])

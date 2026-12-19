@@ -46,6 +46,12 @@ kind = 6
 matches = PackedStringArray("Farmhouse")
 count = 4
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_vojd8")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_vr647")
 id = &"client_84"
@@ -53,8 +59,8 @@ order = 51
 display_name = "Ivo, the midwife"
 emoji_color = Color(0.549, 0.789, 0.559, 1)
 story = "My whole moodboard is Farmhouse. Show me."
-budget = 16300
-needs = Array[ExtResource("1_vojd8")]([SubResource("Resource_vojd8"), SubResource("Resource_vr647"), SubResource("Resource_wqoyo"), SubResource("Resource_kem0g"), SubResource("Resource_wymw1")])
+budget = 17300
+needs = Array[ExtResource("1_vojd8")]([SubResource("Resource_vojd8"), SubResource("Resource_vr647"), SubResource("Resource_wqoyo"), SubResource("Resource_kem0g"), SubResource("Resource_wymw1"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_vojd8")]([SubResource("Resource_set"), SubResource("Resource_qqqkg")])
 reactions = PackedStringArray("Fine work.", "I\'m happy with this.", "Wow. Just wow.")
 unlocks = Array[StringName]([&"timber_armchair"])

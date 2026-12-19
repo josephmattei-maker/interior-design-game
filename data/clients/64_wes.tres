@@ -40,6 +40,12 @@ kind = 6
 matches = PackedStringArray("Lakeside")
 count = 3
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_pp8y4")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_eic5v")
 id = &"client_64"
@@ -47,8 +53,8 @@ order = 21
 display_name = "Wes, the cartographer"
 emoji_color = Color(0.643, 0.695, 0.747, 1)
 story = "Build around the Lakeside collection, please."
-budget = 6100
-needs = Array[ExtResource("1_pp8y4")]([SubResource("Resource_pp8y4"), SubResource("Resource_eic5v"), SubResource("Resource_3nlm1"), SubResource("Resource_kgf4j")])
+budget = 7100
+needs = Array[ExtResource("1_pp8y4")]([SubResource("Resource_pp8y4"), SubResource("Resource_eic5v"), SubResource("Resource_3nlm1"), SubResource("Resource_kgf4j"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_pp8y4")]([SubResource("Resource_set"), SubResource("Resource_kkcod")])
 reactions = PackedStringArray("Fine work.", "I\'m happy with this.", "Wow. Just wow.")
 unlocks = Array[StringName]([&"coastal_bed_double"])

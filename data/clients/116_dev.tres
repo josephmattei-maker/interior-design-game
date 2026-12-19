@@ -64,6 +64,12 @@ kind = 6
 matches = PackedStringArray("Seventies")
 count = 6
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_bxkfv")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_inmos")
 id = &"client_116"
@@ -71,8 +77,8 @@ order = 99
 display_name = "Dev, the brewer"
 emoji_color = Color(0.681, 0.751, 0.822, 1)
 story = "I saw the Seventies catalog and I can't stop thinking about it."
-budget = 61900
-needs = Array[ExtResource("1_bxkfv")]([SubResource("Resource_bxkfv"), SubResource("Resource_inmos"), SubResource("Resource_e5863"), SubResource("Resource_ym4dn"), SubResource("Resource_25ber"), SubResource("Resource_gxxno"), SubResource("Resource_mm37h"), SubResource("Resource_11ita")])
+budget = 62900
+needs = Array[ExtResource("1_bxkfv")]([SubResource("Resource_bxkfv"), SubResource("Resource_inmos"), SubResource("Resource_e5863"), SubResource("Resource_ym4dn"), SubResource("Resource_25ber"), SubResource("Resource_gxxno"), SubResource("Resource_mm37h"), SubResource("Resource_11ita"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_bxkfv")]([SubResource("Resource_set"), SubResource("Resource_fic25")])
 reactions = PackedStringArray("That\'s a home.", "You listened. Thank you.", "I\'m speechless. In a good way!")
 unlocks = Array[StringName]([&"japandi_desk"])

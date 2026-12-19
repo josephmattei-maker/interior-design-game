@@ -77,6 +77,12 @@ kind = 6
 matches = PackedStringArray("Seventies")
 count = 6
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_bxibw")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_p6xhu")
 id = &"client_130"
@@ -84,9 +90,9 @@ order = 120
 display_name = "Marlo, the roofer"
 emoji_color = Color(0.474, 0.441, 0.408, 1)
 story = "Build around the Seventies collection, please."
-budget = 79900
+budget = 80900
 max_floor_m2 = 126
-needs = Array[ExtResource("1_bxibw")]([SubResource("Resource_bxibw"), SubResource("Resource_p6xhu"), SubResource("Resource_6ddql"), SubResource("Resource_uv4gn"), SubResource("Resource_e5naj"), SubResource("Resource_lmlmg"), SubResource("Resource_o1yfd"), SubResource("Resource_cinyw"), SubResource("Resource_cp0oh")])
+needs = Array[ExtResource("1_bxibw")]([SubResource("Resource_bxibw"), SubResource("Resource_p6xhu"), SubResource("Resource_6ddql"), SubResource("Resource_uv4gn"), SubResource("Resource_e5naj"), SubResource("Resource_lmlmg"), SubResource("Resource_o1yfd"), SubResource("Resource_cinyw"), SubResource("Resource_cp0oh"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_bxibw")]([SubResource("Resource_set"), SubResource("Resource_lqmh6")])
 reactions = PackedStringArray("It will do. Thank you.", "This is lovely, thank you!", "Better than I imagined!")
 unlocks = Array[StringName]([&"riviera_dressing_table"])

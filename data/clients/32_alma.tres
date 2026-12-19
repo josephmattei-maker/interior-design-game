@@ -64,6 +64,12 @@ kind = 1
 matches = PackedStringArray("Garden")
 count = 4
 
+[sub_resource type="Resource" id="Resource_garage"]
+script = ExtResource("1_6ycat")
+text = "A garage with a car"
+kind = 4
+matches = PackedStringArray("garage")
+
 [resource]
 script = ExtResource("2_djawf")
 id = &"client_32"
@@ -72,9 +78,9 @@ display_name = "Alma, the florist"
 emoji_color = Color(0.3825, 0.85, 0.75006306, 1)
 story = "Work has been wild. I want somewhere calm to come back to.
 I'd love to try the triple screen gaming rig."
-budget = 62300
-needs = Array[ExtResource("1_6ycat")]([SubResource("Resource_6ycat"), SubResource("Resource_djawf"), SubResource("Resource_uuc0k"), SubResource("Resource_cd6gl"), SubResource("Resource_dpufo"), SubResource("Resource_ay4xe"), SubResource("Resource_fvbgl"), SubResource("Resource_00i77")])
+budget = 75300
+needs = Array[ExtResource("1_6ycat")]([SubResource("Resource_6ycat"), SubResource("Resource_djawf"), SubResource("Resource_uuc0k"), SubResource("Resource_cd6gl"), SubResource("Resource_dpufo"), SubResource("Resource_ay4xe"), SubResource("Resource_fvbgl"), SubResource("Resource_00i77"), SubResource("Resource_garage")])
 wishes = Array[ExtResource("1_6ycat")]([SubResource("Resource_y70tu"), SubResource("Resource_a0ods")])
 reactions = PackedStringArray("It will do. Thank you.", "This is lovely, thank you!", "Better than I imagined!")
 unlocks = Array[StringName]([&"gaming_rig"])
-min_plots = 5
+min_plots = 6

@@ -52,6 +52,12 @@ kind = 6
 matches = PackedStringArray("Shaker")
 count = 5
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_ymguy")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_syytq")
 id = &"client_92"
@@ -59,9 +65,9 @@ order = 63
 display_name = "Noor, the postwoman"
 emoji_color = Color(0.700, 0.545, 0.389, 1)
 story = "I saw the Shaker catalog and I can't stop thinking about it."
-budget = 25100
+budget = 26100
 max_floor_m2 = 61
-needs = Array[ExtResource("1_ymguy")]([SubResource("Resource_ymguy"), SubResource("Resource_syytq"), SubResource("Resource_02t3f"), SubResource("Resource_wp844"), SubResource("Resource_xg0o7"), SubResource("Resource_08ffc")])
+needs = Array[ExtResource("1_ymguy")]([SubResource("Resource_ymguy"), SubResource("Resource_syytq"), SubResource("Resource_02t3f"), SubResource("Resource_wp844"), SubResource("Resource_xg0o7"), SubResource("Resource_08ffc"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_ymguy")]([SubResource("Resource_set"), SubResource("Resource_48qq6")])
 reactions = PackedStringArray("That\'s a home.", "You listened. Thank you.", "I\'m speechless. In a good way!")
 unlocks = Array[StringName]([&"coastal_desk"])

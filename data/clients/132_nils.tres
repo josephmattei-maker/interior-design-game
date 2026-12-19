@@ -70,6 +70,12 @@ kind = 6
 matches = PackedStringArray("Japandi")
 count = 7
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_qgc4o")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_coapo")
 id = &"client_132"
@@ -77,9 +83,9 @@ order = 123
 display_name = "Nils, the clockmaker"
 emoji_color = Color(0.512, 0.732, 0.483, 1)
 story = "My whole moodboard is Japandi. Show me."
-budget = 78600
+budget = 79600
 max_floor_m2 = 126
-needs = Array[ExtResource("1_qgc4o")]([SubResource("Resource_qgc4o"), SubResource("Resource_coapo"), SubResource("Resource_b8bcx"), SubResource("Resource_nmt8q"), SubResource("Resource_uqasc"), SubResource("Resource_12sxp"), SubResource("Resource_36pfx"), SubResource("Resource_jle1w"), SubResource("Resource_2ln0g")])
+needs = Array[ExtResource("1_qgc4o")]([SubResource("Resource_qgc4o"), SubResource("Resource_coapo"), SubResource("Resource_b8bcx"), SubResource("Resource_nmt8q"), SubResource("Resource_uqasc"), SubResource("Resource_12sxp"), SubResource("Resource_36pfx"), SubResource("Resource_jle1w"), SubResource("Resource_2ln0g"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_qgc4o")]([SubResource("Resource_set"), SubResource("Resource_exis8")])
 reactions = PackedStringArray("That\'s a home.", "You listened. Thank you.", "I\'m speechless. In a good way!")
 unlocks = Array[StringName]([&"colonial_armchair"])

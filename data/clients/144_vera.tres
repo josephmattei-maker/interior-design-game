@@ -70,6 +70,12 @@ kind = 6
 matches = PackedStringArray("Atelier")
 count = 7
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_8r4v8")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_dbj03")
 id = &"client_144"
@@ -77,8 +83,8 @@ order = 141
 display_name = "Vera, the beekeeper"
 emoji_color = Color(0.737, 0.601, 0.465, 1)
 story = "My whole moodboard is Atelier. Show me."
-budget = 129800
-needs = Array[ExtResource("1_8r4v8")]([SubResource("Resource_8r4v8"), SubResource("Resource_dbj03"), SubResource("Resource_qfedk"), SubResource("Resource_a706d"), SubResource("Resource_vgqj2"), SubResource("Resource_ny4dw"), SubResource("Resource_pasga"), SubResource("Resource_v52ph"), SubResource("Resource_6k3xh")])
+budget = 130800
+needs = Array[ExtResource("1_8r4v8")]([SubResource("Resource_8r4v8"), SubResource("Resource_dbj03"), SubResource("Resource_qfedk"), SubResource("Resource_a706d"), SubResource("Resource_vgqj2"), SubResource("Resource_ny4dw"), SubResource("Resource_pasga"), SubResource("Resource_v52ph"), SubResource("Resource_6k3xh"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_8r4v8")]([SubResource("Resource_set"), SubResource("Resource_1w8yq")])
 reactions = PackedStringArray("It will do. Thank you.", "This is lovely, thank you!", "Better than I imagined!")
 unlocks = Array[StringName]([&"loft_armchair"])

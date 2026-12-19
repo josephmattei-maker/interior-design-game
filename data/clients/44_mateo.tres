@@ -70,6 +70,12 @@ kind = 1
 matches = PackedStringArray("Plants")
 count = 4
 
+[sub_resource type="Resource" id="Resource_garage"]
+script = ExtResource("1_6epfp")
+text = "A garage with a car"
+kind = 4
+matches = PackedStringArray("garage")
+
 [resource]
 script = ExtResource("2_8dmq2")
 id = &"client_44"
@@ -78,9 +84,9 @@ display_name = "Mateo, the cyclist"
 emoji_color = Color(0.3825, 0.85, 0.5789936, 1)
 story = "Friends are always over, so it has to work for company.
 I'd love to try the drum kit."
-budget = 125100
-needs = Array[ExtResource("1_6epfp")]([SubResource("Resource_6epfp"), SubResource("Resource_8dmq2"), SubResource("Resource_qr73t"), SubResource("Resource_tulpc"), SubResource("Resource_xk26c"), SubResource("Resource_1vj2t"), SubResource("Resource_mqxng"), SubResource("Resource_61vc4"), SubResource("Resource_4x36v")])
+budget = 138100
+needs = Array[ExtResource("1_6epfp")]([SubResource("Resource_6epfp"), SubResource("Resource_8dmq2"), SubResource("Resource_qr73t"), SubResource("Resource_tulpc"), SubResource("Resource_xk26c"), SubResource("Resource_1vj2t"), SubResource("Resource_mqxng"), SubResource("Resource_61vc4"), SubResource("Resource_4x36v"), SubResource("Resource_garage")])
 wishes = Array[ExtResource("1_6epfp")]([SubResource("Resource_tr85b"), SubResource("Resource_h481n")])
 reactions = PackedStringArray("That\'s a home.", "You listened. Thank you.", "I\'m speechless. In a good way!")
 unlocks = Array[StringName]([&"drum_kit"])
-min_plots = 6
+min_plots = 7

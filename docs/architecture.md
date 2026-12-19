@@ -306,7 +306,7 @@ Entry template:
 ### [Extra] Room requirements count every version of an item: 2026-12-18
 - `ItemKinds` groups items into families (rug, toilet, tub or shower, basin, sofa and so on). A collection's piece counts like the plain one, so any rug meets a rug wish and any washstand is a sink.
 - A bathroom now needs a toilet, a tub or shower, and a sink. A porch has to be an open room (Porch or Patio). A backyard is a new room type: something to use and something growing, anywhere behind the house. Garages work indoors or on a driveway.
-- Made-up clients ask for garages, porches and backyards. The written client list asks for porches as before.
+- Made-up clients ask for garages, porches and backyards. In the written list, every third client from number 21 asks for a backyard, and every third from number 75 asks for a garage with a car (the car is $24,000 in the shop). Their budgets went up to match.
 - **How to test it:** furnish a bathroom with a collection washstand, then put a picnic table and a flower bed behind the house.
 
 ### [Extra] Paint by the square or the whole house, and use the roof: 2026-12-18

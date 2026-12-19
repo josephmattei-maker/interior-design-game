@@ -59,6 +59,12 @@ kind = 6
 matches = PackedStringArray("Scandi")
 count = 4
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_uvi84")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_2vuf6")
 id = &"client_88"
@@ -66,8 +72,8 @@ order = 57
 display_name = "Leo, the judge"
 emoji_color = Color(0.624, 0.432, 0.709, 1)
 story = "Build around the Scandi collection, please."
-budget = 26200
-needs = Array[ExtResource("1_uvi84")]([SubResource("Resource_uvi84"), SubResource("Resource_2vuf6"), SubResource("Resource_rdhx5"), SubResource("Resource_1gwwq"), SubResource("Resource_s6rll"), SubResource("Resource_pfsan")])
+budget = 27200
+needs = Array[ExtResource("1_uvi84")]([SubResource("Resource_uvi84"), SubResource("Resource_2vuf6"), SubResource("Resource_rdhx5"), SubResource("Resource_1gwwq"), SubResource("Resource_s6rll"), SubResource("Resource_pfsan"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_uvi84")]([SubResource("Resource_set"), SubResource("Resource_h6ype")])
 reactions = PackedStringArray("Fine work.", "I\'m happy with this.", "Wow. Just wow.")
 unlocks = Array[StringName]([&"midcentury_bed_double"])

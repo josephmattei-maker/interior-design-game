@@ -52,6 +52,12 @@ kind = 6
 matches = PackedStringArray("Farmhouse")
 count = 5
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_8geph")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_0gp4g")
 id = &"client_94"
@@ -59,8 +65,8 @@ order = 66
 display_name = "Camille, the printer"
 emoji_color = Color(0.737, 0.836, 0.465, 1)
 story = "Build around the Farmhouse collection, please."
-budget = 26900
-needs = Array[ExtResource("1_8geph")]([SubResource("Resource_8geph"), SubResource("Resource_0gp4g"), SubResource("Resource_3jfwu"), SubResource("Resource_h6616"), SubResource("Resource_lkn0s"), SubResource("Resource_6awha")])
+budget = 27900
+needs = Array[ExtResource("1_8geph")]([SubResource("Resource_8geph"), SubResource("Resource_0gp4g"), SubResource("Resource_3jfwu"), SubResource("Resource_h6616"), SubResource("Resource_lkn0s"), SubResource("Resource_6awha"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_8geph")]([SubResource("Resource_set"), SubResource("Resource_hbuum")])
 reactions = PackedStringArray("It will do. Thank you.", "This is lovely, thank you!", "Better than I imagined!")
 unlocks = Array[StringName]([&"seventies_dressing_table"])

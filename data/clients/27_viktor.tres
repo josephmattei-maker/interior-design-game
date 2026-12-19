@@ -58,6 +58,12 @@ kind = 1
 matches = PackedStringArray("Garden")
 count = 3
 
+[sub_resource type="Resource" id="Resource_garage"]
+script = ExtResource("1_rjhv6")
+text = "A garage with a car"
+kind = 4
+matches = PackedStringArray("garage")
+
 [resource]
 script = ExtResource("2_i4ajh")
 id = &"client_27"
@@ -66,9 +72,9 @@ display_name = "Viktor, the librarian"
 emoji_color = Color(0.53486925, 0.85, 0.3825, 1)
 story = "Make it feel like mine, please. I trust you.
 I'd love to try the sink vanity."
-budget = 34700
-needs = Array[ExtResource("1_rjhv6")]([SubResource("Resource_rjhv6"), SubResource("Resource_i4ajh"), SubResource("Resource_6v5n1"), SubResource("Resource_1eeq1"), SubResource("Resource_xf5y2"), SubResource("Resource_w7x0y"), SubResource("Resource_6bt7j")])
+budget = 47700
+needs = Array[ExtResource("1_rjhv6")]([SubResource("Resource_rjhv6"), SubResource("Resource_i4ajh"), SubResource("Resource_6v5n1"), SubResource("Resource_1eeq1"), SubResource("Resource_xf5y2"), SubResource("Resource_w7x0y"), SubResource("Resource_6bt7j"), SubResource("Resource_garage")])
 wishes = Array[ExtResource("1_rjhv6")]([SubResource("Resource_tu23x"), SubResource("Resource_qmd4w")])
 reactions = PackedStringArray("Fine work.", "I\'m happy with this.", "Wow. Just wow.")
 unlocks = Array[StringName]([&"vanity"])
-min_plots = 4
+min_plots = 5

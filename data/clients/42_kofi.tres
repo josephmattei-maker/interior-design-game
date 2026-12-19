@@ -63,6 +63,12 @@ kind = 1
 matches = PackedStringArray("Decor")
 count = 3
 
+[sub_resource type="Resource" id="Resource_garage"]
+script = ExtResource("1_hu5w0")
+text = "A garage with a car"
+kind = 4
+matches = PackedStringArray("garage")
+
 [resource]
 script = ExtResource("2_11tds")
 id = &"client_42"
@@ -71,10 +77,10 @@ display_name = "Kofi, the painter"
 emoji_color = Color(0.85, 0.3825, 0.69685906, 1)
 story = "We're moving in next month, so there's no time to waste!
 I'd love to try the velvet sofa."
-budget = 71500
-max_floor_m2 = 126
-needs = Array[ExtResource("1_hu5w0")]([SubResource("Resource_hu5w0"), SubResource("Resource_11tds"), SubResource("Resource_miy0o"), SubResource("Resource_d62sn"), SubResource("Resource_wv6t5"), SubResource("Resource_bgaa4"), SubResource("Resource_n7fhr"), SubResource("Resource_swodv"), SubResource("Resource_lucqj")])
+budget = 84500
+max_floor_m2 = 144
+needs = Array[ExtResource("1_hu5w0")]([SubResource("Resource_hu5w0"), SubResource("Resource_11tds"), SubResource("Resource_miy0o"), SubResource("Resource_d62sn"), SubResource("Resource_wv6t5"), SubResource("Resource_bgaa4"), SubResource("Resource_n7fhr"), SubResource("Resource_swodv"), SubResource("Resource_lucqj"), SubResource("Resource_garage")])
 wishes = Array[ExtResource("1_hu5w0")]([SubResource("Resource_poha1")])
 reactions = PackedStringArray("That\'s a home.", "You listened. Thank you.", "I\'m speechless. In a good way!")
 unlocks = Array[StringName]([&"velvet_sofa"])
-min_plots = 6
+min_plots = 7

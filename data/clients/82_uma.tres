@@ -53,6 +53,12 @@ kind = 6
 matches = PackedStringArray("Bubble")
 count = 4
 
+[sub_resource type="Resource" id="Resource_backyard"]
+script = ExtResource("1_6hck4")
+text = "A backyard"
+kind = 4
+matches = PackedStringArray("backyard")
+
 [resource]
 script = ExtResource("2_ik2od")
 id = &"client_82"
@@ -60,8 +66,8 @@ order = 48
 display_name = "Uma, the beekeeper"
 emoji_color = Color(0.512, 0.497, 0.483, 1)
 story = "Build around the Bubble collection, please."
-budget = 15600
-needs = Array[ExtResource("1_6hck4")]([SubResource("Resource_6hck4"), SubResource("Resource_ik2od"), SubResource("Resource_kl3an"), SubResource("Resource_xncdx"), SubResource("Resource_wawr6")])
+budget = 16600
+needs = Array[ExtResource("1_6hck4")]([SubResource("Resource_6hck4"), SubResource("Resource_ik2od"), SubResource("Resource_kl3an"), SubResource("Resource_xncdx"), SubResource("Resource_wawr6"), SubResource("Resource_backyard")])
 wishes = Array[ExtResource("1_6hck4")]([SubResource("Resource_set"), SubResource("Resource_2ooet")])
 reactions = PackedStringArray("Fine work.", "I\'m happy with this.", "Wow. Just wow.")
 unlocks = Array[StringName]([&"timber_island"])
