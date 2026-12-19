@@ -188,8 +188,7 @@ func pick_face(floor_index: int, origin: Vector3, direction: Vector3) -> Diction
 		var along_x := first.z == WallEdge.Axis.X
 		var from_start := point.x - box.position.x if along_x else point.z - box.position.z
 		var length: int = run[3]
-		var index := clampi(floori((from_start - look.wall_thickness / 2.0) / lot.cell_size),
-				0, length - 1)
+		var index := clampi(floori(from_start / lot.cell_size), 0, length - 1)
 		var middle := box.get_center()
 		var across := point.z - middle.z if along_x else point.x - middle.x
 		# A hit on the top or an end counts for the face turned towards the eye.

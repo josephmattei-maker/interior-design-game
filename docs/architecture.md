@@ -303,6 +303,10 @@ Entry template:
 - **Watch out for:** limits, known rough edges, things later tickets will change.
 ```
 
+### [Extra] Pointing at walls picks the right piece: 2026-12-18
+- The pointer was read 7 cm off along each wall (`HouseView.pick_face`), so paint often went to the piece next door or nowhere.
+- **How to test it:** paint walls, clicking near the ends of pieces, from several angles.
+
 ### [Extra] The edge of your land works: 2026-12-18
 - Big rooms slide back onto your land, furniture no longer hangs off it, and doors, windows and paint work on edge walls seen from outside.
 - **How to test it:** buy nothing, and build right up to the edge from several camera angles.
