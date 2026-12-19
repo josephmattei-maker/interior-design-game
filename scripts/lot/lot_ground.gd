@@ -78,7 +78,8 @@ func apply(arrays: Array) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_grid") and not _walking:
-		var shown: bool = _material.get_shader_parameter(&"show_grid")
+		# Null until it is first set, which means the shader's own default: shown.
+		var shown: bool = _material.get_shader_parameter(&"show_grid") != false
 		_material.set_shader_parameter(&"show_grid", not shown)
 
 

@@ -32,7 +32,7 @@ class Solid extends RefCounted:
 
 ## Things walked straight through: potted plants, bushes and flowers.
 const SOFT: Array[StringName] = [&"shrub", &"rose_bush", &"hydrangea", &"lavender",
-		&"sunflowers", &"grass_clump", &"vegetable_bed", &"topiary"]
+		&"sunflowers", &"grass_clump", &"vegetable_bed", &"topiary", &"flower_bed", &"planter", &"herb_planter"]
 ## Only the trunk of a tree is solid.
 const TREE_TRUNK := 0.22
 ## Things in a neighbour's garden lower than this are stepped over.
@@ -94,10 +94,15 @@ func add_box(box: Box) -> void:
 	_boxes[0].append(box)
 
 
+# Plants are walked through, planted boxes included.
+func _soft(item: ItemDef) -> bool:
+	return item.category == "Plants" or SOFT.has(item.id) or String(item.id).ends_with("_garden_box")
+
+
 ## A model in a neighbour's garden. turn is in radians on the ground plan.
 func add_outdoor_prop(item: ItemDef, at: Vector2, turn: float, size: float) -> void:
 	if item == null or item.flat or item.size.y * size < YARD_SOLID_HEIGHT \
-			or item.category == "Plants" or SOFT.has(item.id):
+			or _soft(item):
 		return
 	if String(item.id).contains("tree"):
 		add_post(at, TREE_TRUNK * size)
@@ -301,7 +306,7 @@ func _add_furniture(floor_index: int) -> void:
 		var item := Catalog.get_item(object.item_id)
 		if item == null or item.placement_type != ItemDef.PlacementType.FLOOR \
 				or object.parent_id != 0 or object.on_roof or item.flat or item.stairs \
-				or item.category == "Plants" or SOFT.has(item.id):
+				or _soft(item):
 			continue
 		if String(item.id).contains("tree"):
 			var trunk := Box.new()

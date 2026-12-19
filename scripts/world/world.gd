@@ -6,6 +6,7 @@ extends Node
 @export var lot: LotSettings
 @export var look: HouseLook
 @export var client: ClientMode
+@export var data: HouseData
 @export var ground: LotGround
 @export var scenery: Scenery
 @export var plot_trees: PlotTrees
@@ -18,10 +19,14 @@ extends Node
 var _worker: Thread
 # Land changed again while the worker was busy.
 var _again := false
+# A floor was laid or lifted out on wild land, and the land is about to be shaped again.
+var _queued := false
 
 
 func _ready() -> void:
 	client.land_changed.connect(_on_land_changed)
+	data.room_added.connect(_on_floor_changed)
+	data.room_removed.connect(_on_floor_changed)
 	client.changed.connect(func(brief: ClientBrief, _report: Dictionary) -> void:
 			if brief == null:
 				_move_in())
@@ -34,7 +39,7 @@ func _start() -> void:
 	ground.rebuild()
 	scenery.rebuild(layout)
 	plot_trees.rebuild(layout)
-	grass.rebuild(lot, layout, _mown.bind(client.plots))
+	grass.rebuild(lot, layout, _mown.bind(client.plots, _floored()))
 	road.build(lot, layout)
 	_move_in()
 
@@ -59,7 +64,33 @@ func _on_land_changed() -> void:
 	var plots := Plots.new(lot)
 	plots.set_tiles(client.plots.tiles())
 	_worker = Thread.new()
-	_worker.start(_reshape.bind(_mown.bind(plots)))
+	_worker.start(_reshape.bind(_mown.bind(plots, _floored())))
+
+
+# A house can reach past your land (the example house, or a saved one). The wild grass there would
+# grow up through its floor, so it is cut again.
+func _on_floor_changed(floor_index: int, _room: int, cells: Array[Vector2i]) -> void:
+	if floor_index != 0 or _queued:
+		return
+	for cell in cells:
+		var tile := cell / lot.cells_per_tile()
+		if not (client.plots.has_tile(tile) or client.plots.can_buy(tile)):
+			_queued = true
+			_replant.call_deferred()
+			return
+
+
+func _replant() -> void:
+	_queued = false
+	_on_land_changed()
+
+
+# The cells of the ground floor, copied so the worker can read them.
+func _floored() -> Dictionary[Vector2i, bool]:
+	var found: Dictionary[Vector2i, bool] = {}
+	for cell: Vector2i in data.get_floor(0).tiles:
+		found[cell] = true
+	return found
 
 
 func _reshape(trim: Callable) -> void:
@@ -87,13 +118,29 @@ func _level() -> void:
 	var pads: Array[Rect2] = [layout.corridor(lot)]
 	for i in layout.places.size():
 		pads.append(layout.plot(lot, i))
+	var cells := data.get_floor(0).tiles.keys()
+	if not cells.is_empty():
+		var house := Rect2(HouseSpace.corner(cells[0]), Vector2.ONE * lot.cell_size)
+		for cell: Vector2i in cells:
+			house = house.expand(HouseSpace.corner(cell))
+			house = house.expand(HouseSpace.corner(cell + Vector2i.ONE))
+		pads.append(house)
 	Terrain.level(lot, client.plots.tiles(), pads)
 
 
-# Your own plots, and the ones you could buy, are kept as lawn.
-func _mown(x: float, z: float, plots: Plots) -> bool:
+# Your own plots, the ones you could buy, and the ground under and beside a floor are kept as lawn.
+func _mown(x: float, z: float, plots: Plots, floored: Dictionary[Vector2i, bool]) -> bool:
 	var tile := Vector2i(((Vector2(x, z) + lot.size_m() / 2.0) / lot.tile_size).floor())
-	return plots.has_tile(tile) or plots.can_buy(tile)
+	if plots.has_tile(tile) or plots.can_buy(tile):
+		return true
+	if floored.is_empty():
+		return false
+	# A clump spreads this far from its middle.
+	for across: float in [-0.45, 0.0, 0.45]:
+		for along: float in [-0.45, 0.0, 0.45]:
+			if floored.has(HouseSpace.cell_at(Vector2(x + across, z + along))):
+				return true
+	return false
 
 
 func _move_in() -> void:

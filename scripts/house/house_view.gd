@@ -13,6 +13,8 @@ signal floors_shown
 ## A story's walls got taller or shorter, so what stands on them must move.
 signal heights_changed
 
+## How far wall beside a narrow window reaches in behind its frame.
+const FRAME_TUCK := 0.04
 const NO_EDGE := Vector3i(-9999, -9999, 0)
 const FLOOR_SHADER := preload("res://assets/shaders/wood_floor.gdshader")
 const WALL_SHADER := preload("res://assets/shaders/wall.gdshader")
@@ -286,7 +288,8 @@ func _rebuild_floor(room_id: int, floor_index: int) -> void:
 				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
-## Cells of one story's edges that a door or window takes out: [bottom, top, arched, object id].
+## Cells of one story's edges that a door or window takes out: [bottom, top, arched, object id, model width, cells, first
+## edge].
 func _holes(floor_index: int) -> Dictionary[Vector3i, Array]:
 	var holes: Dictionary[Vector3i, Array] = {}
 	for object: PlacedObject in data.get_floor(floor_index).objects.values():
@@ -298,7 +301,9 @@ func _holes(floor_index: int) -> Dictionary[Vector3i, Array]:
 		var bottom := look.floor_thickness + object.height if object.height > 0.0 else 0.0
 		for i in item.footprint.x:
 			holes[object.edge + WallEdge.step(object.edge) * i] = [bottom,
-					look.floor_thickness + object.height + item.size.y, item.arched, object.id]
+					look.floor_thickness + object.height + item.size.y, item.arched, object.id,
+					item.size.x, item.footprint.x,
+					object.edge]
 	return holes
 
 
@@ -435,7 +440,10 @@ func _build_run(floor_index: int, edge: Vector3i, length: int, style: Array,
 	var parts: Array[Array] = [[from, to, 0.0, full]]
 	var hole: Array = style[5]
 	if not hole.is_empty():
-		parts = _hole_parts(from, to, full, hole)
+		# How far along its door or window this run starts; other walls can split one in two.
+		var first: Vector3i = hole[6]
+		var skipped := edge.x - first.x if edge.z == WallEdge.Axis.X else edge.y - first.y
+		parts = _hole_parts(from, to, full, hole, skipped * lot.cell_size)
 	elif item != null and item.shape == WallItemDef.Shape.ARCH and to - from >= look.arch_min_span:
 		parts = _arch_parts(from, to, full)
 	var along_x := edge.z == WallEdge.Axis.X
@@ -533,7 +541,8 @@ func _build_boundary_post(floor_index: int, corner: Vector2i, kind: StringName) 
 
 
 ## The wall around a door or window: under the sill, and over the top (curved for an arch).
-func _hole_parts(from: float, to: float, full: float, hole: Array) -> Array[Array]:
+func _hole_parts(from: float, to: float, full: float, hole: Array,
+		offset: float) -> Array[Array]:
 	var parts: Array[Array] = []
 	if hole[0] > 0.0:
 		parts.append([from, to, 0.0, hole[0]])
@@ -541,6 +550,20 @@ func _hole_parts(from: float, to: float, full: float, hole: Array) -> Array[Arra
 	if not hole[2]:
 		if head < full:
 			parts.append([from, to, head, full])
+		# A model narrower than the cells it takes has wall beside it, not a slot to the outside.
+		var width: float = hole[4]
+		var long: float = hole[5] * lot.cell_size
+		if long - width > 0.04:
+			# The model is centred on its cells, and the fill tucks a little under its trim.
+			var left := (long - width) / 2.0 + FRAME_TUCK
+			var sill: float = hole[0]
+			var top := minf(head, full)
+			# Each side, as far as it falls inside this run.
+			for strip: Vector2 in [Vector2(0.0, left), Vector2(long - left, long)]:
+				var start := maxf(strip.x - offset, from)
+				var end := minf(strip.y - offset, to)
+				if end - start > 0.005:
+					parts.append([start, end, sill, top])
 		return parts
 	var radius := (to - from) / 2.0
 	var width := radius * 2.0 / look.arch_slices

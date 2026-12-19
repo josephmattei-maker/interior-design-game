@@ -4,6 +4,12 @@ Flow: To do -> Doing -> Review -> Done. Claude moves bugs up to Review. Only the
 
 ## To do
 
+### [BUG-005] The wheel may zoom a timelapse while the pointer is on its controls
+- Subsystem: Timelapse
+- Priority: Low
+- Reported: T1a review, from reading `scripts/timelapse/timelapse.gd` (not reproduced).
+- Expected: The wheel does nothing to the view over the controls.
+
 ## Doing
 
 ## Review

@@ -822,3 +822,11 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
   starts hidden behind a tab on the left edge (the tab, the Houses button and Hide all toggle it;
   `scripts/ui/saves_panel.gd`). The main menu has Career. The street is part of the same
   world as your plots, so you walk out to it from your house.
+
+### T1a: checking the last big update (rendering, physics, controls)
+- **What:** nine items checked in the running game; five small problems fixed. Full table in `docs/tickets/T1a-audit-rendering-physics-controls.md`.
+- **Wheel over the bottom bars:** `hint_bar.tscn` and `stats_bar.tscn` now use mouse filter Pass instead of Ignore, so they count as interface.
+- **Plants:** `WalkWorld._soft()` decides what you walk through. Add an id to `SOFT` to make something else walk-through.
+- **Windows narrower than their cells:** `HouseView._hole_parts()` fills the wall beside them. `FRAME_TUCK` sets how far the fill reaches behind the frame.
+- **Grass under floors:** `World` keeps grass short under and beside any ground floor, and replants when a floor is laid out past your land.
+- **How to test:** place a picture window and look from inside; walk through a planter; show the example house and look for grass indoors.
