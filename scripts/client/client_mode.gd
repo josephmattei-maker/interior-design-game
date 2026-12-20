@@ -4,6 +4,9 @@ extends Node
 
 ## The job changed: started, left, or the house changed. brief is null in free build.
 signal changed(brief: ClientBrief, report: Dictionary)
+## Where a made-up client lives: the last house on the street.
+const NEWCOMER_PLACE := 12
+
 ## A job was handed in.
 signal rated(brief: ClientBrief, stars: int, reaction: String, pay: int, notes: PackedStringArray)
 ## The bank balance changed.
@@ -49,6 +52,8 @@ var _film := {}
 var _handed_in: Dictionary[StringName, bool] = {}
 # Play time not yet written to disk.
 var _unsaved_play := 0.0
+# The made-up client waiting at their door.
+var _newcomer: ClientBrief
 
 
 func _ready() -> void:
@@ -248,6 +253,20 @@ func make_next_picky() -> void:
 	progress.mark_time(&"picky", 1.0)
 
 
+## The house on the street this client lives in.
+func place_of(client_brief: ClientBrief) -> int:
+	if client_brief.random:
+		return NEWCOMER_PLACE
+	return clients.find(client_brief) % NEWCOMER_PLACE
+
+
+## The made-up client at the last house, the same one until their job is done.
+func newcomer() -> ClientBrief:
+	if _newcomer == null or is_finished(_newcomer):
+		_newcomer = roll_random()
+	return _newcomer
+
+
 ## True once a job has been handed in. A finished job is closed for good.
 func is_finished(client: ClientBrief) -> bool:
 	return _handed_in.has(client.id) or progress.stars(client) > 0
@@ -300,16 +319,20 @@ func has_timelapse() -> bool:
 	return not _film.is_empty() and not _film.edits.is_empty()
 
 
-## Every client whose house was finished: [{title, text}], in client order, for the neighborhood.
+## Every client whose house was finished: [{title, text, place, brief}], one to a place, the
+## latest client's where two share it.
 func finished_houses() -> Array[Dictionary]:
-	var found: Array[Dictionary] = []
+	var found: Dictionary[int, Dictionary] = {}
 	for client in clients:
 		if client.random or progress.stars(client) == 0:
 			continue
 		var text := progress.house_of(client)
 		if not text.is_empty():
-			found.append({"title": "%s  %s" % [client.display_name, "★".repeat(progress.stars(client))], "text": text})
-	return found
+			found[place_of(client)] = {"title": "%s  %s" % [client.display_name, "★".repeat(progress.stars(client))],
+					"text": text, "place": place_of(client), "brief": client}
+	var list: Array[Dictionary] = []
+	list.assign(found.values())
+	return list
 
 
 ## Keeps the job's house on disk, if a job is on.
@@ -352,7 +375,7 @@ func submit() -> void:
 	_film = {"title": handed_in.display_name, "base": _base_text,
 			"edits": controller.history.timeline()}
 	var best := 0 if handed_in.random else progress.stars(handed_in)
-	var pay := rating.payout(handed_in, stars, best)
+	var pay := int(round(rating.payout(handed_in, stars, best) * progress.fee(handed_in) / 10.0)) * 10
 	progress.add_money(pay)
 	if pay > 0:
 		get_tree().call_group(&"ui_sounds", &"reward")

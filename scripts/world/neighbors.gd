@@ -6,35 +6,75 @@ extends Node3D
 var _built := "none"
 
 
-## Builds the street's houses again, if they are not the ones already standing.
+# The house standing on each place.
+var _houses: Dictionary[int, Node3D] = {}
+
+
+## Builds the street's houses again, if they are not the ones already standing. The empty place is
+## left bare, being built on; home is your own house, shown while you are at a client's.
 func build(entries: Array[Dictionary], lot: LotSettings, layout: WorldLayout,
-		look: HouseLook) -> void:
-	var wanted := var_to_str(entries)
+		look: HouseLook, empty := -1, home := "") -> void:
+	var texts: Dictionary[int, String] = {}
+	for entry in entries:
+		texts[entry.place] = entry.text
+	var wanted := var_to_str([texts, empty, home])
 	if wanted == _built:
 		return
 	_built = wanted
 	for child in get_children():
 		child.queue_free()
-	for index in mini(entries.size(), layout.places.size()):
+	_houses.clear()
+	if not home.is_empty():
+		var own := NeighborHouse.new()
+		add_child(own)
+		if own.build(home, lot, look):
+			own.stand_home()
+		else:
+			own.queue_free()
+	for index in layout.places.size():
+		if index == empty or not texts.has(index):
+			continue
 		var house := NeighborHouse.new()
 		add_child(house)
-		if not house.build(entries[index].text, lot, look):
+		if not house.build(texts[index], lot, look):
 			house.queue_free()
 			continue
+		_houses[index] = house
 		var plot := layout.plot(lot, index)
 		var middle := plot.get_center()
 		house.place(Vector3(middle.x, 0.0, middle.y), layout.facing(index), layout.largest_house)
 		var yard := Yard.new()
 		add_child(yard)
 		yard.build(layout, lot, index, house)
-	for index in range(mini(entries.size(), layout.places.size()), layout.places.size()):
-		var home := StreetHome.new()
-		add_child(home)
+	for index in layout.places.size():
+		if index == empty or _houses.has(index):
+			continue
+		var made := StreetHome.new()
+		add_child(made)
 		var middle := layout.plot(lot, index).get_center()
-		home.position = Vector3(middle.x, 0.0, middle.y)
+		made.position = Vector3(middle.x, 0.0, middle.y)
 		var toward := layout.facing(index)
-		home.rotation.y = atan2(toward.x, toward.y)
-		home.build(index, layout.plot_depth / 2.0)
+		made.rotation.y = atan2(toward.x, toward.y)
+		made.build(index, layout.plot_depth / 2.0)
+		_houses[index] = made
+
+
+## [the foot of the front door, the way out of it on the ground plan], or empty.
+func door_of(place: int) -> Array:
+	var house: Node3D = _houses.get(place)
+	if house is StreetHome:
+		var out: Vector3 = house.global_basis.z.normalized()
+		return [house.to_global(house.door_at), Vector2(out.x, out.z)]
+	if house is NeighborHouse:
+		var at: Vector3 = house.door()
+		var away: Vector3 = house.transform.basis * Vector3(house.front().x, 0.0, house.front().y)
+		return [to_global(at), Vector2(away.x, away.z).normalized()]
+	return []
+
+
+func open_door(place: int, open: bool) -> void:
+	if _houses.get(place) is StreetHome:
+		(_houses[place] as StreetHome).open_door(open)
 
 
 ## Lights the neighbours' windows at sunset and night.

@@ -14,7 +14,11 @@ extends Node
 @export var road: Road
 @export var neighbors: Neighbors
 @export var town: Town
+@export var townsfolk: Node3D
 @export var layout := WorldLayout.new()
+
+## The street place whose lot is under the build grid for a job, or -1 at home.
+var site := -1
 
 # Reshapes the land after a purchase, so the game keeps running meanwhile.
 var _worker: Thread
@@ -28,9 +32,7 @@ func _ready() -> void:
 	client.land_changed.connect(_on_land_changed)
 	data.room_added.connect(_on_floor_changed)
 	data.room_removed.connect(_on_floor_changed)
-	client.changed.connect(func(brief: ClientBrief, _report: Dictionary) -> void:
-			if brief == null:
-				_move_in())
+	client.changed.connect(_on_job)
 	# The land is set up by the client mode, so wait until it has.
 	_start.call_deferred()
 
@@ -121,6 +123,10 @@ func _level() -> void:
 	for i in layout.places.size():
 		pads.append(layout.plot(lot, i))
 	pads.append_array(TownPlan.FLATS)
+	if site >= 0:
+		var back := _shift().affine_inverse()
+		for tile in client.plots.tiles():
+			pads.append(back * _tile_area(tile))
 	var cells := data.get_floor(0).tiles.keys()
 	if not cells.is_empty():
 		var house := Rect2(HouseSpace.corner(cells[0]), Vector2.ONE * lot.cell_size)
@@ -146,8 +152,51 @@ func _mown(x: float, z: float, plots: Plots, floored: Dictionary[Vector2i, bool]
 	return false
 
 
+# A job brings the client's lot under the build grid, by moving the town round it.
+func _on_job(brief: ClientBrief, _report: Dictionary) -> void:
+	var wanted := -1 if brief == null else client.place_of(brief)
+	if wanted == site and brief != null:
+		return
+	site = wanted
+	var shift := _shift()
+	var moved := Transform3D(Basis(Vector3.UP, -shift.get_rotation()),
+			Vector3(shift.origin.x, 0.0, shift.origin.y))
+	for part: Node3D in [ground, scenery, road, town, neighbors, grass]:
+		part.transform = moved
+	plot_trees.visible = site < 0
+	townsfolk.visible = site < 0
+	# Bought land can reach past the client's level plot, and the hills must not come up through it.
+	if _past_the_pad():
+		_level()
+		ground.rebuild()
+	_move_in()
+
+
+func _past_the_pad() -> bool:
+	if site < 0:
+		return false
+	var pad := Rect2(-layout.plot_width / 2.0, layout.front_edge(lot) - layout.plot_depth,
+			layout.plot_width, layout.plot_depth)
+	return client.plots.tiles().any(func(tile: Vector2i) -> bool: return not pad.encloses(_tile_area(tile)))
+
+
+func _tile_area(tile: Vector2i) -> Rect2:
+	return Rect2(Vector2(tile) * lot.tile_size - lot.size_m() / 2.0, Vector2.ONE * lot.tile_size)
+
+
+# Takes the client's lot to where the building lot is, turning the street round if it is across.
+func _shift() -> Transform2D:
+	if site < 0:
+		return Transform2D.IDENTITY
+	var place := layout.places[site]
+	if place.y > 0.0:
+		return Transform2D(PI, Vector2(place.x, 2.0 * layout.road_middle(lot)))
+	return Transform2D(0.0, Vector2(-place.x, 0.0))
+
+
 func _move_in() -> void:
-	neighbors.build(client.finished_houses(), lot, layout, look)
+	neighbors.build(client.finished_houses(), lot, layout, look, site,
+			client.free_house() if site >= 0 else "")
 
 
 ## Where a walker may go out of doors: your land and the town.
@@ -157,9 +206,13 @@ func walkable() -> Rect2:
 
 ## Everything a walker outdoors could bump into.
 func add_solids(world: WalkWorld) -> void:
+	world.shift = _shift()
 	for post in road.posts:
 		world.add_post(post, 0.14)
 	town.add_solids(world)
-	neighbors.add_solids(world)
 	scenery.add_solids(world)
-	plot_trees.add_solids(world)
+	# The houses give their places as they stand, moved already.
+	world.shift = Transform2D.IDENTITY
+	neighbors.add_solids(world)
+	if site < 0:
+		plot_trees.add_solids(world)

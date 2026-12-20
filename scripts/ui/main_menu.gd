@@ -1,4 +1,4 @@
-# The menu over the game: choose your home or a client, your career, the neighborhood, settings, or quit.
+# The menu over the game: choose your home, your career, the neighborhood, settings, or quit.
 # Escape with nothing in hand brings it back as the pause menu, and so does Escape on a walk.
 class_name MainMenu
 extends Control
@@ -133,7 +133,6 @@ func _show_home() -> void:
 			save_game.forget_walk()
 			client.leave()
 			close())
-	_button("Client work").pressed.connect(_show_clients)
 	_button("Career").pressed.connect(_show_career)
 	_button("Shop").pressed.connect(func() -> void:
 			close()
@@ -180,6 +179,7 @@ func _show_career() -> void:
 	_stat("Furniture collections", "%d of %d open" % [opened, levels.size()])
 	_stat("Time played", "%d h %02d min" % [minutes / 60, minutes % 60] if minutes >= 60 \
 			else "%d min" % minutes)
+	_film_list()
 	_button("Back").pressed.connect(_show_home)
 
 
@@ -201,97 +201,23 @@ func _stat(title: String, value: String) -> void:
 	row.add_child(value_label)
 
 
-func _show_clients() -> void:
-	_clear("Client work", "Make one happy to meet the next.")
-	_column.custom_minimum_size.x = 780
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 16)
-	_column.add_child(row)
+# Every finished job whose building was kept, to watch again.
+func _film_list() -> void:
+	var filmed := client.clients.filter(
+			func(brief: ClientBrief) -> bool: return client.progress.has_film(brief))
+	if filmed.is_empty():
+		return
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(470, 420)
+	scroll.custom_minimum_size.y = minf(44.0 * filmed.size(), 180.0)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	row.add_child(scroll)
+	_column.add_child(scroll)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override(&"separation", 6)
 	scroll.add_child(list)
-	for brief in client.clients:
-		var stars := client.progress.stars(brief)
-		var open_to_you := client.is_open(brief)
-		var text := "%s    %s" % [brief.display_name, MoneyText.of(brief.budget)]
-		if brief.min_plots > 0:
-			text += "    %d plots" % brief.min_plots
-		if stars > 0:
-			text += "    " + "★".repeat(stars) + "☆".repeat(5 - stars) + "   done"
-		elif not open_to_you:
-			text += "    (locked)"
-		var line := HBoxContainer.new()
-		line.add_theme_constant_override(&"separation", 6)
-		list.add_child(line)
-		var button := _button(text, false, line)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.disabled = not open_to_you or client.is_finished(brief)
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.pressed.connect(func() -> void:
+	for brief: ClientBrief in filmed:
+		_button("Watch build: %s" % brief.display_name, false, list).pressed.connect(func() -> void:
 				close()
-				client.start(brief))
-		if client.progress.has_film(brief):
-			var watch := _button("Watch build", false, line)
-			watch.pressed.connect(func() -> void:
-					close()
-					client.watch_film(brief))
-	var side := VBoxContainer.new()
-	side.custom_minimum_size.x = 260
-	side.add_theme_constant_override(&"separation", 8)
-	row.add_child(side)
-	_random_card(side)
-	_button("Back").pressed.connect(_show_home)
-
-
-## The card beside the list: a made-up client who only asks for what can be done.
-func _random_card(side: VBoxContainer) -> void:
-	var title := Label.new()
-	title.text = "Random client"
-	title.theme_type_variation = &"Heading"
-	side.add_child(title)
-	var about := Label.new()
-	about.text = "Someone new, asking only for what your land and items can do. No item to win, but they pay and give experience."
-	about.theme_type_variation = &"Caption"
-	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	about.custom_minimum_size.x = 250
-	side.add_child(about)
-	var shown := VBoxContainer.new()
-	shown.add_theme_constant_override(&"separation", 6)
-	side.add_child(shown)
-	var roll := _button("Find a client", true, side)
-	roll.pressed.connect(func() -> void:
-			_show_rolled(shown, client.roll_random())
-			roll.text = "Find someone else")
-
-
-func _show_rolled(shown: VBoxContainer, brief: ClientBrief) -> void:
-	for child in shown.get_children():
-		shown.remove_child(child)
-		child.queue_free()
-	var name_label := Label.new()
-	name_label.text = brief.display_name
-	name_label.theme_type_variation = &"Heading"
-	name_label.add_theme_color_override(&"font_color", brief.emoji_color.darkened(0.25))
-	shown.add_child(name_label)
-	var lines := PackedStringArray([brief.story, "Budget %s, about %d plots." % [
-			MoneyText.of(brief.budget), brief.min_plots]])
-	for need in brief.needs:
-		lines.append("•  " + need.text)
-	var text := Label.new()
-	text.text = "\n".join(lines)
-	text.theme_type_variation = &"Body"
-	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.custom_minimum_size.x = 250
-	shown.add_child(text)
-	var take := _button("Take this job", false, shown)
-	take.pressed.connect(func() -> void:
-			close()
-			client.start(brief))
+				client.watch_film(brief))
 
 
 func _clear(title: String, subtitle: String) -> void:

@@ -56,6 +56,16 @@ func place(centre: Vector3, towards: Vector2, largest: float) -> void:
 	position = centre
 
 
+## Stands your own house where it was built.
+func stand_home() -> void:
+	position = -_holder.position
+
+
+## The way the front faces in the house's own ground plan.
+func front() -> Vector2:
+	return _front()
+
+
 ## Where the front door is on the street, or the middle of the front wall without one.
 func door() -> Vector3:
 	for object: PlacedObject in _data.get_floor(0).objects.values():
@@ -124,7 +134,7 @@ func _front() -> Vector2:
 
 ## Puts the house's walls and garden things in the way of someone walking the street.
 func add_solids(world: WalkWorld) -> void:
-	var turn := -rotation.y
+	var turn := -global_rotation.y
 	var shrink := scale.x
 	# One box along each row of floor, so an L-shaped house keeps its open corner.
 	var cells: Dictionary[Vector2i, bool] = {}
@@ -155,5 +165,5 @@ func add_solids(world: WalkWorld) -> void:
 
 # A spot of the house's own ground plan, on the street's.
 func _on_street(spot: Vector2) -> Vector2:
-	var at := transform * (_holder.position + Vector3(spot.x, 0.0, spot.y))
+	var at := global_transform * (_holder.position + Vector3(spot.x, 0.0, spot.y))
 	return Vector2(at.x, at.z)

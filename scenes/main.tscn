@@ -66,6 +66,7 @@
 [ext_resource type="Script" uid="uid://chwk2t7itd6xk" path="res://scripts/ui/command_console.gd" id="105_console"]
 [ext_resource type="Script" path="res://scripts/client/save_game.gd" id="96_save"]
 [ext_resource type="Script" path="res://scripts/people/townsfolk.gd" id="106_town"]
+[ext_resource type="Script" path="res://scripts/client/visits.gd" id="90_visits"]
 
 [sub_resource type="PlaneMesh" id="mesh_ground"]
 material = ExtResource("10_mat")
@@ -365,7 +366,8 @@ script = ExtResource("103_neighbors")
 [node name="Town" type="Node3D" parent="."]
 script = ExtResource("97_town")
 
-[node name="World" type="Node" parent="." unique_id=868959590 node_paths=PackedStringArray("town", "client", "ground", "scenery", "plot_trees", "grass", "road", "neighbors")]
+[node name="World" type="Node" parent="." unique_id=868959590 node_paths=PackedStringArray("townsfolk", "town", "client", "ground", "scenery", "plot_trees", "grass", "road", "neighbors")]
+townsfolk = NodePath("../Townsfolk")
 script = ExtResource("100_world")
 lot = ExtResource("3_lot")
 look = ExtResource("14_look")
@@ -438,3 +440,9 @@ day = NodePath("../DayCycle")
 [connection signal="time_changed" from="DayCycle" to="Road" method="_on_time_changed"]
 [connection signal="time_changed" from="DayCycle" to="Neighbors" method="_on_time_changed"]
 [connection signal="active_changed" from="Walkthrough" to="LotGround" method="set_walking"]
+
+[node name="Visits" type="Node3D" parent="." node_paths=PackedStringArray("client", "walk", "world")]
+script = ExtResource("90_visits")
+client = NodePath("../ClientMode")
+walk = NodePath("../Walkthrough")
+world = NodePath("../World")

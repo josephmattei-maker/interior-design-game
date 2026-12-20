@@ -114,6 +114,10 @@ var _lift := 0.0
 var _rise := 0.0
 var _crouch := 0.0
 var _aimed := 0
+## Clients to call on, set by Visits.
+var visits: Visits
+# The door you could knock on now, or empty.
+var _call := {}
 var _notice := ""
 var _notice_until := 0.0
 # How things were before the walk, so leaving puts them back.
@@ -192,6 +196,20 @@ func state() -> Dictionary:
 		return {}
 	return {"x": _position.x, "y": _position.y, "ground": _ground, "floor": _floor,
 			"yaw": _yaw, "pitch": _pitch, "skating": _board.riding, "riding": _riding}
+
+
+## Your bicycle is at home, so it is out of sight while you are at a client's.
+func show_bike(on: bool) -> void:
+	_bike.visible = on
+
+
+## On foot in the street with nothing else going on.
+func free_to_talk() -> bool:
+	return _active and not _busy and not _riding and _modal == null and not _paused()
+
+
+func has_modal() -> bool:
+	return _modal != null
 
 
 ## Where each vehicle stands, for the save file.
@@ -531,8 +549,12 @@ func _show_prompt() -> void:
 		if not _used.is_empty() and not wall.is_empty() \
 				and origin.distance_to(wall["point"]) < float(_used.distance) - 0.25:
 			_used = {}
+	_call = visits.near(_position) if _aimed == 0 and _used.is_empty() and visits != null else {}
 	if Time.get_ticks_msec() / 1000.0 < _notice_until:
 		_prompt.text = _notice
+		return
+	if not _call.is_empty():
+		_prompt.text = "%s to knock" % _key_of(&"interact")
 		return
 	if _aimed == 0:
 		if _used.is_empty():
@@ -547,6 +569,9 @@ func _show_prompt() -> void:
 ## E or a click on whatever is in the middle of the view.
 func _use() -> void:
 	if _busy:
+		return
+	if not _call.is_empty():
+		visits.knock(_call)
 		return
 	if _by_bike() and _aimed == 0 and _used.is_empty():
 		_mount()
@@ -566,7 +591,7 @@ func _use() -> void:
 
 # Near enough to get on, on the same level and out of doors.
 func _by_bike() -> bool:
-	return not flying and _floor == 0 and _lift == 0.0 and _size == 1.0 \
+	return _bike.visible and not flying and _floor == 0 and _lift == 0.0 and _size == 1.0 \
 			and _position.distance_to(_bike.at) < 1.7 \
 			and _clear_between(_bike.at, _position)
 
@@ -849,6 +874,7 @@ func _begin(spot: Vector2, yaw: float, ground: float, far: float) -> void:
 	_step_lag = 0.0
 	_board.stow()
 	_riding = false
+	_call = {}
 	_bike.rider.visible = false
 	_bike.lean_shown = 1.0
 	_size = 0.5 if tiny_next else 1.0

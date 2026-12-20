@@ -55,6 +55,9 @@ var _ramps: Array[Ramp] = []
 # How far the walker may go out of doors, and what stands out there.
 var _outside := Rect2()
 var _yard: Array[Box] = []
+## Where the town has been moved to, while a client's lot is under the build grid. Applied to
+## outdoor boxes as they are added.
+var shift := Transform2D.IDENTITY
 ## People about, who are bumped into where they stand now.
 var people: Array[Townsperson] = []
 # The same outdoor boxes by square of ground, so a whole town costs no more than a garden.
@@ -95,6 +98,8 @@ func add_post(at: Vector2, radius: float) -> void:
 
 ## Something solid out of doors, on the ground.
 func add_box(box: Box) -> void:
+	box.centre = shift * box.centre
+	box.turn += shift.get_rotation()
 	_yard.append(box)
 	_index(box)
 

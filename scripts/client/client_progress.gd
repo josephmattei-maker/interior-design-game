@@ -46,6 +46,16 @@ func add_xp(amount: int) -> void:
 	_save()
 
 
+## The share of their first offer a client agreed to pay.
+func fee(brief: ClientBrief) -> float:
+	return _stars.get_value("fee", String(brief.id), 1.0)
+
+
+func set_fee(brief: ClientBrief, share: float) -> void:
+	_stars.set_value("fee", String(brief.id), share)
+	_save()
+
+
 ## Seconds the game has been played, counted since the career page arrived.
 func play_seconds() -> float:
 	return _stars.get_value("career", "play_seconds", 0.0)

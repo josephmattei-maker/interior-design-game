@@ -128,3 +128,6 @@ The first neighbour is out all night. Moving the Townspeople slider places every
 
 ## BUG-014 (High, Review): only one person to be seen at any crowd setting
 Residents sleep at night and live far from your lot, so near home there was only the neighbour. Fixed with passers-by kept about you (14 at 100% by day, 28 at 200%, fewer in the evening and at night).
+
+## BUG-015 (Low, open): twelve houses for all the clients
+From the thirteenth client on, a new house takes the place of an older one on the street. The next client's marker can stand at an older client's house until their job starts. Older build films are on the Career page.

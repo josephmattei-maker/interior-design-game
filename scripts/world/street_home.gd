@@ -19,6 +19,10 @@ const LIT := Color(1.0, 0.76, 0.4)
 ## Shared by every house, so night lights every window at once.
 static var _glass: StandardMaterial3D
 
+## The foot of the front door, in the house's own space.
+var door_at := Vector3.ZERO
+
+var _door := Node3D.new()
 # What a walker bumps into: middle and half size, in the house's own x and z.
 var _solids: Array[Rect2] = []
 var _tool: SurfaceTool
@@ -68,6 +72,10 @@ func build(seed_number: int, front: float) -> void:
 	_bushes(random, shift, wide, deep)
 
 
+func open_door(open: bool) -> void:
+	create_tween().tween_property(_door, ^"rotation:y", 1.7 if open else 0.0, 0.5)
+
+
 ## The ground the walls take, in the house's own x and z.
 func footprints() -> Array[Rect2]:
 	return _solids.duplicate()
@@ -115,7 +123,20 @@ func _house(random: RandomNumberGenerator, at: Vector3, wide: float, deep: float
 			_window(at + Vector3(0.0, sill, deep / 2.0), 0.0, 0.9, 1.2)
 	# The front door.
 	_box(at + Vector3(0.0, 1.45, deep / 2.0 + 0.04), Vector3(1.25, 2.4, 0.08), TRIM)
-	_box(at + Vector3(0.0, 1.4, deep / 2.0 + 0.09), Vector3(1.0, 2.2, 0.06), roof.lightened(0.15))
+	door_at = at + Vector3(0.0, 0.3, deep / 2.0 + 0.1)
+	# The dark of the hall, and the door before it on a hinge, so it can open.
+	_box(at + Vector3(0.0, 1.4, deep / 2.0 + 0.085), Vector3(0.98, 2.18, 0.02), Color(0.07, 0.06, 0.06))
+	_door.position = at + Vector3(-0.5, 1.4, deep / 2.0 + 0.125)
+	var leaf := MeshInstance3D.new()
+	var slab := BoxMesh.new()
+	slab.size = Vector3(1.0, 2.2, 0.05)
+	var paint := StandardMaterial3D.new()
+	paint.albedo_color = roof.lightened(0.15)
+	slab.material = paint
+	leaf.mesh = slab
+	leaf.position.x = 0.5
+	_door.add_child(leaf)
+	add_child(_door)
 	_solids.append(Rect2(at.x - wide / 2.0, at.z - deep / 2.0, wide, deep))
 
 

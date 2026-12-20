@@ -17,7 +17,7 @@ extends Resource
 ## (1 across the road, -1 beside your own land).
 @export var places: Array[Vector2] = [Vector2(-38, 1), Vector2(38, 1), Vector2(-58, -1),
 		Vector2(58, -1), Vector2(-70, 1), Vector2(70, 1), Vector2(-90, -1), Vector2(90, -1),
-		Vector2(-104, 1), Vector2(104, 1), Vector2(-124, -1), Vector2(124, -1)]
+		Vector2(-104, 1), Vector2(104, 1), Vector2(-124, -1), Vector2(124, -1), Vector2(-144, 1)]
 
 
 ## The same seed always lays out the same town.
