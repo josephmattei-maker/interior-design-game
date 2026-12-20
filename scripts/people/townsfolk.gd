@@ -7,7 +7,12 @@ extends Node3D
 const HOUR_SECONDS := 120.0
 ## How many live here at a density of 1.
 const POPULATION := 60
-const MAX_BODIES := 24
+const MAX_BODIES := 32
+## Passers-by kept about you at a density of 1, by day. Most residents are indoors or far off.
+const PASSERSBY := 14
+## How far from you they set out and walk to, and how far off they are dropped.
+const NEAR := Vector2(18.0, 70.0)
+const LEFT_BEHIND := 100.0
 ## Meters within which a person gets a body.
 const SEEN := 90.0
 ## Milliseconds a frame for finding people their way, so that a jump of the clock never stutters.
@@ -27,6 +32,8 @@ var hour := 9.0
 var out := false
 var player := Vector3.INF
 var residents: Array[Resident] = []
+## People with no story, out near you so that the streets are never empty.
+var passersby: Array[Resident] = []
 ## Every body made so far, shown or spare.
 var bodies: Array[Townsperson] = []
 
@@ -34,6 +41,9 @@ var _map := WalkMap.new()
 var _plan: TownPlan
 var _saved: Array = []
 var _density := -1.0
+# Points along both pavements of every street, to send passers-by between.
+var _pavements := PackedVector2Array()
+var _random := RandomNumberGenerator.new()
 var _until_deal := 0.0
 # Those still to be put where the clock has them.
 var _unsettled: Array[Resident] = []
@@ -48,6 +58,12 @@ func _ready() -> void:
 func _build() -> void:
 	_plan = world.layout.town(world.lot)
 	_map.build(_plan)
+	for street in _plan.streets:
+		for i in range(0, street.points.size(), 4):
+			var off := street.ways[i].orthogonal() * (street.width + street.pavement) / 2.0
+			for spot: Vector2 in [street.points[i] + off, street.points[i] - off]:
+				if TownPlan.BOUNDS.has_point(spot) and not _plan.on_road(spot, null):
+					_pavements.append(spot)
 
 
 ## Which look goes with an hour.
@@ -105,6 +121,7 @@ func _process(delta: float) -> void:
 			resident.turn_back()
 			resident.pause = 2.5
 			_send(resident, wanted)
+	_keep_passersby(Vector2(player.x, player.z) if player.is_finite() else Vector2.ZERO)
 	_until_deal -= delta
 	if _until_deal <= 0.0:
 		_until_deal = 0.4
@@ -118,12 +135,65 @@ func _process(delta: float) -> void:
 			if not body.resident.outdoors():
 				body.take(null)
 	# The rest get on with it unseen.
-	for resident in residents:
+	for resident in residents + passersby:
 		if not shown.has(resident) and not resident.frozen:
 			if resident.pause > 0.0:
 				resident.pause -= delta
 			else:
 				resident.advance(Person.STRIDE_SPEED * delta)
+
+
+## How many passers-by the hour and the density ask for.
+func passersby_wanted() -> int:
+	var busy := 1.0 if hour >= 7.0 and hour < 19.0 else (0.3 if hour >= 23.0 or hour < 6.0 else 0.6)
+	return roundi(PASSERSBY * clampf(density, 0.0, 2.0) * busy)
+
+
+# One change a frame at most, so that finding their way never stutters.
+func _keep_passersby(you: Vector2) -> void:
+	var wanted := passersby_wanted()
+	for person in passersby:
+		if person.at.distance_to(you) > LEFT_BEHIND or passersby.size() > wanted:
+			_drop(person)
+			return
+		if person.arrived():
+			_set_off(person, person.at, you)
+			return
+	if passersby.size() >= wanted:
+		return
+	var from := _spot_near(you)
+	if not from.is_finite():
+		return
+	var person := Resident.new()
+	person.schedule = load("res://data/schedules/stroller.tres")
+	person.doing = DailySchedule.Activity.STROLL
+	_set_off(person, from, you)
+	# Already some way along, as if they had been walking a while.
+	person.advance(_random.randf() * 20.0)
+	passersby.append(person)
+
+
+func _set_off(person: Resident, from: Vector2, you: Vector2) -> void:
+	person.at = from
+	var to := _spot_near(you)
+	person.path = _map.path(from, to if to.is_finite() else from)
+	person.step = 0
+
+
+func _spot_near(you: Vector2) -> Vector2:
+	var found := PackedVector2Array()
+	for spot in _pavements:
+		var gap := spot.distance_to(you)
+		if gap > NEAR.x and gap < NEAR.y:
+			found.append(spot)
+	return Vector2.INF if found.is_empty() else found[_random.randi() % found.size()]
+
+
+func _drop(person: Resident) -> void:
+	passersby.erase(person)
+	for body in bodies:
+		if body.resident == person:
+			body.take(null)
 
 
 # Sets someone off to where the activity takes them: out of the door, along the pavements and in.
@@ -281,7 +351,7 @@ func _pavement_near(at: Vector2, far: float) -> Vector2:
 func _deal(seen_from: Vector3) -> void:
 	var here := Vector2(seen_from.x, seen_from.z)
 	var near: Array[Resident] = []
-	for resident in residents:
+	for resident in residents + passersby:
 		if resident.outdoors() and resident.at.distance_to(here) < SEEN:
 			near.append(resident)
 	near.sort_custom(func(a: Resident, b: Resident) -> bool:

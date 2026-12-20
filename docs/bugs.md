@@ -125,3 +125,6 @@ They walk through a parked bicycle, and being pushed out of their way is not che
 
 ## BUG-013 (Low, open): townsfolk loose ends
 The first neighbour is out all night. Moving the Townspeople slider places everyone again, so people nearby jump. A clock jump can drop one frame to about 47 ms. The last steps from pavement to door are a straight line. Stroll direction is not saved. Long commutes can swallow a worker's lunch hour.
+
+## BUG-014 (High, Review): only one person to be seen at any crowd setting
+Residents sleep at night and live far from your lot, so near home there was only the neighbour. Fixed with passers-by kept about you (14 at 100% by day, 28 at 200%, fewer in the evening and at night).
