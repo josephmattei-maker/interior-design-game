@@ -48,3 +48,20 @@ Polish pass ("make it 100x better looking"): side-parted hair grown from the hea
 
 ## "It should be 1 to 1" (2026-12-19)
 The polish pass was rejected: it invented hair, a smile, ears and a belt. The person now follows the turnaround sheet for shape, face build, hair cap, colours, shirt cut and soft light, compared front, back and face with the same camera. Differences kept on purpose, so it is not a copy of another game's character: no goatee, a green plaid instead of red. Outline overlap: front 90%, back 93%. The sheet has no side view.
+
+## The white model takes over (2026-12-19)
+Joseph approved the plain white, faceless model from the restyle work as the character. It replaces the teal person above and the old rider; their scripts and files are removed (git history has them).
+
+Goal for this gate:
+- [x] `assets/blender/make_white_person.py` reads `assets/characters/eliber.blend` (a copy of his file, never written) and exports `person.glb`: 1.75 m, deforming bones only, one level of smoothing baked in, `body` and `arms` meshes, matte white.
+- [x] Rider on the bicycle: hands on the grips and feet on the pedals (inverse kinematics), 1st and 3rd person.
+- [x] One townsperson on your street: idle and walk blended by an `AnimationTree`, head follows you with `LookAtModifier3D`, stops and turns when you are close, capsule hitbox, cannot be walked through.
+- STOP for approval.
+
+Not done yet (later in T6/T7): running, knocking, talking and gestures, faces, hair, clothes and variety.
+
+Test plan: hand and foot miss while standing, turning and pedalling; head angle to the camera; walking into the townsperson; screenshots at noon and sunset.
+
+Results: hand and foot miss 0.000 m standing, turning and pedalling; head within 1 degree of the player while the body faces 51 degrees away; walker and bicycle stop before the townsperson; five sizes from 1.5 to 2.0 m render with no gaps; noon and sunset checked.
+Review: the townsperson now watches the player, not the camera; people are solid to bodies only; `PersonShape` moves the joints with the skin.
+The model file names another author (see `docs/references/credits.md`). Joseph was asked and said to push anyway.

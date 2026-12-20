@@ -4,37 +4,26 @@
 class_name Rider
 extends Node3D
 
-const MODEL := preload("res://assets/models/people/rider.glb")
-const SHADER := preload("res://assets/shaders/painted_person.gdshader")
 ## Where the hips sit, on the bicycle's own axes (it faces +z).
 const SEAT := Vector3(0.0, 1.02, -0.29)
 const FIRST_PERSON_SHIFT := Vector3(0.0, -0.14, -0.08)
 # The middle of the curled fingers, from the wrist: along the hand, and out from the palm.
-const GRIP_ALONG := 0.075
-const GRIP_OUT := 0.032
+const GRIP_ALONG := 0.08
+const GRIP_OUT := 0.025
 
 var skeleton: Skeleton3D
 ## Wrist to bar, left over after the last pose: how far each hand is off its grip, in meters.
 var hand_miss := Vector2.ZERO
 ## The same for the ankles and their pedals.
 var foot_miss := Vector2.ZERO
-var _meshes: Dictionary[String, MeshInstance3D] = {}
-var _material := ShaderMaterial.new()
+var _person := Person.new()
 var _whole := true
 
 
 func _ready() -> void:
-	var model := MODEL.instantiate() as Node3D
-	add_child(model)
-	skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
-	_material.shader = SHADER
-	_material.set_shader_parameter(&"albedo_map", load("res://assets/textures/rider_albedo.png"))
-	_material.set_shader_parameter(&"normal_map", load("res://assets/textures/rider_normal.png"))
-	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		part.material_override = _material
-		# Posed limbs reach outside the standing shape.
-		part.extra_cull_margin = 1.0
-		_meshes[String(part.name)] = part
+	add_child(_person)
+	skeleton = _person.skeleton
+	_person.curl_fingers(1.0)
 	_add_hitbox()
 
 
@@ -44,18 +33,18 @@ func show_whole(whole: bool) -> void:
 	_whole = whole
 	var cast := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if whole \
 			else GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-	_meshes["body"].cast_shadow = cast
-	_meshes["face"].cast_shadow = cast
+	_person.meshes["body"].cast_shadow = cast
 
 
 ## grips and pedals are [left, right] points on the bicycle's axes; bar is the way the
 ## handlebar runs, toward the left.
 func pose(grips: Array[Vector3], bar: Vector3, pedals: Array[Vector3]) -> void:
-	_bend("hips", 0.35, SEAT if _whole else SEAT + FIRST_PERSON_SHIFT)
-	_bend("spine", 0.55)
-	_bend("chest", 0.68)
-	_bend("neck", 0.3)
-	_bend("head", 0.05)
+	_bend("hips", 0.4, SEAT if _whole else SEAT + FIRST_PERSON_SHIFT)
+	_bend("spine", 0.65)
+	_bend("chest", 0.85)
+	_bend("upper_chest", 0.9)
+	_bend("neck", 0.35)
+	_bend("head", 0.1)
 	var forward := bar.cross(Vector3.UP).normalized()
 	for i in 2:
 		var side := "L" if i == 0 else "R"
@@ -68,8 +57,8 @@ func pose(grips: Array[Vector3], bar: Vector3, pedals: Array[Vector3]) -> void:
 				Vector3(0.7 * s, -0.6, -0.4))
 		var hand := skeleton.find_bone("hand_" + side)
 		var rest := skeleton.get_bone_global_rest(hand)
-		var rest_along := Vector3(sin(deg_to_rad(40.0)) * s, -cos(deg_to_rad(40.0)), 0.0)
-		var rest_palm := Vector3(-cos(deg_to_rad(40.0)) * s, -sin(deg_to_rad(40.0)), 0.0)
+		var rest_along := Vector3(s, 0.0, 0.0)
+		var rest_palm := Vector3.DOWN
 		var turn := _frame(along, palm) * _frame(rest_along, rest_palm).inverse()
 		var placed := Transform3D(turn * rest.basis, skeleton.get_bone_global_pose(hand).origin)
 		skeleton.set_bone_global_pose(hand, placed)

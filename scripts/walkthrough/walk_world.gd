@@ -55,6 +55,8 @@ var _ramps: Array[Ramp] = []
 # How far the walker may go out of doors, and what stands out there.
 var _outside := Rect2()
 var _yard: Array[Box] = []
+## People about, who are bumped into where they stand now.
+var people: Array[Townsperson] = []
 # The same outdoor boxes by square of ground, so a whole town costs no more than a garden.
 var _near: Dictionary[Vector2i, Array] = {}
 
@@ -175,9 +177,10 @@ func has_floor(position: Vector2, floor_index: int) -> bool:
 	return _data.get_floor(floor_index).tiles.has(HouseSpace.cell_at(position))
 
 
-## Pushes a circle out of everything solid on a story. Doors in `open` count as air.
+## Pushes a circle out of everything solid on a story. Doors in `open` count as air. People
+## are only solid to bodies: a camera or a parked bicycle takes no notice of them.
 func push_out(position: Vector2, radius: float, floor_index: int,
-		open: Dictionary[int, bool]) -> Vector2:
+		open: Dictionary[int, bool], with_people := false) -> Vector2:
 	# A few passes, because getting out of one box can push you into the next.
 	var boxes := _about(position, floor_index)
 	for _pass in 3:
@@ -185,6 +188,12 @@ func push_out(position: Vector2, radius: float, floor_index: int,
 			if box.door != 0 and open.get(box.door, false):
 				continue
 			position += _push(box, position, radius)
+	if with_people and floor_index == 0:
+		for person in people:
+			var away := position - person.at()
+			var room := radius + Townsperson.RADIUS
+			if person.is_visible_in_tree() and away.length() < room:
+				position = person.at() + away.normalized() * room
 	return position
 
 

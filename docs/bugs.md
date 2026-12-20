@@ -116,3 +116,9 @@ Flow: To do -> Doing -> Review -> Done. Claude moves bugs up to Review. Only the
 
 ## BUG-010 (Low, open): fly command while on the bicycle
 Turning fly on from the command box while riding does nothing until you get off.
+
+## BUG-011 (Low, open): first-person arms have open ends
+Looking straight down from the saddle shows where the arms are cut from the body.
+
+## BUG-012 (Low, open): the townsperson and solid things
+They walk through a parked bicycle, and being pushed out of their way is not checked again against walls.

@@ -100,6 +100,8 @@ var _bob := 0.0
 var _footsteps := Footsteps.new()
 var _board := Skateboard.new()
 var _bike := Bicycle.new()
+## The first of the townspeople.
+var _neighbour := Townsperson.new()
 var _riding := false
 # Seen from behind rather than from the saddle.
 var _behind := false
@@ -139,6 +141,8 @@ func _ready() -> void:
 	add_child(_footsteps)
 	add_child(_board)
 	add_child(_bike)
+	add_child(_neighbour)
+	_stand_neighbour.call_deferred()
 	_stand_bike.call_deferred({})
 	_doors = WalkDoors.new()
 	_doors.data = data
@@ -205,6 +209,14 @@ func set_vehicles(saved: Array) -> void:
 
 
 # Where it was left, or by the road outside your door.
+# On the far pavement of your street, in sight of the front door.
+func _stand_neighbour() -> void:
+	var outdoors := get_node(world_path) as World
+	var street: TownPlan.Street = outdoors.layout.town(outdoors.lot).streets[0]
+	var z := street.points[0].y + street.width / 2.0 + street.pavement / 2.0
+	_neighbour.set_walk(Vector2(4.0, z), Vector2(16.0, z))
+
+
 func _stand_bike(saved: Dictionary) -> void:
 	var outdoors := get_node(world_path) as World
 	if saved.is_empty():
@@ -343,7 +355,9 @@ func _process(delta: float) -> void:
 	delta = minf(delta, 0.05)
 	if _riding:
 		_cycle(delta)
+		_neighbour.player = _bike.transform * Vector3(0.0, 1.55, -0.1)
 		return
+	_neighbour.player = Vector3(_position.x, _ground + _lift + eye_height * _size, _position.y)
 	_walk(delta)
 	_stance(delta)
 	_place_camera()
@@ -436,7 +450,7 @@ func _stance(delta: float) -> void:
 # the floor upstairs.
 func _move(step: Vector2) -> void:
 	var level := _world.solid_story(_position + step, _floor, _ramp)
-	var target := _world.push_out(_position + step, radius * _size, level, _doors.open)
+	var target := _world.push_out(_position + step, radius * _size, level, _doors.open, true)
 	# Furniture blocks only where it is taller than your feet can clear; slide along it.
 	var feet := _ground + _lift
 	var limit := feet + (step_height if _lift == 0.0 else air_step_height) * _size
@@ -611,7 +625,7 @@ func _dismount() -> void:
 	var right := Vector2(cos(_bike.yaw), -sin(_bike.yaw))
 	var spot := _bike.at
 	for step: Vector2 in [right * 0.65, -right * 0.65, -_bike.forward() * 1.0, _bike.forward() * 1.0]:
-		var there := _world.push_out(_bike.at + step, radius, 0, _doors.open)
+		var there := _world.push_out(_bike.at + step, radius, 0, _doors.open, true)
 		if there.distance_to(_bike.at) >= 0.4 and _world.has_floor(there, 0) \
 				and _clear_between(_bike.at, there):
 			spot = there
@@ -811,6 +825,7 @@ func _enter(spawn: Dictionary) -> void:
 	var outdoors := get_node(world_path) as World
 	_world.open_to(outdoors.walkable())
 	outdoors.add_solids(_world)
+	_world.people = [_neighbour]
 	_doors.build()
 	# The house may have changed since the bicycle was left there.
 	if _bike_stuck():
@@ -857,6 +872,7 @@ func _begin(spot: Vector2, yaw: float, ground: float, far: float) -> void:
 
 
 func _leave() -> void:
+	_neighbour.player = Vector3.INF
 	_riding = false
 	_bike.rider.visible = false
 	_bike.lean_shown = 1.0

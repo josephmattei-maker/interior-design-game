@@ -9,3 +9,6 @@ content licence allows changed versions inside a game. The two "select ui option
 uploader name, so their source and licence are not recorded here.
 
 `assets/audio/sfx/fire.wav` and `birds.wav` are the game's own earlier synthesized sounds.
+
+## Character base mesh
+`assets/characters/eliber.blend` and `assets/models/people/person.glb` are built on a low-poly base mesh that the file names as "BASE mesh by Liina". Its licence has not been confirmed. Joseph asked for it to be published with that open (2026-12-20). Replace it or add the licence here once known.

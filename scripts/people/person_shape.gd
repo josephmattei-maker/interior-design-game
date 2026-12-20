@@ -10,29 +10,50 @@ extends Resource
 @export_range(0.8, 1.3, 0.01) var head_size: float = 1.0
 
 const BASE_HEIGHT := 1.75
-# The joints of the change, in the base body (y is up). Height stretches everything below the
-# neck and lifts the head; width fades out below the head; the head grows about its pivot.
-const NECK_BASE := 1.308
-const WIDTH_FADE := Vector2(1.29, 1.375)
-const HEAD_PIVOT := 1.356
+# The joints of the change on the white model (y is up). Height stretches everything below the
+# neck and lifts the head; width fades out below the head and stops widening at the shoulder, so
+# the arms move out without growing longer; the head grows about its pivot.
+const NECK_BASE := 1.31
+const WIDTH_FADE := Vector2(1.31, 1.4)
+const SHOULDER := 0.14
+const HEAD_PIVOT := 1.36
 const HEAD_FADE := Vector2(1.325, 1.384)
 # Depth follows width, but less.
 const DEPTH_SHARE := 0.7
 
 
-## Resizes every mesh under the node and keeps it matte. Safe to call again with other values.
+## Resizes the meshes and joints under the node and keeps it matte. Call it on a fresh model,
+## before any clips are made for it.
 func apply(person: Node) -> void:
+	var skeleton: Skeleton3D = person.find_children("*", "Skeleton3D", true, false)[0]
 	var plain := is_equal_approx(height, BASE_HEIGHT) and is_equal_approx(width, 1.0) \
 			and is_equal_approx(head_size, 1.0)
 	for part: MeshInstance3D in person.find_children("*", "MeshInstance3D", true, false):
-		if not part.has_meta(&"base_mesh"):
-			part.set_meta(&"base_mesh", part.mesh)
-		var base: Mesh = part.get_meta(&"base_mesh")
+		var base := part.mesh
 		for surface in base.get_surface_count():
 			var cloth := base.surface_get_material(surface) as StandardMaterial3D
 			if cloth:
 				cloth.metallic_specular = 0.1
-		part.mesh = base if plain else _resized(base)
+		if not plain:
+			part.mesh = _resized(base)
+	if plain:
+		return
+	_move_joints(skeleton)
+	for part: MeshInstance3D in person.find_children("*", "MeshInstance3D", true, false):
+		part.skin = skeleton.create_skin_from_rest_transforms()
+
+
+# Parents come before their children, so each rest is set against an already moved parent.
+func _move_joints(skeleton: Skeleton3D) -> void:
+	var places: Array[Transform3D] = []
+	for bone in skeleton.get_bone_count():
+		var rest := skeleton.get_bone_global_rest(bone)
+		places.append(Transform3D(rest.basis, moved(rest.origin)))
+	for bone in skeleton.get_bone_count():
+		var parent := skeleton.get_bone_parent(bone)
+		var local := places[bone] if parent < 0 else places[parent].affine_inverse() * places[bone]
+		skeleton.set_bone_rest(bone, local)
+	skeleton.reset_bone_poses()
 
 
 ## Where a point of the base body ends up, so that joints can move with the skin.
@@ -40,7 +61,7 @@ func moved(point: Vector3) -> Vector3:
 	var out := point
 	out.y += (height - BASE_HEIGHT) * minf(point.y, NECK_BASE) / NECK_BASE
 	var keep := 1.0 - smoothstep(WIDTH_FADE.x, WIDTH_FADE.y, point.y)
-	out.x += (width - 1.0) * point.x * keep
+	out.x += (width - 1.0) * clampf(point.x, -SHOULDER, SHOULDER) * keep
 	out.z += (width - 1.0) * point.z * DEPTH_SHARE * keep
 	out += (head_size - 1.0) * (point - Vector3(0.0, HEAD_PIVOT, 0.0)) \
 			* smoothstep(HEAD_FADE.x, HEAD_FADE.y, point.y)

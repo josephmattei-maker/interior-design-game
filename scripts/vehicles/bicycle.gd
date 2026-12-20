@@ -157,8 +157,8 @@ func _hop(distance: float, world: WalkWorld, data: HouseData, open: Dictionary[i
 	# Each end is pushed out of walls by itself, which swings the bike along them.
 	var front := middle + ahead * HALF_BASE
 	var back := middle - ahead * HALF_BASE
-	var new_front := world.push_out(front, RADIUS, 0, open)
-	var new_back := world.push_out(back, RADIUS, 0, open)
+	var new_front := world.push_out(front, RADIUS, 0, open, true)
+	var new_back := world.push_out(back, RADIUS, 0, open, true)
 	var clear := new_front.distance_to(front) < 0.01 and new_back.distance_to(back) < 0.01
 	var line := new_front - new_back
 	if line.length() < 0.2:
