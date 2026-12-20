@@ -101,6 +101,11 @@ var _bob := 0.0
 var _footsteps := Footsteps.new()
 var _board := Skateboard.new()
 var _bike := Bicycle.new()
+var _garage: Garage = preload("res://data/garage.tres")
+# The shop counter you are at, or empty.
+var _counter: StringName
+# False while the town is moved for a job, when your bicycle is left at home.
+var _bike_about := true
 var _riding := false
 # Seen from behind rather than from the saddle.
 var _behind := false
@@ -145,6 +150,7 @@ func _ready() -> void:
 	add_child(_board)
 	add_child(_bike)
 	_stand_bike.call_deferred({})
+	refresh_vehicles.call_deferred()
 	_doors = WalkDoors.new()
 	_doors.data = data
 	_doors.things = things
@@ -200,7 +206,72 @@ func state() -> Dictionary:
 
 ## Your bicycle is at home, so it is out of sight while you are at a client's.
 func show_bike(on: bool) -> void:
-	_bike.visible = on
+	_bike_about = on
+	refresh_vehicles()
+
+
+## Puts paint, tuning and what is in the garage on the vehicles.
+func refresh_vehicles() -> void:
+	var client := get_node_or_null(client_path) as ClientMode
+	if client == null:
+		return
+	var progress := client.progress
+	_bike.visible = _bike_about and not _garage.is_stored(progress, &"bicycle")
+	_bike.paint(_garage.paint(progress, &"bicycle"))
+	_bike.engine = _garage.strength(progress, &"bicycle", &"engine")
+	_bike.braking = _garage.strength(progress, &"bicycle", &"brakes")
+	_board.paint(_garage.paint(progress, &"skateboard"))
+	_board.engine = _garage.strength(progress, &"skateboard", &"engine")
+	_board.braking = _garage.strength(progress, &"skateboard", &"brakes")
+
+
+func _toggle_board() -> void:
+	var client := get_node_or_null(client_path) as ClientMode
+	if not _board.riding and client != null:
+		if not _garage.owns(client.progress, &"skateboard"):
+			tell("Buy a skateboard at the shop across the road first.")
+			return
+		if _garage.is_stored(client.progress, &"skateboard"):
+			tell("Your skateboard is in the garage.")
+			return
+	_board.toggle()
+
+
+func _open_counter(id: StringName) -> void:
+	var client := get_node(client_path) as ClientMode
+	if id == Shops.FURNITURE:
+		var shop := ShopPanel.new()
+		open_modal(shop, func(_control: Control) -> void:
+				shop.client = client
+				shop.theme = THEME)
+		shop.open()
+	else:
+		var panel := VehiclePanel.new()
+		open_modal(panel, func(_control: Control) -> void:
+				panel.place = id
+				panel.client = client
+				panel.garage = _garage
+				panel.bike_about = _bike_about
+				panel.theme = THEME
+				panel.changed.connect(_on_vehicles_changed))
+	_modal.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_modal.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_modal.grow_vertical = Control.GROW_DIRECTION_BOTH
+
+
+func _on_vehicles_changed(bring: StringName) -> void:
+	refresh_vehicles()
+	if _board.riding:
+		var client := get_node(client_path) as ClientMode
+		if _garage.is_stored(client.progress, &"skateboard"):
+			_board.stow()
+	if bring == &"bicycle":
+		# Stood on the pavement by the garage post.
+		var outdoors := get_node(world_path) as World
+		var spot := outdoors.layout.garage_spot(outdoors.lot) + Vector2(0.0, 1.8)
+		_bike.park(spot, PI / 2.0)
+		_bike.pose(_world.stand(spot, 0, null)["y"])
+		tell("Your bicycle is by the road.")
 
 
 ## On foot in the street with nothing else going on.
@@ -261,8 +332,8 @@ func resume_at(saved: Dictionary) -> void:
 		_ground = stood["y"]
 	_story.text = "Floor %d" % (_floor + 1)
 	if saved.get("skating", false):
-		_board.toggle()
-	if saved.get("riding", false):
+		_toggle_board()
+	if saved.get("riding", false) and _bike.visible:
 		_bike.park(spot, _yaw)
 		if _bike_stuck():
 			_bike_to_road()
@@ -310,6 +381,10 @@ func _input(event: InputEvent) -> void:
 		return
 	# A menu or a game on screen has the mouse to itself, and no key reaches the house behind it.
 	if _modal != null:
+		# Typing in the shop's search box goes to the box. Escape still leaves.
+		if event is InputEventKey and get_viewport().gui_get_focus_owner() is LineEdit \
+				and not event.is_action(&"cancel"):
+			return
 		if event is InputEventKey:
 			get_viewport().set_input_as_handled()
 			# E also puts a letter away, the way it opened the box.
@@ -352,7 +427,7 @@ func _input(event: InputEvent) -> void:
 	elif _riding:
 		return
 	elif event.is_action_pressed(&"skateboard") and not event.is_echo():
-		_board.toggle()
+		_toggle_board()
 	elif event.is_action_pressed(&"interact", false, true) \
 			or (event is InputEventMouseButton and event.is_action_pressed(&"select_place")):
 		_use()
@@ -384,7 +459,7 @@ func _walk(delta: float) -> void:
 	var running := Input.is_physical_key_pressed(KEY_SHIFT)
 	var speed := run_speed if running else walk_speed
 	if _board.riding:
-		speed = skate_boost_speed if running else skate_speed
+		speed = (skate_boost_speed if running else skate_speed) * _board.engine
 	elif _crouching():
 		speed = crouch_speed
 	speed *= speed_scale
@@ -393,6 +468,8 @@ func _walk(delta: float) -> void:
 	var wish := (right * input.x + forward * input.y).limit_length(1.0) * speed * _size
 	# A board takes a moment to get going and rolls on after you let go.
 	var grip := skate_acceleration if _board.riding else acceleration
+	if _board.riding and wish.length() < _velocity.length():
+		grip *= _board.braking
 	_velocity = _velocity.lerp(wish, 1.0 - exp(-grip * delta))
 	if flying:
 		_fly(delta, speed)
@@ -550,8 +627,14 @@ func _show_prompt() -> void:
 				and origin.distance_to(wall["point"]) < float(_used.distance) - 0.25:
 			_used = {}
 	_call = visits.near(_position) if _aimed == 0 and _used.is_empty() and visits != null else {}
+	_counter = &""
+	if _aimed == 0 and _used.is_empty() and _call.is_empty() and _floor == 0 and not flying:
+		_counter = (get_node(world_path) as World).shops.near(_position)
 	if Time.get_ticks_msec() / 1000.0 < _notice_until:
 		_prompt.text = _notice
+		return
+	if not _counter.is_empty():
+		_prompt.text = "%s to open the %s" % [_key_of(&"interact"), Shops.NAMES[_counter].to_lower()]
 		return
 	if not _call.is_empty():
 		_prompt.text = "%s to knock" % _key_of(&"interact")
@@ -572,6 +655,9 @@ func _use() -> void:
 		return
 	if not _call.is_empty():
 		visits.knock(_call)
+		return
+	if not _counter.is_empty():
+		_open_counter(_counter)
 		return
 	if _by_bike() and _aimed == 0 and _used.is_empty():
 		_mount()
@@ -827,6 +913,7 @@ func win_pool() -> void:
 
 
 func _enter(spawn: Dictionary) -> void:
+	refresh_vehicles()
 	_was_exterior = house.is_exterior()
 	_was_interface = interface.visible
 	_was_lens = lens.visible

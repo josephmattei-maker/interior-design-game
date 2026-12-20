@@ -38,6 +38,9 @@ var speed := 0.0
 ## How much of the lean is drawn. Less from the saddle, where the whole view would swing.
 var lean_shown := 1.0
 var rider := Rider.new()
+## How much tuning adds: to speed and pull, and to braking. 1 is as sold.
+var engine := 1.0
+var braking := 1.0
 # How far the handlebar is drawn turned: a clear turn at any speed, more than it takes to steer.
 var _bars := 0.0
 # Grips on the fork, left then right.
@@ -77,6 +80,17 @@ func _ready() -> void:
 		_grips.append(grip)
 	add_child(rider)
 	rider.visible = false
+
+
+## Colours the frame.
+func paint(colour: Color) -> void:
+	for part: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
+		for surface in part.mesh.get_surface_count():
+			var material := part.mesh.surface_get_material(surface) as StandardMaterial3D
+			if material != null and material.resource_name == "bike_red":
+				var own := material.duplicate() as StandardMaterial3D
+				own.albedo_color = colour
+				part.set_surface_override_material(surface, own)
 
 
 ## The way it points, on the ground.
@@ -129,15 +143,15 @@ func ride(delta: float, throttle: float, turn: float, sprint: bool, hand_brake: 
 func _change_speed(delta: float, throttle: float, sprint: bool, hand_brake: bool,
 		on_grass: bool) -> void:
 	var share := grass_speed if on_grass else 1.0
-	var top := (sprint_speed if sprint else top_speed) * share
-	var brakes := brake_pull * (0.8 if on_grass else 1.0)
+	var top := (sprint_speed if sprint else top_speed) * share * engine
+	var brakes := brake_pull * (0.8 if on_grass else 1.0) * braking
 	if hand_brake:
-		speed = move_toward(speed, 0.0, hand_brake_pull * (0.8 if on_grass else 1.0) * delta)
+		speed = move_toward(speed, 0.0, hand_brake_pull * (0.8 if on_grass else 1.0) * braking * delta)
 	elif throttle > 0.0:
 		if speed < -0.05:
 			speed = move_toward(speed, 0.0, brakes * delta)
 		elif speed <= top:
-			speed = move_toward(speed, top, pedal_pull * (0.8 if on_grass else 1.0) * throttle * delta)
+			speed = move_toward(speed, top, pedal_pull * engine * (0.8 if on_grass else 1.0) * throttle * delta)
 		else:
 			# Rolled off the road faster than grass allows.
 			speed = move_toward(speed, top, 2.0 * delta)

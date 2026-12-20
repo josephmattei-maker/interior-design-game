@@ -19,6 +19,7 @@ extends Node
 
 ## The street place whose lot is under the build grid for a job, or -1 at home.
 var site := -1
+var shops := Shops.new()
 
 # Reshapes the land after a purchase, so the game keeps running meanwhile.
 var _worker: Thread
@@ -43,8 +44,12 @@ func _start() -> void:
 	scenery.rebuild(layout)
 	plot_trees.rebuild(layout)
 	grass.rebuild(lot, layout, _mown.bind(client.plots, _floored()))
+	road.shop_gaps = layout.shop_gaps(lot)
 	road.build(layout.town(lot))
 	town.build(layout.town(lot))
+	# A child of the town, so it moves with it.
+	town.add_child(shops)
+	shops.build(layout, lot)
 	_move_in()
 
 
@@ -122,6 +127,8 @@ func _level() -> void:
 	var pads: Array[Rect2] = [layout.corridor(lot)]
 	for i in layout.places.size():
 		pads.append(layout.plot(lot, i))
+	for i in layout.shop_places.size():
+		pads.append(layout.shop_lot(lot, i))
 	pads.append_array(TownPlan.FLATS)
 	if site >= 0:
 		var back := _shift().affine_inverse()
@@ -210,6 +217,7 @@ func add_solids(world: WalkWorld) -> void:
 	for post in road.posts:
 		world.add_post(post, 0.14)
 	town.add_solids(world)
+	shops.add_solids(world)
 	scenery.add_solids(world)
 	# The houses give their places as they stand, moved already.
 	world.shift = Transform2D.IDENTITY

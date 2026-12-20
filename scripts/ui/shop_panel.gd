@@ -1,7 +1,9 @@
-# The shop, opened from the main menu: everything that is not a basic starts locked, and client
+# The furniture shop's counter: everything that is not a basic starts locked, and client
 # money buys it. Filter by category or search by name.
 class_name ShopPanel
 extends PanelContainer
+
+signal closed
 
 ## Rows and padlocks built at once, however big the catalog grows.
 const ROW_LIMIT := 80
@@ -9,7 +11,7 @@ const LOCK_LIMIT := 12
 
 const LOCK_ICON := preload("res://assets/icons/lock.svg")
 
-@export var client: ClientMode
+var client: ClientMode
 
 var _category := ""
 var _search := LineEdit.new()
@@ -56,7 +58,7 @@ func _ready() -> void:
 	done.text = "Done"
 	done.theme_type_variation = &"Primary"
 	done.focus_mode = Control.FOCUS_NONE
-	done.pressed.connect(UiFade.close.bind(self))
+	done.pressed.connect(closed.emit)
 	column.add_child(done)
 	# A closed shop is filled when it opens, so money changes cost nothing until then.
 	client.wallet_changed.connect(func(_money: int) -> void:
@@ -72,7 +74,7 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed(&"cancel"):
-		UiFade.close(self)
+		closed.emit()
 		get_viewport().set_input_as_handled()
 
 

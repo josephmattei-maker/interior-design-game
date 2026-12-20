@@ -877,3 +877,4 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
 - 2026-12-20: no passers-by. Everyone is a resident with a `DailySchedule` (added `night`); strollers roam the town. `data/cast.tres` now lists 300.
 - 2026-12-20: how many are out follows `data/crowd.tres` (80% at 7-9 and 17-19, 5% at night). Measured over a running clock: 80% at rush, 6% by 11 pm.
 - 2026-12-20, T9: Portfolio (3 works, `data/portfolio.tres`, formula in the T9 ticket) changes offers at the door; Replays page with favourite and delete. The score replaces the old jobs-done and rich bonuses.
+- 2026-12-20, T10: four walk-in shops across the road (`scripts/world/shops.gd`) and a garage post at home. Vehicle prices, paint and tuning in `data/garage.tres`. The Shop left the main menu; the skateboard is now bought. Cars and motorbikes still to be modelled (T5).

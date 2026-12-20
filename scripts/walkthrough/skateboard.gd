@@ -12,10 +12,19 @@ const LEAN := 0.16
 const AHEAD := 0.22
 
 var riding := false
+## How much tuning adds: to speed, and to how quickly it stops. 1 is as sold.
+var engine := 1.0
+var braking := 1.0
 
 var _tilt := Node3D.new()
 var _wheels: Array[MeshInstance3D] = []
 var _lean := 0.0
+var _paint: StandardMaterial3D
+
+
+## Colours the stripe under the deck and along it.
+func paint(colour: Color) -> void:
+	_paint.albedo_color = colour
 
 
 func _ready() -> void:
@@ -24,6 +33,7 @@ func _ready() -> void:
 	var grip := _material(Color(0.09, 0.09, 0.1), 0.95)
 	var wood := _material(Color(0.72, 0.47, 0.24), 0.55)
 	var paint := _material(Color(0.83, 0.3, 0.19), 0.45)
+	_paint = paint
 	var metal := _material(Color(0.6, 0.62, 0.66), 0.35)
 	var tyre := _material(Color(0.93, 0.87, 0.72), 0.5)
 	_box(Vector3(0.21, 0.012, 0.56), Vector3(0.0, 0.092, 0.0), wood)

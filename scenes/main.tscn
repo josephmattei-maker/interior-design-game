@@ -51,7 +51,6 @@
 [ext_resource type="Resource" uid="uid://dclsaf3bjxhs6" path="res://data/clients/5_vale.tres" id="64_c"]
 [ext_resource type="PackedScene" path="res://scenes/ui/view_bar.tscn" id="70_view"]
 [ext_resource type="Resource" path="res://data/shop_rules.tres" id="71_shop"]
-[ext_resource type="Script" uid="uid://o7gppri4a52j" path="res://scripts/ui/shop_panel.gd" id="72_shop"]
 [ext_resource type="Script" uid="uid://dqyg2xw8yid6d" path="res://scripts/settings/graphics_applier.gd" id="73_gfx"]
 [ext_resource type="Script" uid="uid://bgpunhjalk5nm" path="res://scripts/ui/land_buyer.gd" id="80_land"]
 [ext_resource type="Script" uid="uid://ljrf4rmpqgra" path="res://scripts/walkthrough/walkthrough.gd" id="95_walk"]
@@ -304,7 +303,7 @@ theme = ExtResource("44_theme")
 script = ExtResource("52_cp")
 client = NodePath("../../ClientMode")
 
-[node name="MainMenu" type="Control" parent="UI" unique_id=103986158 node_paths=PackedStringArray("client", "settings", "shop", "save_game")]
+[node name="MainMenu" type="Control" parent="UI" unique_id=103986158 node_paths=PackedStringArray("client", "settings", "save_game")]
 layout_mode = 3
 anchors_preset = 0
 theme = ExtResource("44_theme")
@@ -312,7 +311,6 @@ script = ExtResource("53_menu")
 client = NodePath("../../ClientMode")
 save_game = NodePath("../../SaveGame")
 settings = NodePath("../SettingsPanel")
-shop = NodePath("../ShopPanel")
 
 [node name="SettingsPanel" type="PanelContainer" parent="UI" unique_id=1994944999 node_paths=PackedStringArray("applier", "client", "rig")]
 anchors_preset = 8
@@ -327,18 +325,6 @@ script = ExtResource("54_set")
 applier = NodePath("../../GraphicsApplier")
 client = NodePath("../../ClientMode")
 rig = NodePath("../../CameraRig")
-
-[node name="ShopPanel" type="PanelContainer" parent="UI" unique_id=1347864855 node_paths=PackedStringArray("client")]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-grow_horizontal = 2
-grow_vertical = 2
-theme = ExtResource("44_theme")
-script = ExtResource("72_shop")
-client = NodePath("../../ClientMode")
 
 [node name="SavesPanel" type="PanelContainer" parent="UI" unique_id=1810838813 node_paths=PackedStringArray("controller", "client")]
 anchors_preset = 8

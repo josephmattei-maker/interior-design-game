@@ -1,0 +1,53 @@
+# What the vehicles cost and what paint and tuning do to them, and which of them you own. The
+# numbers live in data/garage.tres; what you have bought is kept with your progress.
+class_name Garage
+extends Resource
+
+## Vehicle ids, in the order the shops list them.
+const VEHICLES: Array[StringName] = [&"bicycle", &"skateboard"]
+const PARTS: Array[StringName] = [&"engine", &"brakes"]
+
+@export var names: Dictionary[StringName, String] = {&"bicycle": "Mountain bike",
+		&"skateboard": "Skateboard"}
+## 0 means it is yours from the start.
+@export var prices: Dictionary[StringName, int] = {&"bicycle": 0, &"skateboard": 250}
+@export var factory_paint: Dictionary[StringName, Color] = {&"bicycle": Color(0.77, 0.04, 0.03),
+		&"skateboard": Color(0.83, 0.3, 0.19)}
+@export var paint_price := 50
+## What each step up costs, and how strong each tier is, the first being as sold.
+@export var engine_prices: PackedInt32Array = [500, 1500, 4000]
+@export var engine_strength: PackedFloat32Array = [1.0, 1.12, 1.25, 1.4]
+@export var brake_prices: PackedInt32Array = [300, 900, 2400]
+@export var brake_strength: PackedFloat32Array = [1.0, 1.25, 1.5, 1.8]
+
+
+func owns(progress: ClientProgress, id: StringName) -> bool:
+	return prices[id] == 0 or progress.vehicle(id, "owned", false)
+
+
+func paint(progress: ClientProgress, id: StringName) -> Color:
+	return progress.vehicle(id, "paint", factory_paint[id])
+
+
+func tier(progress: ClientProgress, id: StringName, part: StringName) -> int:
+	return clampi(progress.vehicle(id, part, 0), 0, _prices(part).size())
+
+
+func strength(progress: ClientProgress, id: StringName, part: StringName) -> float:
+	var strengths := engine_strength if part == &"engine" else brake_strength
+	return strengths[tier(progress, id, part)]
+
+
+## What the next tier costs, or 0 at the top.
+func next_price(progress: ClientProgress, id: StringName, part: StringName) -> int:
+	var at := tier(progress, id, part)
+	return 0 if at >= _prices(part).size() else _prices(part)[at]
+
+
+## In the garage rather than out about town.
+func is_stored(progress: ClientProgress, id: StringName) -> bool:
+	return progress.vehicle(id, "stored", false)
+
+
+func _prices(part: StringName) -> PackedInt32Array:
+	return engine_prices if part == &"engine" else brake_prices

@@ -24,6 +24,8 @@ extends Node3D
 
 ## Where posts and poles stand, for a walker to bump into.
 var posts: Array[Vector2] = []
+## Set before building: where a post may stand along the shop fronts.
+var shop_gaps := PackedVector2Array()
 
 var _plan: TownPlan
 var _paint := StandardMaterial3D.new()
@@ -148,8 +150,21 @@ func _spots(street: TownPlan.Street, side: float, off: float, spacing: float, fr
 		var away := street.ways[i].orthogonal() * side
 		var at := street.points[i] + away * off
 		if absf(at.x) <= reach and not _plan.on_road(at, street, 0.3):
-			found.append([at, away])
+			found.append([_clear_of_shops(at), away])
 	return found
+
+
+# A post that would stand before a shop moves along to the nearest gap between them.
+func _clear_of_shops(at: Vector2) -> Vector2:
+	if shop_gaps.is_empty() or at.x < shop_gaps[0].x - 1.0 or at.x > shop_gaps[-1].x + 1.0 \
+			or at.y > shop_gaps[0].y or at.y < shop_gaps[0].y - 2.5:
+		return at
+	var best := shop_gaps[0].x
+	for gap in shop_gaps:
+		if absf(gap.x - at.x) < absf(best - at.x):
+			best = gap.x
+	# Not onto the street ahead of your door.
+	return at if absf(best - at.x) > 5.0 else Vector2(best, at.y)
 
 
 # Posts stand behind the pavement on your street, and by the kerb in town where lots come close.

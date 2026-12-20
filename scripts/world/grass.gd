@@ -77,7 +77,9 @@ func plant(lot: LotSettings, layout: WorldLayout, trim: Callable, found: Diction
 		_plant(fresh, long_clump, _leafy(wild_colors[i], 0.05), wild[i])
 		if spread:
 			await get_tree().process_frame
-	_flowers(fresh, random, lot, layout.town(lot), road, trim)
+	_flowers(fresh, random, lot, layout.town(lot), road,
+			func(x: float, z: float) -> bool:
+				return trim.call(x, z) or layout.in_shop(lot, Vector2(x, z)))
 	for child in old:
 		child.queue_free()
 	fresh.visible = true
@@ -95,7 +97,7 @@ func _scatter(random: RandomNumberGenerator, lot: LotSettings, layout: WorldLayo
 			var x := -reach + (ix + random.randf()) * step
 			var z := -reach + (iz + random.randf()) * step
 			if maxf(absf(x), absf(z)) < inner or road.has_point(Vector2(x, z)) \
-					or layout.town(lot).paved(x, z):
+					or layout.town(lot).paved(x, z) or layout.in_shop(lot, Vector2(x, z)):
 				continue
 			var mown: bool = trim.call(x, z)
 			# The neighbours keep their grass cut too.

@@ -149,6 +149,14 @@ func plot_price() -> int:
 	return progression.plot_price(plots.count(), progression.start_plots.x * progression.start_plots.y)
 
 
+func spend(amount: int) -> bool:
+	if progress.money() < amount:
+		return false
+	progress.add_money(-amount)
+	wallet_changed.emit(progress.money())
+	return true
+
+
 func buy_plot(tile: Vector2i) -> bool:
 	var price := plot_price()
 	if not plots.can_buy(tile) or progress.money() < price:

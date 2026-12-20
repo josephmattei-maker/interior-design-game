@@ -79,6 +79,16 @@ func delete_film(brief: ClientBrief) -> void:
 	DirAccess.remove_absolute(_film_path(brief))
 
 
+## What you have bought or done to a vehicle.
+func vehicle(id: StringName, key: String, otherwise: Variant) -> Variant:
+	return _stars.get_value("vehicle_" + id, key, otherwise)
+
+
+func set_vehicle(id: StringName, key: String, value: Variant) -> void:
+	_stars.set_value("vehicle_" + id, key, value)
+	_save()
+
+
 ## Seconds the game has been played, counted since the career page arrived.
 func play_seconds() -> float:
 	return _stars.get_value("career", "play_seconds", 0.0)
