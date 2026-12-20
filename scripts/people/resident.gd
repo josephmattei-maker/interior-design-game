@@ -50,6 +50,11 @@ func turn_back() -> void:
 	_stroll_to = 1 - _stroll_to
 
 
+## Makes this the place the stroll is now heading for.
+func head_for(spot: Vector2) -> void:
+	stroll[_stroll_to] = spot
+
+
 func arrived() -> bool:
 	return step >= path.size()
 

@@ -131,3 +131,9 @@ Residents sleep at night and live far from your lot, so near home there was only
 
 ## BUG-015 (Low, open): twelve houses for all the clients
 From the thirteenth client on, a new house takes the place of an older one on the street. The next client's marker can stand at an older client's house until their job starts. Older build films are on the Career page.
+
+## BUG-016 (High, Review): finished client house with no door and no furniture
+Street houses were filled before their object view existed, so nothing in them was drawn. Fixed; the door now also swings open for the client.
+
+## BUG-017 (High, Review): people only walked about near you
+The passers-by are gone. 150 residents at 100% (300 at 200%) follow their days across the whole town; strolls head anywhere in it, and some are night owls.

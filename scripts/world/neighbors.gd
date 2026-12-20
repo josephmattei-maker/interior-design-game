@@ -73,8 +73,13 @@ func door_of(place: int) -> Array:
 
 
 func open_door(place: int, open: bool) -> void:
-	if _houses.get(place) is StreetHome:
-		(_houses[place] as StreetHome).open_door(open)
+	var house: Node3D = _houses.get(place)
+	if house is StreetHome:
+		house.open_door(open)
+	elif house is NeighborHouse:
+		var door := door_of(place)
+		var out: Vector2 = door[1]
+		house.open_door(open, door[0] + Vector3(out.x, 1.0, out.y))
 
 
 ## Lights the neighbours' windows at sunset and night.

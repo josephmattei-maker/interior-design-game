@@ -7,6 +7,8 @@ var _data := HouseData.new()
 var _holder := Node3D.new()
 var _footprint := Rect2()
 var _view := HouseView.new()
+var _things := ObjectView.new()
+var _doors: WalkDoors
 
 
 ## Builds the house from its saved text. Returns false if there is nothing to show.
@@ -33,7 +35,7 @@ func build(text: String, lot: LotSettings, look: HouseLook) -> bool:
 	chimneys.data = _data
 	chimneys.roof = roof
 	_holder.add_child(chimneys)
-	var things := ObjectView.new()
+	var things := _things
 	things.data = _data
 	things.house = _view
 	# Lamps of a whole street would cost too much, and nobody sees inside from here.
@@ -41,6 +43,11 @@ func build(text: String, lot: LotSettings, look: HouseLook) -> bool:
 	things.shadow_limit = 0
 	_holder.add_child(things)
 	_view.set_exterior(true)
+	# The house was filled before there was anything to show it, so what is in it is announced now.
+	for floor_index in HouseData.MAX_FLOORS:
+		var ids: Array[int] = []
+		ids.assign(_data.get_floor(floor_index).objects.keys())
+		_data.objects_changed.emit(floor_index, ids)
 	var middle := _footprint.get_center()
 	_holder.position = Vector3(-middle.x, 0.0, -middle.y)
 	return true
@@ -64,6 +71,31 @@ func stand_home() -> void:
 ## The way the front faces in the house's own ground plan.
 func front() -> Vector2:
 	return _front()
+
+
+## Opens or shuts the front door for someone at it. from is where the caller stands.
+func open_door(open: bool, from: Vector3) -> void:
+	var id := _front_door()
+	if id == 0:
+		return
+	if _doors == null:
+		_doors = WalkDoors.new()
+		_doors.data = _data
+		_doors.things = _things
+		add_child(_doors)
+		_doors.build()
+	if _doors.is_door(id) and _doors.open.get(id, false) != open:
+		_doors.toggle(id, from)
+
+
+# The ground floor door that leads outside, or 0.
+func _front_door() -> int:
+	for object: PlacedObject in _data.get_floor(0).objects.values():
+		if WalkDoors.KINDS.has(object.item_id):
+			var beside := WallEdge.tiles_beside(object.edge)
+			if _data.indoor(0, beside[0]) != _data.indoor(0, beside[1]):
+				return object.id
+	return 0
 
 
 ## Where the front door is on the street, or the middle of the front wall without one.

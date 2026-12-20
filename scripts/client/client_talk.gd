@@ -11,7 +11,7 @@ extends Resource
 @export var accept := "Deal. %s it is. The lot is yours."
 @export var counter := "That's steep. %s is the most I can do."
 @export var refuse := "No, that's far too much. Another day, maybe."
-@export var finished := "We love the house! Come in any time."
+@export var finished := "We love the house! Thank you."
 ## What you can ask over the offer, as shares of it.
 @export var asks: Array[float] = [1.15, 1.35]
 ## The most a client will go to, over their first offer: a base, and what adds to it.

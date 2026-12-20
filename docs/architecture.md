@@ -874,3 +874,4 @@ Asked for off the ticket list, so it is not on the board and is kept apart from 
 - 2026-12-20, T7: everyone has a name. `data/cast.tres` lists the 148 people (120 residents, then passers-by), one `CharacterProfile` each; clothes, hair, skin and size go on that record later.
 - 2026-12-20, T8a: `StarterHome` lays the 4 x 4 m starter home on a first game, or with the console command `starterhome` (the old house is kept in My houses). New item: sleeping bag.
 - 2026-12-20, T8b: clients are called on at their houses (`Visits`); the fee is agreed at the door (`ClientTalk`). A job moves the town so the client's lot sits under the build grid (`World.site`). The Client work page is gone; build films are on the Career page. Minimap: `Minimap`.
+- 2026-12-20: no passers-by. Everyone is a resident with a `DailySchedule` (added `night`); strollers roam the town. `data/cast.tres` now lists 300.

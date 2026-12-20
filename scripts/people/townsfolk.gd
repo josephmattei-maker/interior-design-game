@@ -6,15 +6,12 @@ extends Node3D
 ## Real seconds in an hour of the clock.
 const HOUR_SECONDS := 120.0
 ## How many live here at a density of 1.
-const POPULATION := 60
+const POPULATION := 150
 const MAX_BODIES := 32
-## Passers-by kept about you at a density of 1, by day. Most residents are indoors or far off.
-const PASSERSBY := 14
-## Who is who. The first are the residents, as many as the busiest setting asks for.
+## Who is who: as many as the busiest setting asks for.
 const CAST: Cast = preload("res://data/cast.tres")
-## How far from you they set out and walk to, and how far off they are dropped.
-const NEAR := Vector2(18.0, 70.0)
-const LEFT_BEHIND := 100.0
+## How far one leg of a stroll may go.
+const STROLL_REACH := 220.0
 ## Meters within which a person gets a body.
 const SEEN := 90.0
 ## Milliseconds a frame for finding people their way, so that a jump of the clock never stutters.
@@ -34,8 +31,6 @@ var hour := 9.0
 var out := false
 var player := Vector3.INF
 var residents: Array[Resident] = []
-## People with no story, out near you so that the streets are never empty.
-var passersby: Array[Resident] = []
 ## Every body made so far, shown or spare.
 var bodies: Array[Townsperson] = []
 
@@ -43,7 +38,7 @@ var _map := WalkMap.new()
 var _plan: TownPlan
 var _saved: Array = []
 var _density := -1.0
-# Points along both pavements of every street, to send passers-by between.
+# Points along both pavements of every street, for strolls to head for.
 var _pavements := PackedVector2Array()
 var _random := RandomNumberGenerator.new()
 var _until_deal := 0.0
@@ -120,10 +115,9 @@ func _process(delta: float) -> void:
 		if wanted != resident.doing:
 			_send(resident, wanted)
 		elif resident.arrived() and wanted == DailySchedule.Activity.STROLL:
-			resident.turn_back()
+			_stroll_on(resident)
 			resident.pause = 2.5
 			_send(resident, wanted)
-	_keep_passersby(Vector2(player.x, player.z) if player.is_finite() else Vector2.ZERO)
 	_until_deal -= delta
 	if _until_deal <= 0.0:
 		_until_deal = 0.4
@@ -137,74 +131,12 @@ func _process(delta: float) -> void:
 			if not body.resident.outdoors():
 				body.take(null)
 	# The rest get on with it unseen.
-	for resident in residents + passersby:
+	for resident in residents:
 		if not shown.has(resident) and not resident.frozen:
 			if resident.pause > 0.0:
 				resident.pause -= delta
 			else:
 				resident.advance(Person.STRIDE_SPEED * delta)
-
-
-## How many passers-by the hour and the density ask for.
-func passersby_wanted() -> int:
-	var busy := 1.0 if hour >= 7.0 and hour < 19.0 else (0.3 if hour >= 23.0 or hour < 6.0 else 0.6)
-	return roundi(PASSERSBY * clampf(density, 0.0, 2.0) * busy)
-
-
-# One change a frame at most, so that finding their way never stutters.
-func _keep_passersby(you: Vector2) -> void:
-	var wanted := passersby_wanted()
-	for person in passersby:
-		if person.at.distance_to(you) > LEFT_BEHIND or passersby.size() > wanted:
-			_drop(person)
-			return
-		if person.arrived():
-			_set_off(person, person.at, you)
-			return
-	if passersby.size() >= wanted:
-		return
-	var from := _spot_near(you)
-	if not from.is_finite():
-		return
-	var person := Resident.new()
-	person.profile = _free_passer()
-	person.schedule = load("res://data/schedules/stroller.tres")
-	person.doing = DailySchedule.Activity.STROLL
-	_set_off(person, from, you)
-	# Already some way along, as if they had been walking a while.
-	person.advance(_random.randf() * 20.0)
-	passersby.append(person)
-
-
-# Someone of the passers-by who is not already out.
-func _free_passer() -> CharacterProfile:
-	var free := CAST.people.slice(POPULATION * 2)
-	for person in passersby:
-		free.erase(person.profile)
-	return free[_random.randi() % free.size()]
-
-
-func _set_off(person: Resident, from: Vector2, you: Vector2) -> void:
-	person.at = from
-	var to := _spot_near(you)
-	person.path = _map.path(from, to if to.is_finite() else from)
-	person.step = 0
-
-
-func _spot_near(you: Vector2) -> Vector2:
-	var found := PackedVector2Array()
-	for spot in _pavements:
-		var gap := spot.distance_to(you)
-		if gap > NEAR.x and gap < NEAR.y:
-			found.append(spot)
-	return Vector2.INF if found.is_empty() else found[_random.randi() % found.size()]
-
-
-func _drop(person: Resident) -> void:
-	passersby.erase(person)
-	for body in bodies:
-		if body.resident == person:
-			body.take(null)
 
 
 # Sets someone off to where the activity takes them: out of the door, along the pavements and in.
@@ -236,6 +168,18 @@ func _send(resident: Resident, activity: DailySchedule.Activity) -> void:
 	resident.step = 0
 
 
+# Where a stroll goes next: anywhere in town not too far on. The neighbour keeps to your street.
+func _stroll_on(resident: Resident) -> void:
+	resident.turn_back()
+	if resident == residents[0]:
+		return
+	for i in 8:
+		var spot := _pavements[_random.randi() % _pavements.size()]
+		if spot.distance_to(resident.at) < STROLL_REACH:
+			resident.head_for(spot)
+			return
+
+
 # Puts someone as far along their way as the clock says they are.
 func _settle(resident: Resident) -> void:
 	var now := resident.wanted(hour)
@@ -246,7 +190,11 @@ func _settle(resident: Resident) -> void:
 	resident.at = resident.place(before)[0]
 	resident.doing = before
 	_send(resident, now)
-	resident.advance(resident.schedule.since(time) * HOUR_SECONDS * Person.STRIDE_SPEED)
+	var far := resident.schedule.since(time) * HOUR_SECONDS * Person.STRIDE_SPEED
+	if now == DailySchedule.Activity.STROLL:
+		# Somewhere along the way, not all waiting at the far end of it.
+		far = minf(far, _random.randf() * STROLL_REACH)
+	resident.advance(far)
 
 
 # Takes everyone off the street, to be placed again a few each frame.
@@ -303,7 +251,7 @@ func _populate() -> void:
 		else:
 			works.append(lot)
 	var kinds: Array[DailySchedule] = []
-	for kind: String in ["worker", "worker", "retired", "late"]:
+	for kind: String in ["worker", "worker", "worker", "retired", "retired", "late", "late", "stroller", "night"]:
 		kinds.append(load("res://data/schedules/%s.tres" % kind))
 	var made: Array[Resident] = []
 	for i in count:
@@ -314,8 +262,8 @@ func _populate() -> void:
 		resident.home = _doorstep(houses[random.randi() % houses.size()])
 		resident.work = _doorstep(works[random.randi() % works.size()])
 		resident.shop = _doorstep(shops[random.randi() % shops.size()])
-		var lane := _pavement_near(resident.home[1], 14.0)
-		resident.stroll = [resident.home[1], lane]
+		resident.stroll = [resident.home[1],
+				_pavements[random.randi() % _pavements.size()]]
 		if i == 0:
 			_make_neighbour(resident)
 		made.append(resident)
@@ -363,7 +311,7 @@ func _pavement_near(at: Vector2, far: float) -> Vector2:
 func _deal(seen_from: Vector3) -> void:
 	var here := Vector2(seen_from.x, seen_from.z)
 	var near: Array[Resident] = []
-	for resident in residents + passersby:
+	for resident in residents:
 		if resident.outdoors() and resident.at.distance_to(here) < SEEN:
 			near.append(resident)
 	near.sort_custom(func(a: Resident, b: Resident) -> bool:
