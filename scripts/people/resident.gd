@@ -18,10 +18,14 @@ var at := Vector2.ZERO
 var path := PackedVector2Array()
 var step := 0
 var doing := -1
+## Out of doors walking, rather than indoors or on the way in.
+var about := false
+## Their place in the queue to be out: the lower, the more hours of the day they are.
+var rank := 0.0
+## The pavement by the door they are in, or last went in at.
+var kerb := Vector2.ZERO
 ## Seconds left standing about.
 var pause := 0.0
-## Held where they are: the clock stands still and they are on their way somewhere by it.
-var frozen := false
 var _stroll_to := 0
 
 
@@ -46,13 +50,22 @@ func place(activity: DailySchedule.Activity) -> Array[Vector2]:
 			return shop
 
 
+## Where their day has them when they are indoors. A stroll has no door, so that is home.
+func indoor_place(activity: DailySchedule.Activity) -> Array[Vector2]:
+	return home if activity == DailySchedule.Activity.STROLL else place(activity)
+
+
+## Which end of their stroll they are heading for.
+func leg() -> int:
+	return _stroll_to
+
+
+func indoors() -> bool:
+	return not about and arrived()
+
+
 func turn_back() -> void:
 	_stroll_to = 1 - _stroll_to
-
-
-## Makes this the place the stroll is now heading for.
-func head_for(spot: Vector2) -> void:
-	stroll[_stroll_to] = spot
 
 
 func arrived() -> bool:
@@ -64,9 +77,9 @@ func is_home(hour: float) -> bool:
 	return arrived() and schedule.at_home(hour_of_day(hour))
 
 
-## Out of doors, to be seen: on the way somewhere, or strolling.
+## Out of doors, to be seen: walking about, or on the way in.
 func outdoors() -> bool:
-	return not arrived() or doing == DailySchedule.Activity.STROLL
+	return about or not arrived()
 
 
 ## The next point to walk to.

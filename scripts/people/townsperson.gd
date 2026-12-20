@@ -91,7 +91,7 @@ func live(delta: float, seen_from: Vector3) -> void:
 	var held := near and away.length() < STOP_WITHIN
 	resident.pause = maxf(resident.pause - delta, 0.0)
 	var way := resident.ahead() - resident.at
-	var going := not held and not resident.frozen and resident.pause == 0.0 and not resident.arrived()
+	var going := not held and resident.pause == 0.0 and not resident.arrived()
 	_walking = move_toward(_walking, 1.0 if going else 0.0, delta * 4.0)
 	person.walking(_walking, delta)
 	var wish := way.normalized() * Person.STRIDE_SPEED * _walking if going else Vector2.ZERO

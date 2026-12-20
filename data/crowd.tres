@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="DayCrowd" format=3]
+
+[ext_resource type="Script" path="res://scripts/people/day_crowd.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+; Rush hours are 7 to 9 and 17 to 19, night is 10 pm to 5:30 am.
+hours = PackedFloat32Array(0, 5.5, 7, 9, 10, 12, 13, 14, 17, 19, 20.5, 22, 24)
+shares = PackedFloat32Array(0.05, 0.05, 0.8, 0.8, 0.45, 0.6, 0.6, 0.45, 0.8, 0.8, 0.35, 0.05, 0.05)

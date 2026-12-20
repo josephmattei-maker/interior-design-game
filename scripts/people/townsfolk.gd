@@ -12,6 +12,10 @@ const MAX_BODIES := 32
 const CAST: Cast = preload("res://data/cast.tres")
 ## How far one leg of a stroll may go.
 const STROLL_REACH := 220.0
+## Someone called indoors goes to where their day has them only if it is this near.
+const HOME_REACH := 60.0
+## How many are out at each hour.
+const CROWD: DayCrowd = preload("res://data/crowd.tres")
 ## Meters within which a person gets a body.
 const SEEN := 90.0
 ## Milliseconds a frame for finding people their way, so that a jump of the clock never stutters.
@@ -40,6 +44,8 @@ var _saved: Array = []
 var _density := -1.0
 # Points along both pavements of every street, for strolls to head for.
 var _pavements := PackedVector2Array()
+# [door, pavement] of every building, for going indoors.
+var _doors: Array[Array] = []
 var _random := RandomNumberGenerator.new()
 var _until_deal := 0.0
 # Those still to be put where the clock has them.
@@ -84,7 +90,7 @@ func state() -> Array:
 		return _saved
 	var list: Array = []
 	for resident in residents:
-		list.append([snappedf(resident.at.x, 0.01), snappedf(resident.at.y, 0.01), resident.doing])
+		list.append([snappedf(resident.at.x, 0.01), snappedf(resident.at.y, 0.01), int(resident.about)])
 	return list
 
 
@@ -104,20 +110,25 @@ func _process(delta: float) -> void:
 		day.show_time(look_at_hour(hour))
 	var camera := get_viewport().get_camera_3d()
 	var seen_from := camera.global_position if camera else Vector3.ZERO
+	var share := CROWD.share(hour)
 	for resident in residents:
 		if resident.doing == -1:
 			continue
-		# A stroll goes nowhere by the clock, so it carries on while the clock is stopped.
-		resident.frozen = not out and resident.doing != DailySchedule.Activity.STROLL
-		if resident.frozen:
-			continue
-		var wanted := resident.wanted(hour)
-		if wanted != resident.doing:
-			_send(resident, wanted)
-		elif resident.arrived() and wanted == DailySchedule.Activity.STROLL:
-			_stroll_on(resident)
-			resident.pause = 2.5
-			_send(resident, wanted)
+		var about := resident.rank < share
+		var activity := resident.wanted(hour)
+		if about != resident.about:
+			if about:
+				_go_out(resident, activity)
+			else:
+				_go_in(resident, activity)
+		elif about:
+			if activity != resident.doing and resident != residents[0]:
+				# Their day moves on: off to work, the shops or home, and about there after.
+				_walk(resident, resident.place(activity)[1])
+			elif resident.arrived():
+				_stroll_on(resident)
+				resident.pause = 2.5
+		resident.doing = activity
 	_until_deal -= delta
 	if _until_deal <= 0.0:
 		_until_deal = 0.4
@@ -132,69 +143,83 @@ func _process(delta: float) -> void:
 				body.take(null)
 	# The rest get on with it unseen.
 	for resident in residents:
-		if not shown.has(resident) and not resident.frozen:
+		if not shown.has(resident):
 			if resident.pause > 0.0:
 				resident.pause -= delta
 			else:
 				resident.advance(Person.STRIDE_SPEED * delta)
 
 
-# Sets someone off to where the activity takes them: out of the door, along the pavements and in.
-func _send(resident: Resident, activity: DailySchedule.Activity) -> void:
-	var first := resident.doing == -1
-	resident.doing = activity
-	var spot := resident.place(activity)
-	var door := spot[0]
-	var kerb := spot[1]
-	if first:
-		resident.at = door
+# Sets someone walking along the pavements, coming out of their door first if they are indoors.
+func _walk(resident: Resident, to: Vector2) -> void:
 	var path := PackedVector2Array()
-	# Already there: nobody steps out only to go back in.
-	if resident.at.distance_to(door) < 0.6:
-		resident.path = path
-		resident.step = 0
-		return
-	# From indoors, the pavement outside comes first.
 	var from := resident.at
-	for known: Array[Vector2] in [resident.home, resident.work, resident.shop]:
-		if from.distance_to(known[0]) < 0.6:
-			from = known[1]
-			path.append(from)
-			break
-	if from.distance_to(kerb) > 0.6:
-		path.append_array(_map.path(from, kerb))
-	path.append(door)
+	if resident.indoors():
+		from = resident.kerb
+		path.append(from)
+	if from.distance_to(to) > 0.6:
+		path.append_array(_map.path(from, to))
 	resident.path = path
 	resident.step = 0
 
 
-# Where a stroll goes next: anywhere in town not too far on. The neighbour keeps to your street.
-func _stroll_on(resident: Resident) -> void:
-	resident.turn_back()
-	if resident == residents[0]:
-		return
+func _go_out(resident: Resident, activity: DailySchedule.Activity) -> void:
+	var to := resident.place(activity)[1]
+	if resident == residents[0] or resident.at.distance_to(to) < 5.0:
+		to = _somewhere(resident.at)
+	_walk(resident, to)
+	resident.about = true
+
+
+# In at the door their day gives them if it is close by, or else the nearest one.
+func _go_in(resident: Resident, activity: DailySchedule.Activity) -> void:
+	var door := resident.indoor_place(activity)
+	if resident.at.distance_to(door[1]) > HOME_REACH:
+		for other: Array in _doors:
+			if resident.at.distance_squared_to(other[1]) < resident.at.distance_squared_to(door[1]):
+				door = [other[0], other[1]]
+	_walk(resident, door[1])
+	resident.path.append(door[0])
+	resident.kerb = door[1]
+	resident.about = false
+
+
+# A spot of pavement not too far on.
+func _somewhere(from: Vector2) -> Vector2:
 	for i in 8:
 		var spot := _pavements[_random.randi() % _pavements.size()]
-		if spot.distance_to(resident.at) < STROLL_REACH:
-			resident.head_for(spot)
-			return
+		if spot.distance_to(from) < STROLL_REACH:
+			return spot
+	return _pavement_near(from, 30.0)
 
 
-# Puts someone as far along their way as the clock says they are.
+# Where a stroll goes next: anywhere in town not too far on. The neighbour keeps to your street.
+func _stroll_on(resident: Resident) -> void:
+	if resident == residents[0]:
+		resident.turn_back()
+		_walk(resident, resident.stroll[resident.leg()])
+	else:
+		_walk(resident, _somewhere(resident.at))
+
+
+# Puts someone where the hour has them: out on their way somewhere, or indoors.
 func _settle(resident: Resident) -> void:
-	var now := resident.wanted(hour)
-	var time := resident.hour_of_day(hour)
-	var before := resident.schedule.activity(fposmod(time - resident.schedule.since(time) - 0.01, 24.0))
-	resident.doing = -1
+	var activity := resident.wanted(hour)
+	resident.doing = activity
 	resident.pause = 0.0
-	resident.at = resident.place(before)[0]
-	resident.doing = before
-	_send(resident, now)
-	var far := resident.schedule.since(time) * HOUR_SECONDS * Person.STRIDE_SPEED
-	if now == DailySchedule.Activity.STROLL:
-		# Somewhere along the way, not all waiting at the far end of it.
-		far = minf(far, _random.randf() * STROLL_REACH)
-	resident.advance(far)
+	resident.about = resident.rank < CROWD.share(hour)
+	resident.path = PackedVector2Array()
+	resident.step = 0
+	var door := resident.indoor_place(activity)
+	resident.kerb = door[1]
+	if not resident.about:
+		resident.at = door[0]
+		return
+	var neighbour := resident == residents[0]
+	resident.at = resident.stroll[0] if neighbour \
+			else _pavements[_random.randi() % _pavements.size()]
+	_walk(resident, resident.stroll[1] if neighbour else _somewhere(resident.at))
+	resident.advance(_random.randf() * (12.0 if neighbour else STROLL_REACH))
 
 
 # Takes everyone off the street, to be placed again a few each frame.
@@ -222,16 +247,16 @@ func _settle_some() -> void:
 			_saved = []
 
 
-# Where the save had them, and on their way again from there.
+# Where the save had those who were out, and on their way again from there.
 func _put_back(resident: Resident, entry: Variant) -> void:
 	if not (entry is Array and entry.size() == 3 and entry.all(func(v: Variant) -> bool: return v is float or v is int)):
 		return
 	var at := Vector2(entry[0], entry[1])
-	if not at.is_finite() or not TownPlan.BOUNDS.has_point(at):
+	if int(entry[2]) != 1 or not resident.about or not at.is_finite() \
+			or not TownPlan.BOUNDS.has_point(at):
 		return
 	resident.at = at
-	resident.doing = -2
-	_send(resident, resident.wanted(hour))
+	_walk(resident, _somewhere(at))
 
 
 # The same town gets the same people, however many the slider asks for.
@@ -257,6 +282,8 @@ func _populate() -> void:
 	for i in count:
 		var resident := Resident.new()
 		resident.profile = CAST.people[i]
+		# Spread evenly, so any share of the town takes a fair mix of it.
+		resident.rank = fposmod(i * 0.618034, 1.0)
 		resident.schedule = kinds[random.randi() % kinds.size()]
 		resident.offset = random.randf_range(-0.6, 0.6)
 		resident.home = _doorstep(houses[random.randi() % houses.size()])
@@ -268,6 +295,9 @@ func _populate() -> void:
 			_make_neighbour(resident)
 		made.append(resident)
 	residents = made
+	_doors.clear()
+	for lot in _plan.lots:
+		_doors.append(_doorstep(lot))
 	_unsettle()
 
 
