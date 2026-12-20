@@ -4,7 +4,7 @@ class_name CommandConsole
 extends CanvasLayer
 
 const THEME: Theme = preload("res://data/ui_theme.tres")
-const HELP := "playerspeed <times>   ·   fly on | off   ·   cash +<amount> | -<amount>"
+const HELP := "playerspeed <times>   ·   fly on | off   ·   cash +<amount> | -<amount>   ·   starterhome"
 const SPEED_RANGE := Vector2(0.1, 20.0)
 
 ## True while the box is open, so walking holds still and leaves the keys to it.
@@ -92,5 +92,18 @@ func _run(text: String) -> void:
 			var client := get_node(client_path) as ClientMode
 			client.adjust_money(amount.to_int())
 			_answer.text = "You now have %s." % MoneyText.of(client.money())
+		"starterhome":
+			var client := get_node(client_path) as ClientMode
+			if client.brief != null:
+				_answer.text = "Finish or leave the job first."
+				return
+			if not StarterHome.is_bare(client.data):
+				(client.get_node(^"../UI/SavesPanel") as SavesPanel).keep_recovered(
+						HouseFile.to_text(client.data))
+			client.controller.swap_house("")
+			var house := client.get_node(^"../House") as HouseView
+			client.controller.history.commit(
+					StarterHome.edit(client.data, house.lot, house.look), true)
+			_answer.text = "The starter home is up. Your house is kept in My houses."
 		_:
 			_answer.text = "Unknown command.   " + HELP

@@ -103,6 +103,12 @@ def hot_plate():
         ball("black", x, -0.125, 0.025, 0.02, 0.01, 0.02)
 
 
+def sleeping_bag():
+    cushion("navy", 0, -0.12, 0.0, 0.7, 1.6, 0.09, 0.2)
+    cushion("denim", 0, -0.2, 0.06, 0.66, 1.2, 0.05, 0.25)
+    cushion("cream", 0, 0.74, 0.0, 0.5, 0.3, 0.13, 0.5)
+
+
 def dish_rack():
     box("steel", 0, 0, 0.0, 0.4, 0.28, 0.02, 0.005)
     for x in (-0.18, 0.18):
@@ -442,6 +448,7 @@ CATALOG = [
     item("plastic_drawers", "Plastic drawers", BD, (2, 1), 22, plastic_drawers),
     item("lawn_chair", "Lawn chair", O, (2, 2), 15, lawn_chair, outdoor=True, sound=METAL),
     item("cooler", "Cool box", O, (2, 1), 20, cooler, outdoor=True),
+    item("sleeping_bag", "Sleeping bag", BD, (2, 5), 15, sleeping_bag, sound=FABRIC, tags=["bedroom"]),
     item("hot_plate", "Hot plate", SM, (1, 1), 20, hot_plate, place=SURFACE, sound=METAL),
     item("dish_rack", "Dish rack", K, (1, 1), 12, dish_rack, place=SURFACE, sound=METAL),
 

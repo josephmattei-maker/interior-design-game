@@ -209,6 +209,8 @@ func _restore() -> void:
 			walk.set_vehicles(saved.vehicles)
 		if saved.walk is Dictionary:
 			_waiting_walk = saved.walk
+	elif not _locked and StarterHome.is_bare(data):
+		StarterHome.edit(data, house.lot, house.look).apply(data)
 	_job = client.brief
 	_ready_to_save = true
 	restored.emit()
