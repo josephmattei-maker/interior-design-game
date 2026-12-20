@@ -3,6 +3,7 @@
 class_name Resident
 extends RefCounted
 
+var profile: CharacterProfile
 var schedule: DailySchedule
 ## Hours their day runs late (or early), so that not everyone leaves at once.
 var offset := 0.0

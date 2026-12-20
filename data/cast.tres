@@ -1,0 +1,600 @@
+[gd_resource type="Resource" script_class="Cast" format=3]
+
+[ext_resource type="Script" path="res://scripts/people/cast.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/people/character_profile.gd" id="2"]
+
+[sub_resource type="Resource" id="p0"]
+script = ExtResource("2")
+full_name = "Abel Carver"
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("2")
+full_name = "Agnes Oakes"
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("2")
+full_name = "Alan Bellamy"
+
+[sub_resource type="Resource" id="p3"]
+script = ExtResource("2")
+full_name = "Alice Marchetti"
+
+[sub_resource type="Resource" id="p4"]
+script = ExtResource("2")
+full_name = "Amara Yardley"
+
+[sub_resource type="Resource" id="p5"]
+script = ExtResource("2")
+full_name = "Amos Kingsley"
+
+[sub_resource type="Resource" id="p6"]
+script = ExtResource("2")
+full_name = "Anders Vance"
+
+[sub_resource type="Resource" id="p7"]
+script = ExtResource("2")
+full_name = "Anika Holloway"
+
+[sub_resource type="Resource" id="p8"]
+script = ExtResource("2")
+full_name = "Anton Sterling"
+
+[sub_resource type="Resource" id="p9"]
+script = ExtResource("2")
+full_name = "April Foxworth"
+
+[sub_resource type="Resource" id="p10"]
+script = ExtResource("2")
+full_name = "Archie Sandoval"
+
+[sub_resource type="Resource" id="p11"]
+script = ExtResource("2")
+full_name = "Arlo Dunmore"
+
+[sub_resource type="Resource" id="p12"]
+script = ExtResource("2")
+full_name = "Asha Quimby"
+
+[sub_resource type="Resource" id="p13"]
+script = ExtResource("2")
+full_name = "Astrid Castell"
+
+[sub_resource type="Resource" id="p14"]
+script = ExtResource("2")
+full_name = "Aubrey Ogunleye"
+
+[sub_resource type="Resource" id="p15"]
+script = ExtResource("2")
+full_name = "Avery Birch"
+
+[sub_resource type="Resource" id="p16"]
+script = ExtResource("2")
+full_name = "Basil Mayfield"
+
+[sub_resource type="Resource" id="p17"]
+script = ExtResource("2")
+full_name = "Beatrix Abernathy"
+
+[sub_resource type="Resource" id="p18"]
+script = ExtResource("2")
+full_name = "Benno Lachance"
+
+[sub_resource type="Resource" id="p19"]
+script = ExtResource("2")
+full_name = "Bernice Varga"
+
+[sub_resource type="Resource" id="p20"]
+script = ExtResource("2")
+full_name = "Bianca Huxley"
+
+[sub_resource type="Resource" id="p21"]
+script = ExtResource("2")
+full_name = "Blake Takeda"
+
+[sub_resource type="Resource" id="p22"]
+script = ExtResource("2")
+full_name = "Bram Galloway"
+
+[sub_resource type="Resource" id="p23"]
+script = ExtResource("2")
+full_name = "Bree Sato"
+
+[sub_resource type="Resource" id="p24"]
+script = ExtResource("2")
+full_name = "Brigid Eastman"
+
+[sub_resource type="Resource" id="p25"]
+script = ExtResource("2")
+full_name = "Caleb Radcliffe"
+
+[sub_resource type="Resource" id="p26"]
+script = ExtResource("2")
+full_name = "Callum Chandra"
+
+[sub_resource type="Resource" id="p27"]
+script = ExtResource("2")
+full_name = "Carmen Okonkwo"
+
+[sub_resource type="Resource" id="p28"]
+script = ExtResource("2")
+full_name = "Casper Blackwood"
+
+[sub_resource type="Resource" id="p29"]
+script = ExtResource("2")
+full_name = "Cecily Merriweather"
+
+[sub_resource type="Resource" id="p30"]
+script = ExtResource("2")
+full_name = "Cedric Alder"
+
+[sub_resource type="Resource" id="p31"]
+script = ExtResource("2")
+full_name = "Celeste Langford"
+
+[sub_resource type="Resource" id="p32"]
+script = ExtResource("2")
+full_name = "Chidi Wainwright"
+
+[sub_resource type="Resource" id="p33"]
+script = ExtResource("2")
+full_name = "Clara Ibarra"
+
+[sub_resource type="Resource" id="p34"]
+script = ExtResource("2")
+full_name = "Clement Thackeray"
+
+[sub_resource type="Resource" id="p35"]
+script = ExtResource("2")
+full_name = "Colette Garner"
+
+[sub_resource type="Resource" id="p36"]
+script = ExtResource("2")
+full_name = "Conrad Sheffield"
+
+[sub_resource type="Resource" id="p37"]
+script = ExtResource("2")
+full_name = "Cora Ellery"
+
+[sub_resource type="Resource" id="p38"]
+script = ExtResource("2")
+full_name = "Cyrus Ravenel"
+
+[sub_resource type="Resource" id="p39"]
+script = ExtResource("2")
+full_name = "Dahlia Colfax"
+
+[sub_resource type="Resource" id="p40"]
+script = ExtResource("2")
+full_name = "Damon Orwin"
+
+[sub_resource type="Resource" id="p41"]
+script = ExtResource("2")
+full_name = "Daphne Bramble"
+
+[sub_resource type="Resource" id="p42"]
+script = ExtResource("2")
+full_name = "Darius Montrose"
+
+[sub_resource type="Resource" id="p43"]
+script = ExtResource("2")
+full_name = "Delia Ashby"
+
+[sub_resource type="Resource" id="p44"]
+script = ExtResource("2")
+full_name = "Desmond Larkin"
+
+[sub_resource type="Resource" id="p45"]
+script = ExtResource("2")
+full_name = "Dina Waverly"
+
+[sub_resource type="Resource" id="p46"]
+script = ExtResource("2")
+full_name = "Dorian Ingram"
+
+[sub_resource type="Resource" id="p47"]
+script = ExtResource("2")
+full_name = "Edith Thornbury"
+
+[sub_resource type="Resource" id="p48"]
+script = ExtResource("2")
+full_name = "Edmund Greaves"
+
+[sub_resource type="Resource" id="p49"]
+script = ExtResource("2")
+full_name = "Eilidh Sinclair"
+
+[sub_resource type="Resource" id="p50"]
+script = ExtResource("2")
+full_name = "Elena Fairbanks"
+
+[sub_resource type="Resource" id="p51"]
+script = ExtResource("2")
+full_name = "Elias Redfern"
+
+[sub_resource type="Resource" id="p52"]
+script = ExtResource("2")
+full_name = "Eloise Crane"
+
+[sub_resource type="Resource" id="p53"]
+script = ExtResource("2")
+full_name = "Emmett Pemberton"
+
+[sub_resource type="Resource" id="p54"]
+script = ExtResource("2")
+full_name = "Enzo Brandt"
+
+[sub_resource type="Resource" id="p55"]
+script = ExtResource("2")
+full_name = "Esme Nakamura"
+
+[sub_resource type="Resource" id="p56"]
+script = ExtResource("2")
+full_name = "Ezra Bancroft"
+
+[sub_resource type="Resource" id="p57"]
+script = ExtResource("2")
+full_name = "Fabian Lindqvist"
+
+[sub_resource type="Resource" id="p58"]
+script = ExtResource("2")
+full_name = "Faith Whitlock"
+
+[sub_resource type="Resource" id="p59"]
+script = ExtResource("2")
+full_name = "Felix Jarrett"
+
+[sub_resource type="Resource" id="p60"]
+script = ExtResource("2")
+full_name = "Fern Tillman"
+
+[sub_resource type="Resource" id="p61"]
+script = ExtResource("2")
+full_name = "Finn Hadley"
+
+[sub_resource type="Resource" id="p62"]
+script = ExtResource("2")
+full_name = "Flora Sorensen"
+
+[sub_resource type="Resource" id="p63"]
+script = ExtResource("2")
+full_name = "Florian Fenwick"
+
+[sub_resource type="Resource" id="p64"]
+script = ExtResource("2")
+full_name = "Frances Rosewood"
+
+[sub_resource type="Resource" id="p65"]
+script = ExtResource("2")
+full_name = "Gemma Dalton"
+
+[sub_resource type="Resource" id="p66"]
+script = ExtResource("2")
+full_name = "Gordon Penrose"
+
+[sub_resource type="Resource" id="p67"]
+script = ExtResource("2")
+full_name = "Greta Calloway"
+
+[sub_resource type="Resource" id="p68"]
+script = ExtResource("2")
+full_name = "Griffin Northcott"
+
+[sub_resource type="Resource" id="p69"]
+script = ExtResource("2")
+full_name = "Gwen Barlow"
+
+[sub_resource type="Resource" id="p70"]
+script = ExtResource("2")
+full_name = "Hamish Lowell"
+
+[sub_resource type="Resource" id="p71"]
+script = ExtResource("2")
+full_name = "Harriet Winslow"
+
+[sub_resource type="Resource" id="p72"]
+script = ExtResource("2")
+full_name = "Hazel Kestrel"
+
+[sub_resource type="Resource" id="p73"]
+script = ExtResource("2")
+full_name = "Hector Underhill"
+
+[sub_resource type="Resource" id="p74"]
+script = ExtResource("2")
+full_name = "Heidi Hartwell"
+
+[sub_resource type="Resource" id="p75"]
+script = ExtResource("2")
+full_name = "Hugo Stanhope"
+
+[sub_resource type="Resource" id="p76"]
+script = ExtResource("2")
+full_name = "Ida Finch"
+
+[sub_resource type="Resource" id="p77"]
+script = ExtResource("2")
+full_name = "Ignacio Saltonstall"
+
+[sub_resource type="Resource" id="p78"]
+script = ExtResource("2")
+full_name = "Imogen Delacroix"
+
+[sub_resource type="Resource" id="p79"]
+script = ExtResource("2")
+full_name = "Ingrid Pickering"
+
+[sub_resource type="Resource" id="p80"]
+script = ExtResource("2")
+full_name = "Isaac Carver"
+
+[sub_resource type="Resource" id="p81"]
+script = ExtResource("2")
+full_name = "Isla Oakes"
+
+[sub_resource type="Resource" id="p82"]
+script = ExtResource("2")
+full_name = "Ivy Bellamy"
+
+[sub_resource type="Resource" id="p83"]
+script = ExtResource("2")
+full_name = "Jasper Marchetti"
+
+[sub_resource type="Resource" id="p84"]
+script = ExtResource("2")
+full_name = "Joanna Yardley"
+
+[sub_resource type="Resource" id="p85"]
+script = ExtResource("2")
+full_name = "Jocelyn Kingsley"
+
+[sub_resource type="Resource" id="p86"]
+script = ExtResource("2")
+full_name = "Jude Vance"
+
+[sub_resource type="Resource" id="p87"]
+script = ExtResource("2")
+full_name = "Kaia Holloway"
+
+[sub_resource type="Resource" id="p88"]
+script = ExtResource("2")
+full_name = "Kamal Sterling"
+
+[sub_resource type="Resource" id="p89"]
+script = ExtResource("2")
+full_name = "Keiko Foxworth"
+
+[sub_resource type="Resource" id="p90"]
+script = ExtResource("2")
+full_name = "Kenji Sandoval"
+
+[sub_resource type="Resource" id="p91"]
+script = ExtResource("2")
+full_name = "Lachlan Dunmore"
+
+[sub_resource type="Resource" id="p92"]
+script = ExtResource("2")
+full_name = "Lark Quimby"
+
+[sub_resource type="Resource" id="p93"]
+script = ExtResource("2")
+full_name = "Leila Castell"
+
+[sub_resource type="Resource" id="p94"]
+script = ExtResource("2")
+full_name = "Leopold Ogunleye"
+
+[sub_resource type="Resource" id="p95"]
+script = ExtResource("2")
+full_name = "Liam Birch"
+
+[sub_resource type="Resource" id="p96"]
+script = ExtResource("2")
+full_name = "Linnea Mayfield"
+
+[sub_resource type="Resource" id="p97"]
+script = ExtResource("2")
+full_name = "Lorenzo Abernathy"
+
+[sub_resource type="Resource" id="p98"]
+script = ExtResource("2")
+full_name = "Lottie Lachance"
+
+[sub_resource type="Resource" id="p99"]
+script = ExtResource("2")
+full_name = "Lucian Varga"
+
+[sub_resource type="Resource" id="p100"]
+script = ExtResource("2")
+full_name = "Mabel Huxley"
+
+[sub_resource type="Resource" id="p101"]
+script = ExtResource("2")
+full_name = "Maceo Takeda"
+
+[sub_resource type="Resource" id="p102"]
+script = ExtResource("2")
+full_name = "Magnus Galloway"
+
+[sub_resource type="Resource" id="p103"]
+script = ExtResource("2")
+full_name = "Maisie Sato"
+
+[sub_resource type="Resource" id="p104"]
+script = ExtResource("2")
+full_name = "Malik Eastman"
+
+[sub_resource type="Resource" id="p105"]
+script = ExtResource("2")
+full_name = "Margo Radcliffe"
+
+[sub_resource type="Resource" id="p106"]
+script = ExtResource("2")
+full_name = "Matilda Chandra"
+
+[sub_resource type="Resource" id="p107"]
+script = ExtResource("2")
+full_name = "Maurice Okonkwo"
+
+[sub_resource type="Resource" id="p108"]
+script = ExtResource("2")
+full_name = "Meera Blackwood"
+
+[sub_resource type="Resource" id="p109"]
+script = ExtResource("2")
+full_name = "Merritt Merriweather"
+
+[sub_resource type="Resource" id="p110"]
+script = ExtResource("2")
+full_name = "Milo Alder"
+
+[sub_resource type="Resource" id="p111"]
+script = ExtResource("2")
+full_name = "Mira Langford"
+
+[sub_resource type="Resource" id="p112"]
+script = ExtResource("2")
+full_name = "Moses Wainwright"
+
+[sub_resource type="Resource" id="p113"]
+script = ExtResource("2")
+full_name = "Nadia Ibarra"
+
+[sub_resource type="Resource" id="p114"]
+script = ExtResource("2")
+full_name = "Nell Thackeray"
+
+[sub_resource type="Resource" id="p115"]
+script = ExtResource("2")
+full_name = "Nestor Garner"
+
+[sub_resource type="Resource" id="p116"]
+script = ExtResource("2")
+full_name = "Niamh Sheffield"
+
+[sub_resource type="Resource" id="p117"]
+script = ExtResource("2")
+full_name = "Nico Ellery"
+
+[sub_resource type="Resource" id="p118"]
+script = ExtResource("2")
+full_name = "Nora Ravenel"
+
+[sub_resource type="Resource" id="p119"]
+script = ExtResource("2")
+full_name = "Odette Colfax"
+
+[sub_resource type="Resource" id="p120"]
+script = ExtResource("2")
+full_name = "Olive Orwin"
+
+[sub_resource type="Resource" id="p121"]
+script = ExtResource("2")
+full_name = "Omar Bramble"
+
+[sub_resource type="Resource" id="p122"]
+script = ExtResource("2")
+full_name = "Ophelia Montrose"
+
+[sub_resource type="Resource" id="p123"]
+script = ExtResource("2")
+full_name = "Oscar Ashby"
+
+[sub_resource type="Resource" id="p124"]
+script = ExtResource("2")
+full_name = "Otto Larkin"
+
+[sub_resource type="Resource" id="p125"]
+script = ExtResource("2")
+full_name = "Paloma Waverly"
+
+[sub_resource type="Resource" id="p126"]
+script = ExtResource("2")
+full_name = "Percy Ingram"
+
+[sub_resource type="Resource" id="p127"]
+script = ExtResource("2")
+full_name = "Petra Thornbury"
+
+[sub_resource type="Resource" id="p128"]
+script = ExtResource("2")
+full_name = "Phoebe Greaves"
+
+[sub_resource type="Resource" id="p129"]
+script = ExtResource("2")
+full_name = "Pilar Sinclair"
+
+[sub_resource type="Resource" id="p130"]
+script = ExtResource("2")
+full_name = "Poppy Fairbanks"
+
+[sub_resource type="Resource" id="p131"]
+script = ExtResource("2")
+full_name = "Priya Redfern"
+
+[sub_resource type="Resource" id="p132"]
+script = ExtResource("2")
+full_name = "Ramona Crane"
+
+[sub_resource type="Resource" id="p133"]
+script = ExtResource("2")
+full_name = "Rashid Pemberton"
+
+[sub_resource type="Resource" id="p134"]
+script = ExtResource("2")
+full_name = "Reuben Brandt"
+
+[sub_resource type="Resource" id="p135"]
+script = ExtResource("2")
+full_name = "Rhys Nakamura"
+
+[sub_resource type="Resource" id="p136"]
+script = ExtResource("2")
+full_name = "Rosalind Bancroft"
+
+[sub_resource type="Resource" id="p137"]
+script = ExtResource("2")
+full_name = "Rowan Lindqvist"
+
+[sub_resource type="Resource" id="p138"]
+script = ExtResource("2")
+full_name = "Rufus Whitlock"
+
+[sub_resource type="Resource" id="p139"]
+script = ExtResource("2")
+full_name = "Sabine Jarrett"
+
+[sub_resource type="Resource" id="p140"]
+script = ExtResource("2")
+full_name = "Saoirse Tillman"
+
+[sub_resource type="Resource" id="p141"]
+script = ExtResource("2")
+full_name = "Selma Hadley"
+
+[sub_resource type="Resource" id="p142"]
+script = ExtResource("2")
+full_name = "Silas Sorensen"
+
+[sub_resource type="Resource" id="p143"]
+script = ExtResource("2")
+full_name = "Simone Fenwick"
+
+[sub_resource type="Resource" id="p144"]
+script = ExtResource("2")
+full_name = "Sonny Rosewood"
+
+[sub_resource type="Resource" id="p145"]
+script = ExtResource("2")
+full_name = "Stellan Dalton"
+
+[sub_resource type="Resource" id="p146"]
+script = ExtResource("2")
+full_name = "Sunniva Penrose"
+
+[sub_resource type="Resource" id="p147"]
+script = ExtResource("2")
+full_name = "Tamsin Calloway"
+
+[resource]
+script = ExtResource("1")
+people = Array[ExtResource("2")]([SubResource("p0"), SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4"), SubResource("p5"), SubResource("p6"), SubResource("p7"), SubResource("p8"), SubResource("p9"), SubResource("p10"), SubResource("p11"), SubResource("p12"), SubResource("p13"), SubResource("p14"), SubResource("p15"), SubResource("p16"), SubResource("p17"), SubResource("p18"), SubResource("p19"), SubResource("p20"), SubResource("p21"), SubResource("p22"), SubResource("p23"), SubResource("p24"), SubResource("p25"), SubResource("p26"), SubResource("p27"), SubResource("p28"), SubResource("p29"), SubResource("p30"), SubResource("p31"), SubResource("p32"), SubResource("p33"), SubResource("p34"), SubResource("p35"), SubResource("p36"), SubResource("p37"), SubResource("p38"), SubResource("p39"), SubResource("p40"), SubResource("p41"), SubResource("p42"), SubResource("p43"), SubResource("p44"), SubResource("p45"), SubResource("p46"), SubResource("p47"), SubResource("p48"), SubResource("p49"), SubResource("p50"), SubResource("p51"), SubResource("p52"), SubResource("p53"), SubResource("p54"), SubResource("p55"), SubResource("p56"), SubResource("p57"), SubResource("p58"), SubResource("p59"), SubResource("p60"), SubResource("p61"), SubResource("p62"), SubResource("p63"), SubResource("p64"), SubResource("p65"), SubResource("p66"), SubResource("p67"), SubResource("p68"), SubResource("p69"), SubResource("p70"), SubResource("p71"), SubResource("p72"), SubResource("p73"), SubResource("p74"), SubResource("p75"), SubResource("p76"), SubResource("p77"), SubResource("p78"), SubResource("p79"), SubResource("p80"), SubResource("p81"), SubResource("p82"), SubResource("p83"), SubResource("p84"), SubResource("p85"), SubResource("p86"), SubResource("p87"), SubResource("p88"), SubResource("p89"), SubResource("p90"), SubResource("p91"), SubResource("p92"), SubResource("p93"), SubResource("p94"), SubResource("p95"), SubResource("p96"), SubResource("p97"), SubResource("p98"), SubResource("p99"), SubResource("p100"), SubResource("p101"), SubResource("p102"), SubResource("p103"), SubResource("p104"), SubResource("p105"), SubResource("p106"), SubResource("p107"), SubResource("p108"), SubResource("p109"), SubResource("p110"), SubResource("p111"), SubResource("p112"), SubResource("p113"), SubResource("p114"), SubResource("p115"), SubResource("p116"), SubResource("p117"), SubResource("p118"), SubResource("p119"), SubResource("p120"), SubResource("p121"), SubResource("p122"), SubResource("p123"), SubResource("p124"), SubResource("p125"), SubResource("p126"), SubResource("p127"), SubResource("p128"), SubResource("p129"), SubResource("p130"), SubResource("p131"), SubResource("p132"), SubResource("p133"), SubResource("p134"), SubResource("p135"), SubResource("p136"), SubResource("p137"), SubResource("p138"), SubResource("p139"), SubResource("p140"), SubResource("p141"), SubResource("p142"), SubResource("p143"), SubResource("p144"), SubResource("p145"), SubResource("p146"), SubResource("p147")])

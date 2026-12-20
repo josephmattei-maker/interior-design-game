@@ -10,6 +10,8 @@ const POPULATION := 60
 const MAX_BODIES := 32
 ## Passers-by kept about you at a density of 1, by day. Most residents are indoors or far off.
 const PASSERSBY := 14
+## Who is who. The first are the residents, as many as the busiest setting asks for.
+const CAST: Cast = preload("res://data/cast.tres")
 ## How far from you they set out and walk to, and how far off they are dropped.
 const NEAR := Vector2(18.0, 70.0)
 const LEFT_BEHIND := 100.0
@@ -165,12 +167,21 @@ func _keep_passersby(you: Vector2) -> void:
 	if not from.is_finite():
 		return
 	var person := Resident.new()
+	person.profile = _free_passer()
 	person.schedule = load("res://data/schedules/stroller.tres")
 	person.doing = DailySchedule.Activity.STROLL
 	_set_off(person, from, you)
 	# Already some way along, as if they had been walking a while.
 	person.advance(_random.randf() * 20.0)
 	passersby.append(person)
+
+
+# Someone of the passers-by who is not already out.
+func _free_passer() -> CharacterProfile:
+	var free := CAST.people.slice(POPULATION * 2)
+	for person in passersby:
+		free.erase(person.profile)
+	return free[_random.randi() % free.size()]
 
 
 func _set_off(person: Resident, from: Vector2, you: Vector2) -> void:
@@ -297,6 +308,7 @@ func _populate() -> void:
 	var made: Array[Resident] = []
 	for i in count:
 		var resident := Resident.new()
+		resident.profile = CAST.people[i]
 		resident.schedule = kinds[random.randi() % kinds.size()]
 		resident.offset = random.randf_range(-0.6, 0.6)
 		resident.home = _doorstep(houses[random.randi() % houses.size()])
