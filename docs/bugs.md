@@ -122,3 +122,6 @@ Looking straight down from the saddle shows where the arms are cut from the body
 
 ## BUG-012 (Low, open): the townsperson and solid things
 They walk through a parked bicycle, and being pushed out of their way is not checked again against walls.
+
+## BUG-013 (Low, open): townsfolk loose ends
+The first neighbour is out all night. Moving the Townspeople slider places everyone again, so people nearby jump. A clock jump can drop one frame to about 47 ms. The last steps from pavement to door are a straight line. Stroll direction is not saved. Long commutes can swallow a worker's lunch hour.

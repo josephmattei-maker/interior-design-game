@@ -52,6 +52,7 @@ func load_settings() -> void:
 	camera_stiffness = _config.get_value("camera", "stiffness", DEFAULT_STIFFNESS)
 	Walkthrough.fov_choice = _config.get_value("walking", "fov", Walkthrough.DEFAULT_FOV)
 	SaveGame.autosave_minutes = _config.get_value("saving", "minutes", 2.0)
+	Townsfolk.density = _config.get_value("town", "density", 1.0)
 	for action: String in _config.get_section_keys("keys") if _config.has_section("keys") else []:
 		KeysPage.bind(action, _config.get_value("keys", action))
 	_apply()
@@ -202,6 +203,10 @@ func _build() -> void:
 	misc.autosave_changed.connect(func(minutes: float) -> void:
 			SaveGame.autosave_minutes = minutes
 			_config.set_value("saving", "minutes", minutes)
+			_config.save(file))
+	misc.density_changed.connect(func(value: float) -> void:
+			Townsfolk.density = value
+			_config.set_value("town", "density", value)
 			_config.save(file))
 	misc.look_requested.connect(func(look: Dictionary) -> void:
 			graphics.set_values(look)

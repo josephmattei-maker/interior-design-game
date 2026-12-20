@@ -65,8 +65,19 @@ func animate() -> void:
 	_tree.anim_player = _tree.get_path_to(player)
 
 
-func walking(amount: float) -> void:
+func walking(amount: float, seconds := 0.0) -> void:
 	_tree.set(&"parameters/walking/blend_amount", amount)
+	if _tree.callback_mode_process == AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL:
+		_tree.advance(seconds)
+
+
+## For someone far off: no shadow, and the clip only moves on when walking() is called.
+func cheap(on: bool) -> void:
+	_tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL if on \
+			else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+	for part: MeshInstance3D in meshes.values():
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if on \
+				else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 
 # Arms down from the T the model is made in, then whatever the clip does.

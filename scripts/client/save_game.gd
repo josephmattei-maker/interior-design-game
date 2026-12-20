@@ -108,8 +108,8 @@ func save() -> bool:
 			"exterior": walk.was_exterior() if not walking.is_empty() else house.is_exterior(),
 			"view": rig.state(),
 			"walk": walking if not walking.is_empty() else _waiting_walk,
-			# People are filled in when characters arrive.
-			"vehicles": walk.vehicles_state(), "people": []}
+			"vehicles": walk.vehicles_state(), "people": walk.townsfolk.state(),
+			"hour": walk.townsfolk.hour}
 	# Written beside the old file first, so a failed save cannot spoil a good one.
 	var temporary := file + ".tmp"
 	var out := FileAccess.open(temporary, FileAccess.WRITE)
@@ -198,6 +198,10 @@ func _restore() -> void:
 			saves.current = saved.slot
 		_restore_job(saved.job)
 		day.set_time(clampi(int(saved.time), 0, day.times.size() - 1))
+		var hour: Variant = saved.get("hour")
+		walk.townsfolk.set_hour(hour if hour is float else Townsfolk.LOOK_HOURS[day.index])
+		if saved.people is Array:
+			walk.townsfolk.restore(saved.people)
 		controller.set_floor(int(saved.floor))
 		view.show_exterior(saved.exterior)
 		rig.restore(saved.view)

@@ -65,6 +65,7 @@
 [ext_resource type="Script" uid="uid://fsg678q68hpy" path="res://scripts/world/horizon.gd" id="104_horizon"]
 [ext_resource type="Script" uid="uid://chwk2t7itd6xk" path="res://scripts/ui/command_console.gd" id="105_console"]
 [ext_resource type="Script" path="res://scripts/client/save_game.gd" id="96_save"]
+[ext_resource type="Script" path="res://scripts/people/townsfolk.gd" id="106_town"]
 
 [sub_resource type="PlaneMesh" id="mesh_ground"]
 material = ExtResource("10_mat")
@@ -393,7 +394,8 @@ walk = NodePath("../Walkthrough")
 saves = NodePath("../UI/SavesPanel")
 view = NodePath("../UI/ViewBar")
 
-[node name="Walkthrough" type="Node3D" parent="." unique_id=391003112 node_paths=PackedStringArray("house", "things", "rig", "rig_camera", "controller", "interface", "lens")]
+[node name="Walkthrough" type="Node3D" parent="." unique_id=391003112 node_paths=PackedStringArray("house", "things", "rig", "rig_camera", "controller", "interface", "lens", "townsfolk")]
+townsfolk = NodePath("../Townsfolk")
 script = ExtResource("95_walk")
 data = SubResource("house")
 house = NodePath("../House")
@@ -418,6 +420,11 @@ sun = NodePath("../Sun")
 
 [node name="CommandConsole" type="CanvasLayer" parent="." unique_id=1026101060]
 script = ExtResource("105_console")
+
+[node name="Townsfolk" type="Node3D" parent="." node_paths=PackedStringArray("world", "day")]
+script = ExtResource("106_town")
+world = NodePath("../World")
+day = NodePath("../DayCycle")
 
 [connection signal="hovered_tile_changed" from="Grid" to="LotGround" method="show_hovered_tile"]
 [connection signal="object_dropped" from="Objects" to="Feedback" method="play_drop"]

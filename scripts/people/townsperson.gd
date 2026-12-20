@@ -1,22 +1,27 @@
-# Someone who walks to and fro along a stretch of pavement, stops when you come close and turns
-# their head to look at you.
+# The body of a townsperson: shows the one it is given to, steers round other bodies, stops when
+# you come close and turns their head to look at you. Bodies are reused, so there are only as
+# many as can be seen.
 class_name Townsperson
 extends Node3D
 
 const NOTICE := 3.5
 const STOP_WITHIN := 1.4
-const PAUSE := 2.5
 ## How wide they are to bump into, in meters.
 const RADIUS := 0.22
+## Nearer than this they move every frame and cast a shadow; farther, ten times a second.
+const CLOSE := 30.0
+const FAR_STEP := 0.1
 
-## The two ends of the walk, on the ground plan.
-var ends: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
+## Whom this body shows, or null while it is spare.
+var resident: Resident
 var person := Person.new()
 ## The eyes of the player, on foot or on the bicycle. Not the camera, which may stand behind.
 var player := Vector3.INF
-var _to := 1
-var _wait := 0.0
+var _agent := NavigationAgent3D.new()
+var _safe := Vector2.ZERO
 var _walking := 0.0
+var _unmoved := 0.0
+var _close := true
 var _look := LookAtModifier3D.new()
 var _target := Node3D.new()
 
@@ -37,49 +42,80 @@ func _ready() -> void:
 	_look.duration = 0.35
 	_look.target_node = _look.get_path_to(_target)
 	_look.influence = 0.0
+	_agent.radius = 0.3
+	_agent.neighbor_distance = 4.0
+	_agent.max_neighbors = 5
+	_agent.max_speed = Person.STRIDE_SPEED
+	_agent.avoidance_enabled = true
+	_agent.velocity_computed.connect(func(velocity: Vector3) -> void:
+			_safe = Vector2(velocity.x, velocity.z))
+	add_child(_agent)
 	_add_hitbox()
 
 
-## Puts them at the start of their walk.
-func set_walk(from: Vector2, to: Vector2) -> void:
-	ends = [from, to]
-	_to = 1
-	position = Vector3(from.x, Terrain.height(from.x, from.y), from.y)
-	_face(to - from, 1.0)
+## Shows someone, or nobody.
+func take(who: Resident) -> void:
+	resident = who
+	visible = who != null
+	_agent.avoidance_enabled = visible
+	process_mode = Node.PROCESS_MODE_INHERIT if visible else Node.PROCESS_MODE_DISABLED
+	if who == null:
+		return
+	position = Vector3(who.at.x, Terrain.height(who.at.x, who.at.y), who.at.y)
+	_safe = Vector2.ZERO
+	_look.influence = 0.0
+	_face(who.ahead() - who.at, 1.0)
 
 
 func at() -> Vector2:
 	return Vector2(position.x, position.z)
 
 
-func _process(delta: float) -> void:
-	var eye := player
-	var away := Vector2(eye.x, eye.z) - at()
-	var near := away.length() < NOTICE and absf(eye.y - position.y - 1.5) < 2.0
+## One step of being this person, `seconds` long.
+func live(delta: float, seen_from: Vector3) -> void:
+	var close := seen_from.distance_to(position) < CLOSE
+	if close != _close:
+		_close = close
+		person.cheap(not close)
+	_unmoved += delta
+	if not close and _unmoved < FAR_STEP:
+		return
+	delta = _unmoved
+	_unmoved = 0.0
+
+	var away := Vector2(player.x, player.z) - at()
+	var near := away.length() < NOTICE and absf(player.y - position.y - 1.5) < 2.0
 	if near:
-		_target.global_position = eye
+		_target.global_position = player
 	_look.influence = move_toward(_look.influence, 1.0 if near else 0.0, delta * 2.5)
-	_wait = maxf(_wait - delta, 0.0)
 	var held := near and away.length() < STOP_WITHIN
-	var going := _wait == 0.0 and not held
+	resident.pause = maxf(resident.pause - delta, 0.0)
+	var way := resident.ahead() - resident.at
+	var going := not held and not resident.frozen and resident.pause == 0.0 and not resident.arrived()
 	_walking = move_toward(_walking, 1.0 if going else 0.0, delta * 4.0)
-	person.walking(_walking)
+	person.walking(_walking, delta)
+	var wish := way.normalized() * Person.STRIDE_SPEED * _walking if going else Vector2.ZERO
+	_agent.velocity = Vector3(wish.x, 0.0, wish.y)
 	if held:
 		_face(away, 1.0 - exp(-4.0 * delta))
 		return
 	if not going:
 		return
-	var way := ends[_to] - at()
-	_face(way, 1.0 - exp(-6.0 * delta))
-	var next := at().move_toward(ends[_to], Person.STRIDE_SPEED * _walking * delta)
+	# The server's answer lags a frame; until there is one, walk as wished.
+	var moving := _safe if _safe.length() > 0.05 else wish
+	var next := resident.at + moving * delta
 	position = Vector3(next.x, Terrain.height(next.x, next.y), next.y)
-	if next.is_equal_approx(ends[_to]):
-		_to = 1 - _to
-		_wait = PAUSE
+	resident.at = next
+	_face(moving, 1.0 - exp(-6.0 * delta))
+	# Near enough to the point ahead, or past it, is there.
+	var left := resident.ahead() - resident.at
+	if left.length() < 0.5 or left.dot(way) <= 0.0:
+		resident.step += 1
 
 
 func _face(way: Vector2, share: float) -> void:
-	rotation.y = lerp_angle(rotation.y, atan2(way.x, way.y), share)
+	if way.length_squared() > 0.0001:
+		rotation.y = lerp_angle(rotation.y, atan2(way.x, way.y), share)
 
 
 # A capsule about them, for traffic to notice later.

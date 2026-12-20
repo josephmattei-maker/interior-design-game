@@ -8,6 +8,8 @@ signal look_requested(values: Dictionary)
 signal stiffness_changed(value: float)
 ## The walking field of view slider moved.
 signal fov_changed(value: float)
+## The townspeople slider moved.
+signal density_changed(value: float)
 ## The autosave choice changed, in minutes. 0 is off.
 signal autosave_changed(minutes: float)
 
@@ -95,7 +97,42 @@ func _ready() -> void:
 	slippery.pressed.connect(func() -> void: slider.value = stiffness_default)
 	camera.add_child(slippery)
 	_build_fov()
+	_build_town()
 	_build_saving()
+
+
+func _build_town() -> void:
+	var card := _card("Town")
+	_note(card, "How many people live in the town and walk its streets.")
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 12)
+	card.add_child(row)
+	var label := Label.new()
+	label.text = "Townspeople"
+	label.theme_type_variation = &"Body"
+	label.custom_minimum_size.x = 120
+	row.add_child(label)
+	var slider := HSlider.new()
+	# The wheel scrolls the page, never the value under the pointer.
+	slider.scrollable = false
+	slider.max_value = 2.0
+	slider.step = 0.1
+	slider.value = Townsfolk.density
+	slider.focus_mode = Control.FOCUS_NONE
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(slider)
+	var shown := Label.new()
+	shown.theme_type_variation = &"Caption"
+	shown.custom_minimum_size.x = 56
+	shown.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	shown.text = "%d%%" % roundi(slider.value * 100.0)
+	row.add_child(shown)
+	# Applied on letting go: every change makes the town's people again.
+	slider.value_changed.connect(func(value: float) -> void:
+			shown.text = "%d%%" % roundi(value * 100.0))
+	slider.drag_ended.connect(func(_changed: bool) -> void:
+			density_changed.emit(slider.value))
 
 
 func _build_saving() -> void:
