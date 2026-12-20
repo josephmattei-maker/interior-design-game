@@ -56,6 +56,29 @@ func set_fee(brief: ClientBrief, share: float) -> void:
 	_save()
 
 
+func is_favourite(brief: ClientBrief) -> bool:
+	return _stars.get_value("favourite", String(brief.id), false)
+
+
+func set_favourite(brief: ClientBrief, on: bool) -> void:
+	_stars.set_value("favourite", String(brief.id), on)
+	_save()
+
+
+## The ids of the works on show in the portfolio.
+func shown_ids() -> PackedStringArray:
+	return _stars.get_value("portfolio", "works", PackedStringArray())
+
+
+func set_shown_ids(ids: PackedStringArray) -> void:
+	_stars.set_value("portfolio", "works", ids)
+	_save()
+
+
+func delete_film(brief: ClientBrief) -> void:
+	DirAccess.remove_absolute(_film_path(brief))
+
+
 ## Seconds the game has been played, counted since the career page arrived.
 func play_seconds() -> float:
 	return _stars.get_value("career", "play_seconds", 0.0)
@@ -151,6 +174,10 @@ func _save() -> void:
 func house_of(brief: ClientBrief) -> String:
 	var path := _house_path(brief)
 	return FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+
+
+func has_house(brief: ClientBrief) -> bool:
+	return FileAccess.file_exists(_house_path(brief))
 
 
 func keep_house(brief: ClientBrief, text: String) -> void:

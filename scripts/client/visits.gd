@@ -189,8 +189,13 @@ func _greet(panel: TalkPanel, call_at: Dictionary) -> void:
 
 
 func _bargain(panel: TalkPanel, brief: ClientBrief) -> void:
-	var most := TALK.ceiling(brief, client.jobs_completed())
-	_offer(panel, brief, TALK.offer % _fee(brief, 1.0), 1.0, most, true)
+	var total := client.portfolio_score()
+	var first := client.portfolio.opening(brief, total)
+	if client.portfolio.is_scared(brief, total):
+		_offer(panel, brief, TALK.scared % _fee(brief, first), first, first, false)
+		return
+	var most := first * (TALK.ceiling(brief) + client.portfolio.room(brief, total))
+	_offer(panel, brief, TALK.offer % _fee(brief, first), first, most, true)
 
 
 func _fee(brief: ClientBrief, share: float) -> String:
@@ -204,10 +209,10 @@ func _offer(panel: TalkPanel, brief: ClientBrief, line: String, share: float, mo
 			_agree(panel, brief, share)]]
 	if may_push:
 		for ask: float in TALK.asks:
-			replies.append(["I'd want %s" % _fee(brief, ask), func() -> void:
-					_counter(panel, brief, ask, most)])
+			replies.append(["I'd want %s" % _fee(brief, share * ask), func() -> void:
+					_counter(panel, brief, share * ask, most)])
 		replies.append(["What's a fair price?", func() -> void:
-				var middle := (1.0 + most) / 2.0
+				var middle := (share + most) / 2.0
 				_offer(panel, brief, TALK.fair % _fee(brief, middle), middle, most, false)])
 	replies.append(["Walk away", panel.close])
 	panel.say(brief.display_name, line, replies)

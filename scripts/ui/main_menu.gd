@@ -133,6 +133,8 @@ func _show_home() -> void:
 			save_game.forget_walk()
 			client.leave()
 			close())
+	_button("Portfolio").pressed.connect(_show_portfolio)
+	_button("Replays").pressed.connect(_show_replays)
 	_button("Career").pressed.connect(_show_career)
 	_button("Shop").pressed.connect(func() -> void:
 			close()
@@ -179,7 +181,6 @@ func _show_career() -> void:
 	_stat("Furniture collections", "%d of %d open" % [opened, levels.size()])
 	_stat("Time played", "%d h %02d min" % [minutes / 60, minutes % 60] if minutes >= 60 \
 			else "%d min" % minutes)
-	_film_list()
 	_button("Back").pressed.connect(_show_home)
 
 
@@ -201,23 +202,25 @@ func _stat(title: String, value: String) -> void:
 	row.add_child(value_label)
 
 
-# Every finished job whose building was kept, to watch again.
-func _film_list() -> void:
-	var filmed := client.clients.filter(
-			func(brief: ClientBrief) -> bool: return client.progress.has_film(brief))
-	if filmed.is_empty():
-		return
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size.y = minf(44.0 * filmed.size(), 180.0)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_column.add_child(scroll)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(list)
-	for brief: ClientBrief in filmed:
-		_button("Watch build: %s" % brief.display_name, false, list).pressed.connect(func() -> void:
-				close()
-				client.watch_film(brief))
+func _show_replays() -> void:
+	_clear("Replays", "How your clients' houses were built.")
+	_column.custom_minimum_size.x = 640
+	var page := ReplaysList.new()
+	page.client = client
+	page.watch.connect(func(brief: ClientBrief) -> void:
+			close()
+			client.watch_film(brief))
+	_column.add_child(page)
+	_button("Back").pressed.connect(_show_home)
+
+
+func _show_portfolio() -> void:
+	_clear("Portfolio", "Show your three best. Clients see them.")
+	_column.custom_minimum_size.x = 640
+	var page := PortfolioList.new()
+	page.client = client
+	_column.add_child(page)
+	_button("Back").pressed.connect(_show_home)
 
 
 func _clear(title: String, subtitle: String) -> void:

@@ -16,22 +16,17 @@ extends Resource
 @export var asks: Array[float] = [1.15, 1.35]
 ## The most a client will go to, over their first offer: a base, and what adds to it.
 @export var limit := 1.05
-@export var per_job := 0.02
-@export var most_from_jobs := 0.2
-## A budget from this much on is open handed.
-@export var rich_budget := 12000
-@export var rich_extra := 0.1
+## A client put off by grand work says this; %s is their offer.
+@export var scared := "Your work looks expensive. %s, and that's my only offer."
 @export var picky_extra := 0.15
 ## Some clients are softer than others, by up to this much.
 @export var spread := 0.15
 
 
 ## The highest share of their first offer this client will pay.
-func ceiling(brief: ClientBrief, jobs_done: int) -> float:
-	var found := limit + minf(per_job * jobs_done, most_from_jobs)
+func ceiling(brief: ClientBrief) -> float:
+	var found := limit
 	found += spread * float(String(brief.id).hash() % 100) / 100.0
-	if brief.budget >= rich_budget:
-		found += rich_extra
 	if brief.pay_scale > 1.0:
 		found += picky_extra
 	return found

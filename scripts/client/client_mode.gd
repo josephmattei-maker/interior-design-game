@@ -26,6 +26,7 @@ signal rewarded(items: Array[ItemDef])
 @export var lot: LotSettings
 @export var controller: BuildController
 @export var clients: Array[ClientBrief] = []
+@export var portfolio: Portfolio = preload("res://data/portfolio.tres")
 @export var costs: CostRules
 @export var rooms: RoomRules
 @export var rating: ClientRating
@@ -54,6 +55,8 @@ var _handed_in: Dictionary[StringName, bool] = {}
 var _unsaved_play := 0.0
 # The made-up client waiting at their door.
 var _newcomer: ClientBrief
+# A finished house never changes, so each is priced once.
+var _scores: Dictionary[StringName, float] = {}
 
 
 func _ready() -> void:
@@ -207,6 +210,8 @@ func unlock_all(minutes: float) -> void:
 func reset_account() -> void:
 	leave()
 	progress.reset()
+	_scores.clear()
+	_newcomer = null
 	plots.start(progression.start_plots)
 	land_changed.emit()
 	_unlock_timer.stop()
@@ -238,7 +243,7 @@ func roll_random() -> ClientBrief:
 	if picky:
 		rooms_wanted = mini(rooms_wanted + 2, 9)
 	var made := ClientFactory.make(randi(), rooms, usable, land, rooms_wanted,
-			1.0 + 0.05 * level())
+			(1.0 + 0.05 * level()) * (1.0 + portfolio.newcomer_budget * portfolio_score() / 100.0))
 	made.id = StringName("random_%d" % randi())
 	made.random = true
 	if picky:
@@ -333,6 +338,56 @@ func finished_houses() -> Array[Dictionary]:
 	var list: Array[Dictionary] = []
 	list.assign(found.values())
 	return list
+
+
+## Every client whose finished house is still kept, to choose the portfolio from.
+func finished_works() -> Array[ClientBrief]:
+	var works: Array[ClientBrief] = []
+	works.assign(clients.filter(func(client_brief: ClientBrief) -> bool:
+			return progress.stars(client_brief) > 0 and progress.has_house(client_brief)))
+	return works
+
+
+func shown_works() -> Array[ClientBrief]:
+	var ids := progress.shown_ids()
+	return finished_works().filter(
+			func(client_brief: ClientBrief) -> bool: return ids.has(String(client_brief.id)))
+
+
+## Puts a work on show or takes it down. A fourth is not taken.
+func show_work(client_brief: ClientBrief, on: bool) -> void:
+	var ids := PackedStringArray()
+	for work in shown_works():
+		if work != client_brief:
+			ids.append(String(work.id))
+	if on and ids.size() < Portfolio.PLACES:
+		ids.append(String(client_brief.id))
+	progress.set_shown_ids(ids)
+	# The newcomer's budget follows what is on show.
+	if brief != _newcomer:
+		_newcomer = null
+
+
+func work_score(client_brief: ClientBrief) -> float:
+	if not _scores.has(client_brief.id):
+		_scores[client_brief.id] = _price_work(client_brief)
+	return _scores[client_brief.id]
+
+
+func _price_work(client_brief: ClientBrief) -> float:
+	var kept := HouseData.new()
+	var edit := HouseFile.to_edit(kept, progress.house_of(client_brief))
+	if edit == null:
+		return 0.0
+	edit.apply(kept)
+	return portfolio.work_score(progress.stars(client_brief), costs.total(kept, lot))
+
+
+func portfolio_score() -> float:
+	var works: Array[float] = []
+	for work in shown_works():
+		works.append(work_score(work))
+	return portfolio.score(works)
 
 
 ## Keeps the job's house on disk, if a job is on.
