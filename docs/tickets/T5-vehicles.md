@@ -59,3 +59,7 @@ Test plan: scripted ride measuring hand-to-grip and ankle-to-pedal distance, scr
 - [x] Review: 3 Medium (body shadow missing from the saddle, eye could lean through a wall, these records) and 3 Low (mipmaps, normal map direction, hitbox left on), fixed.
 - [ ] Skipped: walking hands (only asked for on the bike), frame time (BUG-009, T13).
 
+
+## Car 1: the yellow 70s hatchback (2026-12-20)
+`assets/blender/make_cars.py` makes it: 3.75 m long, 1.57 wide, 1.37 high, body and four wheels as
+separate nodes. Not in the game yet: waiting for Joseph to approve it beside the reference.
