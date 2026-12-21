@@ -57,14 +57,11 @@ func build() -> void:
 
 
 # Where a thing goes once the house has slid back. What stood in the front garden would be on the
-# road, so it moves to the back garden; the mailbox stays by the pavement and the car beside the
-# house.
+# road, so it moves to the back garden; the mailbox stays by the pavement.
 func _moved(id: StringName, at: Vector2, slide: float) -> Vector2:
 	if at.y < FRONT_GARDEN:
 		return at + Vector2(0.0, slide)
 	match id:
 		&"mailbox":
 			return Vector2(at.x, (lot.road_row + 1) * lot.tile_size - lot.size_m().y / 2.0 + 0.6)
-		&"car", &"blue_car":
-			return Vector2(at.x, at.y - 10.0)
 	return Vector2(at.x, -at.y - 2.0 * FRONT_GARDEN - slide)

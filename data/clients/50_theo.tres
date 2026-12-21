@@ -65,7 +65,7 @@ count = 3
 
 [sub_resource type="Resource" id="Resource_garage"]
 script = ExtResource("1_g8ykx")
-text = "A garage with a car"
+text = "A garage for a bike"
 kind = 4
 matches = PackedStringArray("garage")
 

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://crki32xe2me6p"
-path="res://.godot/imported/car.glb-f308e570422473ac3fa4ef143695b627.scn"
+uid="uid://cvdxf3a87afp1"
+path="res://.godot/imported/hatchback.glb-ae63db3127b8ebb5f337af4d3a983336.scn"
 
 [deps]
 
-source_file="res://assets/models/car.glb"
-dest_files=["res://.godot/imported/car.glb-f308e570422473ac3fa4ef143695b627.scn"]
+source_file="res://assets/models/vehicles/hatchback.glb"
+dest_files=["res://.godot/imported/hatchback.glb-ae63db3127b8ebb5f337af4d3a983336.scn"]
 
 [params]
 

@@ -101,11 +101,15 @@ var _bob := 0.0
 var _footsteps := Footsteps.new()
 var _board := Skateboard.new()
 var _bike := Bicycle.new()
+var _car := Car.new()
+var _vehicles: Array[Vehicle] = [_bike, _car]
+# The one you are on or in, or were last.
+var _ride: Vehicle = _bike
 var _garage: Garage = preload("res://data/garage.tres")
 # The shop counter you are at, or empty.
 var _counter: StringName
-# False while the town is moved for a job, when your bicycle is left at home.
-var _bike_about := true
+# False while the town is moved for a job, when your vehicles are left at home.
+var _about := true
 var _riding := false
 # Seen from behind rather than from the saddle.
 var _behind := false
@@ -148,8 +152,8 @@ var _help := Label.new()
 func _ready() -> void:
 	add_child(_footsteps)
 	add_child(_board)
-	add_child(_bike)
-	_stand_bike.call_deferred({})
+	for vehicle in _vehicles:
+		add_child(vehicle)
 	refresh_vehicles.call_deferred()
 	_doors = WalkDoors.new()
 	_doors.data = data
@@ -201,28 +205,53 @@ func state() -> Dictionary:
 	if not _active:
 		return {}
 	return {"x": _position.x, "y": _position.y, "ground": _ground, "floor": _floor,
-			"yaw": _yaw, "pitch": _pitch, "skating": _board.riding, "riding": _riding}
+			"yaw": _yaw, "pitch": _pitch, "skating": _board.riding, "riding": _riding, "vehicle": String(_ride.id)}
 
 
-## Your bicycle is at home, so it is out of sight while you are at a client's.
-func show_bike(on: bool) -> void:
-	_bike_about = on
+## Your vehicles are at home, so they are out of sight while you are at a client's.
+func show_vehicles(on: bool) -> void:
+	_about = on
 	refresh_vehicles()
 
 
-## Puts paint, tuning and what is in the garage on the vehicles.
+## Puts ownership, paint, tuning and what is in the garage on the vehicles.
 func refresh_vehicles() -> void:
 	var client := get_node_or_null(client_path) as ClientMode
 	if client == null:
 		return
 	var progress := client.progress
-	_bike.visible = _bike_about and not _garage.is_stored(progress, &"bicycle")
-	_bike.paint(_garage.paint(progress, &"bicycle"))
-	_bike.engine = _garage.strength(progress, &"bicycle", &"engine")
-	_bike.braking = _garage.strength(progress, &"bicycle", &"brakes")
+	for vehicle in _vehicles:
+		var id := vehicle.id
+		vehicle.visible = _about and _garage.owns(progress, id) and not _garage.is_stored(progress, id)
+		vehicle.paint(_garage.paint(progress, id))
+		vehicle.engine = _garage.strength(progress, id, &"engine")
+		vehicle.braking = _garage.strength(progress, id, &"brakes")
+		# One that has never stood anywhere, just bought or not in the save.
+		if vehicle.visible and vehicle.at == Vector2.ZERO:
+			_stand(vehicle)
 	_board.paint(_garage.paint(progress, &"skateboard"))
 	_board.engine = _garage.strength(progress, &"skateboard", &"engine")
 	_board.braking = _garage.strength(progress, &"skateboard", &"brakes")
+	_solids_moved()
+
+
+# By the road outside your door.
+func _stand(vehicle: Vehicle) -> void:
+	var outdoors := get_node(world_path) as World
+	var spot := vehicle.home_spot(outdoors.layout, outdoors.lot)
+	vehicle.park(spot, -PI / 2.0)
+	vehicle.pose(Terrain.height(spot.x, spot.y))
+	_solids_moved()
+
+
+# Parked cars are in the way, so the walk has to know where they are.
+func _solids_moved() -> void:
+	if _world == null:
+		return
+	_world.cars.clear()
+	for vehicle in _vehicles:
+		if vehicle.is_solid() and vehicle.visible and not (_riding and vehicle == _ride):
+			_world.cars.append(vehicle)
 
 
 func _toggle_board() -> void:
@@ -251,7 +280,7 @@ func _open_counter(id: StringName) -> void:
 				panel.place = id
 				panel.client = client
 				panel.garage = _garage
-				panel.bike_about = _bike_about
+				panel.about = _about
 				panel.theme = THEME
 				panel.changed.connect(_on_vehicles_changed))
 	_modal.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -265,13 +294,11 @@ func _on_vehicles_changed(bring: StringName) -> void:
 		var client := get_node(client_path) as ClientMode
 		if _garage.is_stored(client.progress, &"skateboard"):
 			_board.stow()
-	if bring == &"bicycle":
-		# Stood on the pavement by the garage post.
-		var outdoors := get_node(world_path) as World
-		var spot := outdoors.layout.garage_spot(outdoors.lot) + Vector2(0.0, 1.8)
-		_bike.park(spot, PI / 2.0)
-		_bike.pose(_world.stand(spot, 0, null)["y"])
-		tell("Your bicycle is by the road.")
+	for vehicle in _vehicles:
+		if vehicle.id == bring:
+			_stand(vehicle)
+			tell("Your %s is by the road." % vehicle.label)
+	_solids_moved()
 
 
 ## On foot in the street with nothing else going on.
@@ -285,25 +312,20 @@ func has_modal() -> bool:
 
 ## Where each vehicle stands, for the save file.
 func vehicles_state() -> Array:
-	return [{"id": "bicycle", "x": _bike.at.x, "z": _bike.at.y, "yaw": _bike.yaw}]
+	return _vehicles.filter(func(vehicle: Vehicle) -> bool: return vehicle.at != Vector2.ZERO).map(
+			func(vehicle: Vehicle) -> Dictionary:
+				return {"id": String(vehicle.id), "x": vehicle.at.x, "z": vehicle.at.y, "yaw": vehicle.yaw})
 
 
 func set_vehicles(saved: Array) -> void:
-	for entry: Variant in saved:
-		if entry is Dictionary and entry.get("id") == "bicycle" and entry.has_all(["x", "z", "yaw"]):
-			_stand_bike(entry)
-
-
-# Where it was left, or by the road outside your door.
-func _stand_bike(saved: Dictionary) -> void:
-	var outdoors := get_node(world_path) as World
-	if saved.is_empty():
-		if _bike.at != Vector2.ZERO:
-			return
-		saved = {"x": 3.0, "z": outdoors.layout.road_middle(outdoors.lot)
-				- outdoors.layout.road_width / 2.0 - 0.9, "yaw": -PI / 2.0}
-	_bike.park(Vector2(saved.x, saved.z), saved.yaw)
-	_bike.pose(Terrain.height(_bike.at.x, _bike.at.y))
+	for vehicle in _vehicles:
+		vehicle.park(Vector2.ZERO, 0.0)
+		for entry: Variant in saved:
+			if entry is Dictionary and entry.get("id") == String(vehicle.id) \
+					and entry.has_all(["x", "z", "yaw"]):
+				vehicle.park(Vector2(entry.x, entry.z), entry.yaw)
+				vehicle.pose(Terrain.height(vehicle.at.x, vehicle.at.y))
+	refresh_vehicles()
 
 
 ## How the house was shown before the walk closed it up.
@@ -333,11 +355,14 @@ func resume_at(saved: Dictionary) -> void:
 	_story.text = "Floor %d" % (_floor + 1)
 	if saved.get("skating", false):
 		_toggle_board()
-	if saved.get("riding", false) and _bike.visible:
-		_bike.park(spot, _yaw)
-		if _bike_stuck():
-			_bike_to_road()
-		_mount()
+	if saved.get("riding", false):
+		for vehicle in _vehicles:
+			if String(vehicle.id) == saved.get("vehicle", "bicycle") and vehicle.visible:
+				vehicle.park(spot, _yaw)
+				_ride = vehicle
+				if _stuck(vehicle):
+					_to_road(vehicle)
+				_mount(vehicle)
 	_place_camera()
 	await _fade_to(0.0)
 	_busy = false
@@ -439,7 +464,7 @@ func _process(delta: float) -> void:
 	delta = minf(delta, 0.05)
 	if _riding:
 		_cycle(delta)
-		townsfolk.player = _bike.transform * Vector3(0.0, 1.55, -0.1)
+		townsfolk.player = _ride.transform * _ride.eye
 		return
 	townsfolk.player = Vector3(_position.x, _ground + _lift + eye_height * _size, _position.y)
 	_walk(delta)
@@ -641,7 +666,9 @@ func _show_prompt() -> void:
 		return
 	if _aimed == 0:
 		if _used.is_empty():
-			_prompt.text = "%s to get on the bicycle" % _key_of(&"interact") if _by_bike() else ""
+			var near := _vehicle_near()
+			_prompt.text = "" if near == null else "%s to %s the %s" % [_key_of(&"interact"),
+					near.board_verb, near.label]
 		else:
 			_prompt.text = "%s to %s the %s" % [_key_of(&"interact"), _used.verb, _used.name]
 		return
@@ -659,8 +686,9 @@ func _use() -> void:
 	if not _counter.is_empty():
 		_open_counter(_counter)
 		return
-	if _by_bike() and _aimed == 0 and _used.is_empty():
-		_mount()
+	var near := _vehicle_near()
+	if near != null and _aimed == 0 and _used.is_empty():
+		_mount(near)
 		return
 	if _aimed == 0:
 		if not _used.is_empty():
@@ -675,11 +703,17 @@ func _use() -> void:
 	_doors.toggle(_aimed, _camera.global_position)
 
 
-# Near enough to get on, on the same level and out of doors.
-func _by_bike() -> bool:
-	return _bike.visible and not flying and _floor == 0 and _lift == 0.0 and _size == 1.0 \
-			and _position.distance_to(_bike.at) < 1.7 \
-			and _clear_between(_bike.at, _position)
+# The vehicle near enough to board, on the same level and out of doors, or null.
+func _vehicle_near() -> Vehicle:
+	if flying or _floor != 0 or _lift != 0.0 or _size != 1.0:
+		return null
+	for vehicle in _vehicles:
+		# How far you are from its sides or ends.
+		var local := (_position - vehicle.at).rotated(vehicle.yaw)
+		var gap := local.distance_to(local.clamp(-vehicle.half_size, vehicle.half_size))
+		if vehicle.visible and gap < 0.9 and _clear_between(vehicle.at, _position):
+			return vehicle
+	return null
 
 
 # True if no wall, fence or house floor lies on the straight line.
@@ -693,17 +727,18 @@ func _clear_between(from: Vector2, to: Vector2) -> bool:
 	return true
 
 
-# True if the bicycle stands in something solid, in the house or out of town.
-func _bike_stuck() -> bool:
-	for along: float in [-Bicycle.HALF_BASE, 0.0, Bicycle.HALF_BASE]:
-		var point := _bike.at + _bike.forward() * along
+# True if the vehicle stands in something solid, in the house or out of town.
+func _stuck(vehicle: Vehicle) -> bool:
+	for along in vehicle.bumpers():
+		var point := vehicle.at + vehicle.forward() * along
 		if data.get_floor(0).tiles.has(HouseSpace.cell_at(point)) or not _world.has_floor(point, 0) \
-				or _world.push_out(point, Bicycle.RADIUS / 2.0, 0, _doors.open).distance_to(point) > 0.05:
+				or _world.push_out(point, vehicle.radius / 2.0, 0, _doors.open).distance_to(point) > 0.05:
 			return true
 	return false
 
 
-func _mount() -> void:
+func _mount(vehicle: Vehicle) -> void:
+	_ride = vehicle
 	_riding = true
 	_board.stow()
 	_size = 1.0
@@ -711,10 +746,12 @@ func _mount() -> void:
 	_crouch = 0.0
 	_step_lag = 0.0
 	_glance = Vector2(0.0, -0.2)
-	_bike.rider.visible = true
-	_help.text = "W pedal   ·   S brake, back   ·   A D steer   ·   Shift sprint   ·   Space hand brake   ·   " \
-			+ "V view   ·   R back to road   ·   %s get off   ·   Esc: menu" % _key_of(&"interact")
-	_position = _bike.at
+	_solids_moved()
+	_help.text = ("W go   ·   S brake, back   ·   A D steer   ·   Shift sprint   ·   Space hand brake   ·   " \
+			if vehicle == _bike else "W go   ·   S brake, reverse   ·   A D steer   ·   Space hand brake   ·   ") \
+			+ "V view   ·   R back to road   ·   %s %s   ·   Esc: menu" \
+			% [_key_of(&"interact"), "get off" if vehicle == _bike else "get out"]
+	_position = vehicle.at
 	_ride_camera()
 	get_tree().call_group(&"ui_sounds", &"put_down")
 
@@ -722,21 +759,33 @@ func _mount() -> void:
 # Off on the right of it, or the left if something is there.
 func _dismount() -> void:
 	_riding = false
-	_bike.rider.visible = false
-	_bike.lean_shown = 1.0
-	var right := Vector2(cos(_bike.yaw), -sin(_bike.yaw))
-	var spot := _bike.at
-	for step: Vector2 in [right * 0.65, -right * 0.65, -_bike.forward() * 1.0, _bike.forward() * 1.0]:
-		var there := _world.push_out(_bike.at + step, radius, 0, _doors.open, true)
-		if there.distance_to(_bike.at) >= 0.4 and _world.has_floor(there, 0) \
-				and _clear_between(_bike.at, there):
+	# From here a parked car is solid again, so nowhere inside it will do.
+	_solids_moved()
+	var right := Vector2(cos(_ride.yaw), -sin(_ride.yaw))
+	var aside := _ride.half_size.x + 0.45
+	var ahead := _ride.half_size.y + 0.45
+	var spot := _ride.at
+	var found := false
+	for step: Vector2 in [right * aside, -right * aside, -_ride.forward() * ahead, _ride.forward() * ahead]:
+		var there := _world.push_out(_ride.at + step, radius, 0, _doors.open, true)
+		# The line starts at its middle, so a fence beside it is not stepped through.
+		if there.distance_to(_ride.at) >= 0.4 and _world.has_floor(there, 0) \
+				and _world.push_out(there, radius, 0, _doors.open).distance_to(there) < 0.02 \
+				and _clear_between(_ride.at, there):
 			spot = there
+			found = true
 			break
-	_bike.park(_bike.at, _bike.yaw)
+	if not found and _ride.is_solid():
+		_riding = true
+		_solids_moved()
+		tell("No room to get out here.")
+		return
+	_ride.set_driven(false, false)
+	_ride.park(_ride.at, _ride.yaw)
 	_ground = _world.stand(spot, 0, null)["y"]
-	_bike.pose(_world.stand(_bike.at, 0, null)["y"])
-	_position = spot
-	_yaw = _bike.yaw
+	_ride.pose(_world.stand(_ride.at, 0, null)["y"])
+	_position = _world.push_out(spot, radius, 0, _doors.open, true)
+	_yaw = _ride.yaw
 	_pitch = -0.3
 	_help.text = _help_text("E or click: use things   ·   ", "leave")
 	_place_camera()
@@ -747,74 +796,73 @@ func _cycle(delta: float) -> void:
 	var input := Input.get_vector(&"pan_left", &"pan_right", &"pan_down", &"pan_up")
 	var outdoors := get_node(world_path) as World
 	var plan := outdoors.layout.town(outdoors.lot)
-	_bike.ride(delta, signf(input.y), signf(input.x), Input.is_physical_key_pressed(KEY_SHIFT),
-			Input.is_physical_key_pressed(KEY_SPACE), not plan.paved(_bike.at.x, _bike.at.y),
+	_ride.ride(delta, signf(input.y), signf(input.x), Input.is_physical_key_pressed(KEY_SHIFT),
+			Input.is_physical_key_pressed(KEY_SPACE), not plan.paved(_ride.at.x, _ride.at.y),
 			_world, data, _doors.open)
-	_position = _bike.at
+	_position = _ride.at
 	_ground = _world.stand(_position, 0, null)["y"]
 	_floor = 0
 	_glanced += delta
-	if _glanced > 1.5 and absf(_bike.speed) > 1.0:
+	if _glanced > 1.5 and absf(_ride.speed) > 1.0:
 		_glance = _glance.lerp(Vector2(0.0, -0.2), 1.0 - exp(-3.0 * delta))
 	_ride_camera()
 	_prompt.text = _notice if Time.get_ticks_msec() / 1000.0 < _notice_until else ""
 
 
 func _ride_camera() -> void:
-	_bike.rider.show_whole(_behind)
-	_bike.lean_shown = 1.0 if _behind else 0.35
-	_bike.pose(_ground)
+	_ride.set_driven(true, _behind)
+	_ride.pose(_ground)
 	# Kept up to date so that leaving, pausing or saving mid-ride looks the way the bike goes.
-	_yaw = _bike.yaw
+	_yaw = _ride.yaw
 	_pitch = 0.0
-	var look_yaw := _bike.yaw + _glance.x
+	var look_yaw := _ride.yaw + _glance.x
 	var forward := Vector2(-sin(look_yaw), -cos(look_yaw))
 	if _behind:
 		# Only as far back as there is open air, so a wall never comes between.
-		var spot := _bike.at
-		for i in range(1, 14):
-			var there := _bike.at - forward * (i * 0.2)
+		var spot := _ride.at
+		for i in range(1, ceili(_ride.chase / 0.2) + 1):
+			var there := _ride.at - forward * (i * 0.2)
 			if data.get_floor(0).tiles.has(HouseSpace.cell_at(there)) \
 					or _world.push_out(there, 0.12, 0, _doors.open).distance_to(there) > 0.01:
 				break
 			spot = there
-		var high := _ground + 1.7 - _glance.y * 1.5
+		var high := _ground + _ride.chase_height - _glance.y * 1.5
 		_camera.position = Vector3(spot.x, high, spot.y)
-		_camera.look_at(Vector3(_bike.at.x, _ground + 1.0, _bike.at.y))
+		_camera.look_at(Vector3(_ride.at.x, _ground + _ride.look_height, _ride.at.y))
 	else:
-		# The rider's eyes, leaning with the bicycle.
-		var eye: Vector3 = _bike.transform * Vector3(0.0, 1.6, -0.2)
+		# The rider's or driver's eyes, moving with the vehicle.
+		var eye: Vector3 = _ride.transform * _ride.eye
 		# Leaning into a turn beside a wall must not carry them through it.
 		var clear := _world.push_out(Vector2(eye.x, eye.z), 0.12, 0, _doors.open)
 		_camera.position = Vector3(clear.x, eye.y, clear.y)
 		_camera.rotation = Vector3(_glance.y - 0.14, look_yaw, 0.0)
 
 
-# The nearest bit of street, for a bicycle that is stuck or lost.
+# The nearest bit of street, for a vehicle that is stuck or lost.
 func _back_to_road() -> void:
-	_bike_to_road()
-	_position = _bike.at
+	_to_road(_ride)
+	_position = _ride.at
 	_ground = _world.stand(_position, 0, null)["y"]
 	_ride_camera()
 
 
-func _bike_to_road() -> void:
+func _to_road(vehicle: Vehicle) -> void:
 	var outdoors := get_node(world_path) as World
 	var best := INF
-	var spot := _bike.at
+	var spot := vehicle.at
 	var way := Vector2.RIGHT
 	for street in outdoors.layout.town(outdoors.lot).streets:
 		for i in street.points.size():
 			# The right-hand side of the way it is heading.
-			var along := street.ways[i] * (1.0 if street.ways[i].dot(_bike.forward()) >= 0.0 else -1.0)
+			var along := street.ways[i] * (1.0 if street.ways[i].dot(vehicle.forward()) >= 0.0 else -1.0)
 			var lane := street.points[i] - along.orthogonal() * street.width / 4.0
-			var far := lane.distance_squared_to(_bike.at)
+			var far := lane.distance_squared_to(vehicle.at)
 			if far < best and TownPlan.BOUNDS.has_point(lane):
 				best = far
 				spot = lane
 				way = along
-	_bike.park(spot, atan2(-way.x, -way.y))
-	_bike.pose(_world.stand(spot, 0, null)["y"])
+	vehicle.park(spot, atan2(-way.x, -way.y))
+	vehicle.pose(_world.stand(spot, 0, null)["y"])
 
 
 ## Shows a line under the middle of the screen for a moment.
@@ -931,9 +979,11 @@ func _enter(spawn: Dictionary) -> void:
 	_world.people = townsfolk.bodies
 	townsfolk.out = true
 	_doors.build()
-	# The house may have changed since the bicycle was left there.
-	if _bike_stuck():
-		_bike_to_road()
+	_solids_moved()
+	# The house may have changed since a vehicle was left there.
+	for vehicle in _vehicles:
+		if vehicle.visible and _stuck(vehicle):
+			_to_road(vehicle)
 	_things.begin()
 	_ceiling.build(data, house)
 	_story.text = "Floor 1"
@@ -962,8 +1012,9 @@ func _begin(spot: Vector2, yaw: float, ground: float, far: float) -> void:
 	_board.stow()
 	_riding = false
 	_call = {}
-	_bike.rider.visible = false
-	_bike.lean_shown = 1.0
+	for vehicle in _vehicles:
+		vehicle.set_driven(false, false)
+	_solids_moved()
 	_size = 0.5 if tiny_next else 1.0
 	tiny_next = false
 	_prompt.text = ""
@@ -980,10 +1031,10 @@ func _leave() -> void:
 	townsfolk.player = Vector3.INF
 	townsfolk.out = false
 	_riding = false
-	_bike.rider.visible = false
-	_bike.lean_shown = 1.0
-	_bike.park(_bike.at, _bike.yaw)
-	_bike.pose(Terrain.height(_bike.at.x, _bike.at.y))
+	for vehicle in _vehicles:
+		vehicle.set_driven(false, false)
+		vehicle.park(vehicle.at, vehicle.yaw)
+		vehicle.pose(Terrain.height(vehicle.at.x, vehicle.at.y))
 	_active = false
 	_board.stow()
 	close_modal()

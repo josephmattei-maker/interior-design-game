@@ -128,9 +128,6 @@ func _drive(drive_u: float) -> void:
 		return
 	_drive_at = Vector2(drive_u, reach)
 	_slab(_at(drive_u, reach / 2.0, 0.02), Vector3(3.2, 0.04, reach), Color(0.5, 0.49, 0.48))
-	if reach >= 5.0 and _random.randf() < 0.85:
-		var car: StringName = &"car" if _random.randf() < 0.5 else &"blue_car"
-		prop(self, car, _at(drive_u, reach - 2.6, 0.04), _to_road() if _random.randf() < 0.6 else _to_road() + PI)
 
 
 func _planting(door_u: float, door_v: float, drive_u: float) -> void:

@@ -10,8 +10,8 @@ signal changed(bring: StringName)
 var place: StringName
 var client: ClientMode
 var garage: Garage
-## False while the town is moved for a job and the bicycle waits at home.
-var bike_about := true
+## False while the town is moved for a job and the vehicles wait at home.
+var about := true
 
 var _wallet := Label.new()
 var _list := VBoxContainer.new()
@@ -122,9 +122,9 @@ func _keep(row: HBoxContainer, id: StringName) -> void:
 			client.progress.set_vehicle(id, "stored", false)
 			changed.emit(id)
 			_fill())
-	if id == &"bicycle" and not bike_about:
+	if id != &"skateboard" and not about:
 		bring.disabled = true
-		bring.tooltip_text = "Your bicycle is at home until the job is done."
+		bring.tooltip_text = "It is at home until the job is done."
 		_note(row, "at home")
 	row.add_child(bring)
 	var store := Button.new()

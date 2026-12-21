@@ -60,6 +60,8 @@ var _yard: Array[Box] = []
 var shift := Transform2D.IDENTITY
 ## People about, who are bumped into where they stand now.
 var people: Array[Townsperson] = []
+## Parked cars, which are walked round where they stand now.
+var cars: Array[Vehicle] = []
 # The same outdoor boxes by square of ground, so a whole town costs no more than a garden.
 var _near: Dictionary[Vector2i, Array] = {}
 
@@ -194,6 +196,12 @@ func push_out(position: Vector2, radius: float, floor_index: int,
 				continue
 			position += _push(box, position, radius)
 	if with_people and floor_index == 0:
+		for car in cars:
+			var box := Box.new()
+			box.centre = car.at
+			box.half = car.half_size
+			box.turn = -car.yaw
+			position += _push(box, position, radius)
 		for person in people:
 			var away := position - person.at()
 			var room := radius + Townsperson.RADIUS

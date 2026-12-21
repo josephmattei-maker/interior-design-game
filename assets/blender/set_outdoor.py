@@ -338,23 +338,6 @@ def bicycle():
     tube("black", [(-0.05, -0.1, 0.3), (-0.05, 0.1, 0.3)], 0.012)
 
 
-def car(paint_mat):
-    cushion(paint_mat, 0, 0, 0.26, 1.75, 3.7, 0.55, 0.05)
-    cushion(paint_mat, 0, 0.3, 0.72, 1.6, 2.0, 0.62, 0.2)
-    cushion("screen", 0, 0.3, 0.86, 1.625, 1.7, 0.36, 0.1)
-    cushion("screen", 0, 0.3, 0.86, 1.4, 2.02, 0.36, 0.1)
-    for x in (-0.8, 0.8):
-        for y in (-1.25, 1.2):
-            cyl("rubber", x, y, 0.0, 0.34, 0.26, turn=(0, math.pi / 2, 0), sides=32)
-            cyl("chrome", x * 1.02, y, 0.15, 0.19, 0.27, turn=(0, math.pi / 2, 0), sides=24)
-    for x in (-0.56, 0.56):
-        ball("bulb", x, -1.82, 0.62, 0.13, 0.04, 0.07)
-        box("red", x, 1.84, 0.6, 0.3, 0.03, 0.09, 0.01)
-    box("chrome", 0, -1.85, 0.4, 0.8, 0.04, 0.1, 0.02)
-    for x in (-0.92, 0.92):
-        cushion(paint_mat, x, -0.55, 0.85, 0.16, 0.1, 0.1, 0.3)
-
-
 def gnome():
     lathe("denim", 0, 0, 0, [(0.085, 0), (0.095, 0.1), (0.06, 0.2)])
     ball("blush", 0, -0.01, 0.245, 0.06)
@@ -443,8 +426,6 @@ CATALOG = [
     item("dog_house", "Dog house", O, (3, 3), 120, dog_house, outdoor=True),
     item("mailbox", "Mailbox", O, (1, 1), 60, mailbox, outdoor=True, sound=METAL),
     item("bicycle", "Bicycle", O, (4, 1), 240, bicycle, outdoor=True, sound=METAL),
-    item("car", "Little red car", O, (5, 10), 8000, car, ("red",), outdoor=True, sound=METAL),
-    item("blue_car", "Little blue car", O, (5, 10), 8000, car, ("glaze_blue",), outdoor=True, sound=METAL),
     item("garden_gnome", "Garden gnome", O, (1, 1), 14, gnome, outdoor=True, sound=CERAMIC),
     item("flamingo", "Lawn flamingo", O, (1, 1), 10, flamingo, outdoor=True),
     item("lantern_post", "Garden lantern", O, (1, 1), 45, lantern_post, outdoor=True, sound=METAL, light=(0.9, (0, 0.6, 0))),

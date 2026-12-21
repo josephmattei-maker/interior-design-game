@@ -62,4 +62,22 @@ Test plan: scripted ride measuring hand-to-grip and ankle-to-pedal distance, scr
 
 ## Car 1: the yellow 70s hatchback (2026-12-20)
 `assets/blender/make_cars.py` makes it: 3.75 m long, 1.57 wide, 1.37 high, body and four wheels as
-separate nodes. Not in the game yet: waiting for Joseph to approve it beside the reference.
+separate nodes. Joseph approved it beside the reference and asked for the original red and
+blue cars to go.
+
+**Handling:** a controller on the walk's collision, shared with the bicycle (`vehicle.gd`), not
+`VehicleBody3D`, because the town has no physics bodies. W goes, S brakes then reverses, A and D
+steer, Space is the hand brake, V swaps the view, R puts it back on the road, E gets in and out.
+50 km/h on tarmac (70 with the engine fully tuned), 60% of that on grass, with slower steering.
+
+- [x] $5,000 at the dealership, one in the showroom; paint, engine, brakes and garage as for the bicycle.
+- [x] Driver's seat (left-hand drive) and behind views. Parked, it is solid to walkers and the bicycle.
+- [x] Stops at buildings and people, never enters the house, stays where left, resumes mid-drive.
+- [x] Red and blue cars removed: items, models, thumbnails, neighbours' drives, example house, Marco's
+  unlocks, tags, garage room rule (now a motorbike only). A saved house holding one loads without it.
+- [ ] Not done: no driver figure or hands on the wheel, the steering wheel does not turn, no engine
+  sound, no lights.
+
+Review: 1 High (getting on or off across a fence), 2 Medium (getting out inside the car; the garage rule
+needing a paid motorbike) and 1 Low (walls pushing twice). All fixed and retested. The garage rule now takes
+a motorbike or a bicycle, and the 25 briefs say "A garage for a bike".

@@ -8,11 +8,12 @@ const DEALER := &"dealer"
 const PAINT := &"paint"
 const TUNING := &"tuning"
 const GARAGE := &"garage"
-const NAMES: Dictionary[StringName, String] = {FURNITURE: "Furniture", DEALER: "Bikes and boards",
+const NAMES: Dictionary[StringName, String] = {FURNITURE: "Furniture", DEALER: "Vehicles",
 		PAINT: "Paint shop", TUNING: "Tuning", GARAGE: "Garage"}
 ## The order they stand in along the road, matching WorldLayout.shop_places.
 const ORDER: Array[StringName] = [DEALER, FURNITURE, PAINT, TUNING]
 const BICYCLE := preload("res://assets/models/vehicles/bicycle.glb")
+const HATCHBACK := preload("res://assets/models/vehicles/hatchback.glb")
 ## How near a counter or the garage post you must be.
 const REACH := 1.9
 const HEIGHT := 3.4
@@ -98,9 +99,13 @@ func _stock(id: StringName, area: Rect2) -> void:
 					[&"bookshelf", left, far], [&"bed_single", right, far]]:
 				_item(entry[0], Vector2(entry[1], entry[2]))
 		DEALER:
-			for spot: Vector2 in [Vector2(left, near + 0.6), Vector2(right, near + 0.6),
-					Vector2(left, far + 0.6)]:
+			for spot: Vector2 in [Vector2(right, near + 0.6), Vector2(right, far + 0.6)]:
 				_bicycle(spot)
+			var car := HATCHBACK.instantiate() as Node3D
+			car.position = Vector3(left + 0.1, 0.04, near + 1.3)
+			car.rotation.y = PI
+			add_child(car)
+			_solid(Vector2(left + 0.1, near + 1.3), Vector2(1.7, 3.9))
 		PAINT:
 			var colours: Array[Color] = [Color(0.8, 0.1, 0.1), Color(0.95, 0.7, 0.1),
 					Color(0.1, 0.55, 0.3), Color(0.1, 0.35, 0.8), Color(0.5, 0.2, 0.6)]

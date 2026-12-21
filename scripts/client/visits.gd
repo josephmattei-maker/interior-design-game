@@ -28,7 +28,7 @@ func _ready() -> void:
 	walk.active_changed.connect(_on_walk)
 	# Connected after the world, so it has already moved.
 	client.changed.connect(func(_brief: ClientBrief, _report: Dictionary) -> void:
-			walk.show_bike(world.site < 0))
+			walk.show_vehicles(world.site < 0))
 
 
 func _on_walk(active: bool) -> void:
