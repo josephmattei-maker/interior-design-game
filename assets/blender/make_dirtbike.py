@@ -16,7 +16,7 @@ import kit
 from kit import box, tube
 from make_vehicles import OUT, at, between, disc, linear, part, picture, ring, rod, round_profile
 
-kit.paint("bike_dirt", linear("b00a0a"), 0.3, "", metal=0.1)
+kit.paint("bike_dirt", linear("1f5fbf"), 0.3, "", metal=0.1)
 kit.paint("dtyre", linear("262727"), 0.9, "")
 kit.paint("drim", linear("b9bdc4"), 0.3, "", metal=0.85)
 kit.paint("dseat", linear("1a1a1e"), 0.7, "")

@@ -95,7 +95,7 @@ Review: no High or Medium. Low, not done: the rider hitbox capsule is still plac
 ## Dirt bike (2026-12-22, ladder step 1)
 Reference: `docs/refs/vehicles/dirtbike.jpg` (local only). Shape and proportion only; no badges.
 - Size: 2.1 m long, wheelbase 1.50 m, front wheel 0.67 m (21"), rear 0.63 m, seat 0.93 m, bars 1.12 m high and 0.81 m wide, steering axis leaning back about 27 degrees.
-- Colours sampled from the reference: plastics #a10707 to #af0909 (game uses #b00a0a), tyre #1b1c1e, rims and forks silver and dark grey, seat dark grey. Factory paint is red like the reference; the paint button recolours the plastics.
+- Colours sampled from the reference: plastics #a10707 to #af0909 (game uses #b00a0a), tyre #1b1c1e, rims and forks silver and dark grey, seat dark grey. Factory paint is blue (#1f5fbf), a deliberate departure from the red reference because the roadmap wants the three bikes in different colours (the bicycle is red, the motorbike orange-red); the paint button recolours the plastics.
 - Parts (nodes): `frame` (twin spar, cradle, engine, chain, exhaust, shock, plastics, seat, pegs), `fork` (legs, clamps, front guard, number plate, stem, crossbar bars, grips, levers; turns with the bars), `wheel_front` (turns with the fork), `wheel_rear`. 29k faces, no LOD.
 - Handling: 11 m/s (40 km/h) on tarmac, 92% of that on grass with strong grip, quick steering, leans into turns. Rider holds the grips and stands feet on the pegs (Rider IK, same as the bicycle).
 - Price $1,500, brought to you for $25, tuning at 30% of the car's tuning prices ($1,200 / $900 and up).

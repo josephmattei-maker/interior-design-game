@@ -13,7 +13,7 @@ const PARTS: Array[StringName] = [&"engine", &"brakes"]
 @export var prices: Dictionary[StringName, int] = {&"bicycle": 0, &"skateboard": 400,
 		&"dirtbike": 1500, &"sportbike": 3000, &"muscle": 12000, &"hatchback": 5000}
 @export var factory_paint: Dictionary[StringName, Color] = {&"bicycle": Color(0.77, 0.04, 0.03),
-		&"skateboard": Color(0.83, 0.3, 0.19), &"dirtbike": Color(0.69, 0.04, 0.04),
+		&"skateboard": Color(0.83, 0.3, 0.19), &"dirtbike": Color(0.12, 0.37, 0.75),
 		&"sportbike": Color(0.82, 0.19, 0.06),
 		&"muscle": Color(0.48, 0.30, 0.13), &"hatchback": Color(0.925, 0.816, 0.443)}
 @export var paint_price := 150
