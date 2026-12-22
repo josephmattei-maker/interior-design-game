@@ -111,3 +111,13 @@ Reference: `docs/refs/vehicles/sportbike.jpg` (local only), a road sport bike; s
 - Price $3,000 in the showroom (left, behind the hatchback), $35 to call, tuning at 50% of the car's.
 - [x] Model, class, dealer, garage and tuning rows, save and reload; ride, turn, brake, get off tested.
 - [ ] Not done: engine sound; the fairing is a smooth blob compared with the reference's sharp panels; no lights.
+
+## Brown muscle coupe, Car 2 (2026-12-22, ladder step 3)
+Reference: `docs/refs/vehicles/muscle_brown.webp` (local only), a two-door coupe; shape and proportion only, no badges or plates.
+- Size: 4.72 m long, 1.88 m wide, 1.37 m tall, wheelbase 2.72 m, wheels 0.67 m (18") with deep tyres, five-spoke silver alloys.
+- Colour sampled from the reference body: #8f734a to #907555 in shade; game paint #7a4c22 (it renders lighter in the sun). Glass dark, trim near-black, alloys light grey.
+- Parts: `body` (shell with wheel wells, fastback greenhouse, interior, grille, lamps, hood scoop, side scoop, bumpers, mirrors), `helm`, four wheel nodes, built on the hatchback's tools in `make_cars.py` (`assets/blender/make_muscle.py`). 14k faces, no LOD.
+- Handling: 18 m/s (65 km/h) on tarmac, 55% on grass, strong brakes. Same cabin and driver (hands on the wheel) as the hatchback; `MuscleCar extends Car`, which now takes its model and lamp points from variables.
+- Price $12,000, $60 to call, tuning at the car's full prices ($4,000 to $40,000).
+- [x] Tested: get in, drive, brake, get out, save and reload, tuning rows, view from the driver's seat.
+- [ ] Not done: no showroom car (the dealer's room is full with the hatchback and two bikes; it is bought from the list), engine sound, the front corners and the A-pillar are blunter than the reference.

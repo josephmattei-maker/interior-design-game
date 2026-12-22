@@ -3,7 +3,7 @@
 class_name Car
 extends Vehicle
 
-const MODEL := preload("res://assets/models/vehicles/hatchback.glb")
+var _scene: PackedScene = preload("res://assets/models/vehicles/hatchback.glb")
 
 ## The driver, drawn at the wheel.
 var rider := Rider.new()
@@ -27,8 +27,8 @@ const WHEEL_LOCK := 1.9
 # How far round the hands follow it.
 const HAND_TURN := 0.7
 # Lamps: the front lamps sit at the corners of the grille, the tail lamps at the back corners.
-const HEAD_AT := Vector3(0.575, 0.562, 1.9)
-const TAIL_AT := Vector3(0.56, 0.62, -1.88)
+var _head_at := Vector3(0.575, 0.562, 1.9)
+var _tail_at := Vector3(0.56, 0.62, -1.88)
 const DIM_TAIL := 0.9
 const BRAKE_TAIL := 4.0
 const LAMP_BEAM := 7.0
@@ -66,7 +66,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	_model = MODEL.instantiate() as Node3D
+	_model = _scene.instantiate() as Node3D
 	add_child(_model)
 	for name: String in ["wheel_fl", "wheel_fr"]:
 		_front.append(_model.get_node(name) as Node3D)
@@ -106,7 +106,7 @@ func is_solid() -> bool:
 func _make_lamps() -> void:
 	for s in [1.0, -1.0]:
 		var beam := SpotLight3D.new()
-		beam.position = Vector3(HEAD_AT.x * s, HEAD_AT.y, HEAD_AT.z)
+		beam.position = Vector3(_head_at.x * s, _head_at.y, _head_at.z)
 		# A spot shines along its own -Z, so it is turned to face the front, tipped a little down.
 		beam.rotation = Vector3(deg_to_rad(-4.0), PI, 0.0)
 		beam.spot_range = 32.0
@@ -119,7 +119,7 @@ func _make_lamps() -> void:
 		_model.add_child(beam)
 		_headlights.append(beam)
 		var glow := OmniLight3D.new()
-		glow.position = Vector3(TAIL_AT.x * s, TAIL_AT.y, TAIL_AT.z - 0.1)
+		glow.position = Vector3(_tail_at.x * s, _tail_at.y, _tail_at.z - 0.1)
 		glow.omni_range = 3.2
 		glow.light_color = Color(1.0, 0.1, 0.05)
 		glow.light_energy = 0.0
