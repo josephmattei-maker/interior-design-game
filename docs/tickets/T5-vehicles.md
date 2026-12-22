@@ -143,3 +143,6 @@ Reference: the brown pickup in `cars_70s_van_suv_pickup_coupes.jpg` (local only)
 
 ## Mid tier 5: the 70s SUV (2026-12-22)
 Reference: the green-grey SUV with the white roof in `cars_70s_van_suv_pickup_coupes.jpg` (local only). `SUV` spec in `make_midtier.py`: 4.10 m long, 1.72 m wide, 1.62 m tall, big 0.74 m wheels, ride height raised, wheel arch flares, roof rack, three side windows. Colour sage green-grey (#8a9a86; reference sampled #cdd4cb in the light). The white roof of the reference is not modelled (the game paints the body one colour). 20 m/s (72 km/h), 92% on grass, $55,000, $120 to call. `SuvCar extends SedanCar`. Tested like the sedan.
+
+## Mid tier 6: the 70s coupe (2026-12-22)
+Reference: the pale-blue two-door coupe in `cars_70s_van_suv_pickup_coupes.jpg` (local only). `COUPE` spec in `make_midtier.py`: 4.78 m long, 1.70 m wide, 1.28 m tall, long low nose, one big side window, two doors. Colour pale blue (#7d8fb5 in the model; the reference samples #a7b4cf in the light). 24 m/s (86 km/h) top, 50% on grass, $70,000, $140 to call: the quickest of the mid tier, still short of the supercars. `Coupe70Car extends SedanCar`. Tested like the sedan (brake test ran for a fixed time and the car was still at 4.5 m/s, expected from the higher top speed). Not done: the rear quarter window of the reference, showroom model, engine sound.
