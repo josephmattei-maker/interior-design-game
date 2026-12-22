@@ -17,7 +17,7 @@ Joseph's prompt of 2026-12-18, saved as written. Art direction, working rules an
 - [ ] T10 Shops: furniture, dealership, paint and tuning
 - [x] T11 Phone, minimap and UI polish
 - [x] T11b Start screen and UI theme
-- [ ] T12 Economy and progression
+- [x] T12 Economy and progression
 - [ ] T13 Shadows and performance
 - [ ] T14 Final playtest
 

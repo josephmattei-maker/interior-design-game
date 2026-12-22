@@ -18,8 +18,8 @@ extends Resource
 ## Plots owned when a first game starts, taken from the middle of the lot.
 @export var start_plots: Vector2i = Vector2i(3, 3)
 ## The first bought plot costs this much, and each one after costs plot_step more.
-@export var plot_base_price: int = 500
-@export var plot_step: int = 40
+@export var plot_base_price: int = 1000
+@export var plot_step: int = 150
 
 
 ## Experience a finished job gives.
