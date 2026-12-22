@@ -131,3 +131,6 @@ Reference: the dark four-door at the right of `docs/refs/vehicles/cars_70s_van_s
 - Price $20,000, $70 to call, tuning at full car prices.
 - [x] Tested: get in, drive, brake, get out, save and reload, tuning rows, driver's view.
 - [ ] Not done: no showroom model (room full), engine sound.
+
+## Mid tier 2: the 70s wagon (2026-12-22)
+Reference: the white wagon in `cars_70s_lineup.jpg` and the white-roofed estate in the other group photo (local only). Same builder spec as the sedan (`WAGON` in `make_midtier.py`), stretched to 4.70 m with a tailgate glass, a third side window and a chrome roof rack. Colour off-white (#d8d4c8, sampled roof #ececec and body #cdd4cb in the light). 19.5 m/s, 60% on grass, $26,000, $80 to call. `WagonCar extends SedanCar`. Tested like the sedan (drive, get out, save/reload, tuning rows). Not done: showroom model, engine sound, the reference's wood-grain side panel.

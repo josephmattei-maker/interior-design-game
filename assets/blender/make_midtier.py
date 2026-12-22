@@ -98,9 +98,9 @@ def sedan_face(g):
     # Chrome bumpers across both ends, a wide chrome grille with round lamps beside it.
     box("car_chrome", 0, -(f + 0.04), 0.30, 1.50, 0.06, 0.10, 0.02)
     box("car_chrome", 0, g["tail"] + 0.04, 0.34, 1.50, 0.06, 0.10, 0.02)
-    box("car_dark", 0, -(f - 0.02), 0.52, 0.80, 0.04, 0.18, 0.012)
+    box("car_dark", 0, -(f - 0.02), 0.47, 0.80, 0.04, 0.17, 0.012)
     for i in range(5):
-        box("car_chrome", 0, -(f + 0.0), 0.455 + i * 0.04, 0.78, 0.012, 0.012, 0.004)
+        box("car_chrome", 0, -(f + 0.0), 0.415 + i * 0.038, 0.78, 0.012, 0.012, 0.004)
     for s in (-1, 1):
         lamp_disc("car_chrome", f - 0.0, s * 0.60, 0.56, 0.095, 0.04)
         lamp_disc("car_headlamp", f + 0.012, s * 0.60, 0.56, 0.078, 0.03)
@@ -123,6 +123,18 @@ def sedan_face(g):
             tube("car_yellow", lip, 0.014, 8)
 
 
+def extras(g):
+    """Things only some cars have: a roof rack."""
+    if g.get("rack"):
+        for s in (-1, 1):
+            x = s * (g["top_hw"] - 0.17)
+            tube("car_chrome", [v(g["top_f"] - 0.15, x, ROOF + 0.075), v(g["back_f"] + 0.1, x, ROOF + 0.075)], 0.014, 8)
+            for f in (g["top_f"] - 0.2, -0.7, -1.3, g["back_f"] + 0.15):
+                tube("car_chrome", [v(f, x, ROOF + 0.01), v(f, x, ROOF + 0.075)], 0.011, 6)
+        for f in (-0.1, -1.0, -1.7):
+            tube("car_chrome", [v(f, -(g["top_hw"] - 0.17), ROOF + 0.075), v(f, g["top_hw"] - 0.17, ROOF + 0.075)], 0.011, 6)
+
+
 def setup(g):
     mc.WHEEL, mc.FRONT_AXLE, mc.REAR_AXLE = g["wheel"], g["front"], g["rear"]
     mc.TRACK, mc.ARCH, mc.STATIONS = g["track"], g["arch"], g["stations"]
@@ -143,13 +155,27 @@ SEDAN = dict(
     door_lines=[[(0.70, 0.92), (0.74, 0.62), (0.68, 0.32)], [(-0.45, 0.93), (-0.47, 0.32)], [(0.68, 0.32), (-0.47, 0.32)]],
     handles=[0.25, -0.75], mirror_f=0.78,
 )
-SPECS = {"sedan": SEDAN}
+WAGON = dict(
+    SEDAN, name="wagon", colour="d8d4c8", front=1.36, rear=-1.34,
+    stations=[(2.35, 0.74, 0.28, 0.66), (2.31, 0.80, 0.24, 0.74), (2.18, 0.835, 0.24, 0.80), (1.5, 0.845, 0.25, 0.85),
+              (0.8, 0.85, 0.25, 0.90), (0.0, 0.85, 0.25, 0.92), (-1.0, 0.85, 0.25, 0.95), (-1.9, 0.85, 0.26, 0.98),
+              (-2.23, 0.83, 0.29, 0.98), (-2.35, 0.79, 0.35, 0.92)],
+    back_f=-1.95, tail_f=-2.20, tail_z=1.0, c_start=-2.0, b_pillars=[-0.40, -1.25],
+    windows=[[(0.62, 0.97), (0.0, ROOF - 0.075), (-0.30, ROOF - 0.075), (-0.28, 0.97)],
+             [(-0.52, 0.97), (-0.54, ROOF - 0.075), (-1.12, ROOF - 0.075), (-1.12, 0.975)],
+             [(-1.38, 0.975), (-1.38, ROOF - 0.075), (-1.93, ROOF - 0.08), (-2.03, 1.0)]],
+    nose=2.35, tail=-2.35, rack=True, mirror_f=0.78,
+    door_lines=[[(0.70, 0.92), (0.74, 0.62), (0.68, 0.32)], [(-0.45, 0.93), (-0.47, 0.32)], [(0.68, 0.32), (-0.47, 0.32)],
+                [(-1.28, 0.93), (-1.30, 0.34)], [(-0.47, 0.32), (-1.30, 0.34)]],
+    handles=[0.25, -0.75, -1.65],
+)
+SPECS = {"sedan": SEDAN, "wagon": WAGON}
 
 
 def build(g):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     setup(g)
-    made = [part("body", (0, 0, 0), lambda: (mc.shell(), greenhouse(g), mc.inside(), sedan_face(g))),
+    made = [part("body", (0, 0, 0), lambda: (mc.shell(), greenhouse(g), mc.inside(), sedan_face(g), extras(g))),
             part("helm", mc.HUB, mc.steering_wheel)]
     for name, fa, s in (("wheel_fl", mc.FRONT_AXLE, 1), ("wheel_fr", mc.FRONT_AXLE, -1),
                         ("wheel_rl", mc.REAR_AXLE, 1), ("wheel_rr", mc.REAR_AXLE, -1)):
