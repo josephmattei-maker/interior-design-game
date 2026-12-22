@@ -148,3 +148,5 @@ In the starter-size house the "Small room" and "Bath room" labels sit on top of 
 
 ## BUG-020 (Low, open): the sleeping bag is not a bed for clients
 A client who asks for a bedroom does not count the starter home's sleeping bag; they want a bed and storage, so the starter home alone cannot finish their first job.
+
+- BUG-021 (Low, open): the tuning counter panel has no scroll. With every vehicle owned it is 947 px tall, fine at 1080p, but the Done button would fall off a 720p screen. Fix: wrap the list in a scroll container.

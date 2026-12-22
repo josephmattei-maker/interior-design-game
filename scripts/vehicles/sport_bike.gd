@@ -35,4 +35,4 @@ func _init() -> void:
 
 
 func home_spot(layout: WorldLayout, lot: LotSettings) -> Vector2:
-	return Vector2(7.2, layout.road_middle(lot) - layout.road_width / 2.0 - 0.9)
+	return Vector2(7.9, layout.road_middle(lot) - layout.road_width / 2.0 - 0.9)

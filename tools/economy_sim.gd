@@ -14,7 +14,9 @@ func run() -> void:
 	var minutes := float(args[1]) if args.size() > 1 else 15.0
 	var share := float(args[2]) if args.size() > 2 else 0.4
 	var garage: Variant = load("res://data/garage.tres")
-	var prices: Array = [["Skateboard", garage.prices[&"skateboard"]], ["Hatchback", garage.prices[&"hatchback"]]]
+	var prices: Array = [["Skateboard", garage.prices[&"skateboard"]], ["Dirt bike", garage.prices[&"dirtbike"]],
+			["Motorbike", garage.prices[&"sportbike"]], ["Hatchback", garage.prices[&"hatchback"]],
+			["Muscle coupe", garage.prices[&"muscle"]]]
 	for tier in 3:
 		prices.append(["Engine %d" % (tier + 1), garage.engine_prices[tier]])
 		prices.append(["Brakes %d" % (tier + 1), garage.brake_prices[tier]])
