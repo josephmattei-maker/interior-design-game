@@ -13,7 +13,7 @@ Flow: To do -> Doing -> Review -> Done. Claude moves bugs up to Review. Only the
 ### [BUG-006] Street lamp shadows cannot be turned down on the Low preset
 - Subsystem: Lighting
 - Priority: Low
-- Reported: T2 review. Four lit lamps cast shadows at night on every preset (about 1.5 ms a frame on the RX 590). Look at it in T13.
+- Reported: T2 review. Four lit lamps cast shadows at night on every preset (about 1.5 ms a frame on the RX 590). T13 looked: the lamps cost about 1.5 ms and I left them, so this stays open.
 
 ### [BUG-007] Lamp light reaches into cut-away rooms in the building view
 - Subsystem: Lighting
@@ -25,14 +25,16 @@ Flow: To do -> Doing -> Review -> Done. Claude moves bugs up to Review. Only the
 - Priority: Low
 - Reported: T3. The edits made before quitting are not saved.
 
-### [BUG-009] Frame time is well over 16.7 ms at High on the target PC
-- Subsystem: Performance
-- Priority: Medium
-- Reported: T2 and T4. Was so before the town; the town adds about 2 to 4 ms. For T13.
-
 ## Doing
 
 ## Review
+
+### [BUG-009] Frame time is well over 16.7 ms at High on the target PC
+- Subsystem: Performance
+- Priority: Medium
+- Reported: T2 and T4.
+- Fix (T13): measured driving through town at rush hour with the crowd doubled, High takes 11.3 ms (day) and 12.1 ms (night) of graphics card time, Ultra 12.9 and 15.6, so 60 fps holds. Epic is about 30 fps. See docs/tickets/T13-shadows-performance.md.
+- To check: play on High and watch the frame rate.
 
 ### Things jump out or vanish in corners, windows are refused there
 - Subsystem: Building (placement)
@@ -137,3 +139,12 @@ Street houses were filled before their object view existed, so nothing in them w
 
 ## BUG-017 (High, Review): people only walked about near you
 The passers-by are gone. 150 residents at 100% (300 at 200%) follow their days across the whole town; strolls head anywhere in it, and some are night owls.
+
+## BUG-018 (Low, open): a client's doorway is a black void
+With the client at the door, the room behind them is solid black: the street houses have no inside to see.
+
+## BUG-019 (Low, open): room labels overlap on a small house
+In the starter-size house the "Small room" and "Bath room" labels sit on top of each other in the build view.
+
+## BUG-020 (Low, open): the sleeping bag is not a bed for clients
+A client who asks for a bedroom does not count the starter home's sleeping bag; they want a bed and storage, so the starter home alone cannot finish their first job.

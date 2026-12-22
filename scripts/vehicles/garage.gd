@@ -17,6 +17,8 @@ const PARTS: Array[StringName] = [&"engine", &"brakes"]
 @export var paint_price := 150
 ## What it costs to have a vehicle brought to you from the phone.
 @export var call_fees: Dictionary[StringName, int] = {&"bicycle": 10, &"hatchback": 40}
+## Tuning costs this much of the price list for a cheap vehicle; the hatchback pays it all.
+@export var tune_scale: Dictionary[StringName, float] = {&"bicycle": 0.1, &"skateboard": 0.1}
 ## What each step up costs, and how strong each tier is, the first being as sold.
 @export var engine_prices: PackedInt32Array = [4000, 12000, 40000]
 @export var engine_strength: PackedFloat32Array = [1.0, 1.12, 1.25, 1.4]
@@ -44,7 +46,10 @@ func strength(progress: ClientProgress, id: StringName, part: StringName) -> flo
 ## What the next tier costs, or 0 at the top.
 func next_price(progress: ClientProgress, id: StringName, part: StringName) -> int:
 	var at := tier(progress, id, part)
-	return 0 if at >= _prices(part).size() else _prices(part)[at]
+	if at >= _prices(part).size():
+		return 0
+	var scale: float = tune_scale.get(id, 1.0)
+	return maxi(10, int(round(_prices(part)[at] * scale / 10.0)) * 10)
 
 
 ## In the garage rather than out about town.

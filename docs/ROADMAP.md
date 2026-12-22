@@ -11,16 +11,16 @@ Joseph's prompt of 2026-12-18, saved as written. Art direction, working rules an
 - [x] T4 World: sprawling town
 - [ ] T5 Vehicles (STOP after the first vehicle)
   - Done: bicycle, skateboard, yellow hatchback (Car 1). Still open: dirt bike, motorbike, brown muscle coupe (Car 2), mid-tier cars, supercars.
-- [ ] T6 Characters (STOP after the first NPC)
-- [ ] T7 Ambient NPCs and daily routines
-- [ ] T8 Client loop rework and starter home
-- [ ] T9 Portfolio, replays and menu
-- [ ] T10 Shops: furniture, dealership, paint and tuning
+- [x] T6 Characters (STOP after the first NPC)
+- [x] T7 Ambient NPCs and daily routines
+- [x] T8 Client loop rework and starter home
+- [x] T9 Portfolio, replays and menu
+- [x] T10 Shops: furniture, dealership, paint and tuning
 - [x] T11 Phone, minimap and UI polish
 - [x] T11b Start screen and UI theme
 - [x] T12 Economy and progression
 - [x] T13 Shadows and performance
-- [ ] T14 Final playtest
+- [x] T14 Final playtest
 
 ## T1 Audit of last big update
 Check each, fix failures.
