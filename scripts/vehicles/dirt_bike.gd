@@ -4,7 +4,11 @@
 class_name DirtBike
 extends Vehicle
 
-const MODEL := preload("res://assets/models/vehicles/dirtbike.glb")
+var _scene: PackedScene = preload("res://assets/models/vehicles/dirtbike.glb")
+# Where the hips sit, the grips on the fork and the ankles above the pegs (left then right).
+var _seat := Vector3(0.0, 1.0, -0.17)
+var _grip_at := Vector3(0.405, 1.11, 0.35)
+var _pegs: Array[Vector3] = [Vector3(0.215, 0.46, -0.03), Vector3(-0.215, 0.46, -0.03)]
 
 ## How much of the lean is drawn. Less from the seat, where the whole view would swing.
 var lean_shown := 1.0
@@ -21,9 +25,6 @@ var _wheels: Array[Node3D] = []
 var _head_axis := Vector3(0.0, 0.893, -0.451).normalized()
 var _fork_rest: Basis
 
-# Where the grips sit on the fork, and where the ankles go above the foot pegs.
-const GRIP_AT := Vector3(0.405, 1.11, 0.35)
-const PEGS: Array[Vector3] = [Vector3(0.215, 0.46, -0.03), Vector3(-0.215, 0.46, -0.03)]
 
 
 func _init() -> void:
@@ -56,7 +57,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	_model = MODEL.instantiate() as Node3D
+	_model = _scene.instantiate() as Node3D
 	add_child(_model)
 	_fork = _model.get_node(^"fork")
 	var front := _model.get_node(^"wheel_front") as Node3D
@@ -67,10 +68,10 @@ func _ready() -> void:
 	for side: float in [1.0, -1.0]:
 		var grip := Node3D.new()
 		add_child(grip)
-		grip.position = Vector3(GRIP_AT.x * side, GRIP_AT.y, GRIP_AT.z)
+		grip.position = Vector3(_grip_at.x * side, _grip_at.y, _grip_at.z)
 		grip.reparent(_fork)
 		_grips.append(grip)
-	rider.seat_at = Vector3(0.0, 1.0, -0.17)
+	rider.seat_at = _seat
 	add_child(rider)
 	rider.visible = false
 
@@ -113,5 +114,4 @@ func _pose_rider() -> void:
 	var grips: Array[Vector3] = []
 	for grip in _grips:
 		grips.append(to_local(grip.global_position))
-	var pegs: Array[Vector3] = [PEGS[0], PEGS[1]]
-	rider.pose(grips, (grips[0] - grips[1]).normalized(), pegs)
+	rider.pose(grips, (grips[0] - grips[1]).normalized(), _pegs)

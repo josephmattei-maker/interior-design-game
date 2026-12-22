@@ -102,3 +102,12 @@ Reference: `docs/refs/vehicles/dirtbike.jpg` (local only). Shape and proportion 
 - [x] Model, game class (`DirtBike`), dealer showroom, garage and tuning rows, save and reload, phone call-a-vehicle.
 - [x] Tested: buy, get on, ride, turn, brake, get off, save, reload, tuning panel.
 - [ ] Not done: engine sound (no clip yet). Side-by-side: seat and rear plastics are simpler than the reference; no radiator mesh detail.
+
+## Motorbike (2026-12-22, ladder step 2)
+Reference: `docs/refs/vehicles/sportbike.jpg` (local only), a road sport bike; shape and proportion only, no badges.
+- Size: 2.1 m long, wheelbase 1.45 m, wheels 0.60 and 0.62 m (17"), rear tyre 0.18 m wide, seat 0.80 m, clip-on bars 0.95 m, windscreen to 1.2 m, steering rake 24.7 degrees.
+- Colour from the reference: orange-red (#d0300f). Separate nodes `frame`, `fork`, `wheel_front`, `wheel_rear`; 13k faces; no LOD. The class `SportBike` extends `DirtBike` (same fork, bars, lean and rider) with its own numbers and crouch.
+- Handling: 16 m/s (58 km/h) on tarmac, half of that on grass with poor grip, strong brakes. Rider holds the clip-ons, feet on the rear-set pegs.
+- Price $3,000 in the showroom (left, behind the hatchback), $35 to call, tuning at 50% of the car's.
+- [x] Model, class, dealer, garage and tuning rows, save and reload; ride, turn, brake, get off tested.
+- [ ] Not done: engine sound; the fairing is a smooth blob compared with the reference's sharp panels; no lights.

@@ -10,7 +10,7 @@ Joseph's prompt of 2026-12-18, saved as written. Art direction, working rules an
 - [x] T3 Save system
 - [x] T4 World: sprawling town
 - [ ] T5 Vehicles (STOP after the first vehicle)
-  - Done: bicycle, skateboard, red dirt bike, yellow hatchback (Car 1). Still open: motorbike, brown muscle coupe (Car 2), mid-tier cars, supercars.
+  - Done: bicycle, skateboard, red dirt bike, red motorbike, yellow hatchback (Car 1). Still open: brown muscle coupe (Car 2), mid-tier cars, supercars.
 - [x] T6 Characters (STOP after the first NPC)
 - [x] T7 Ambient NPCs and daily routines
 - [x] T8 Client loop rework and starter home
