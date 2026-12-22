@@ -16,7 +16,7 @@ var _glass_alpha := 1.0
 
 # The steering wheel's spin axis: along the car, tipped down at the front. The face looks back at
 # the driver. It turns this far for each radian of the front wheels.
-const WHEEL_AXIS := Vector3(0.0, -0.447, 0.894).normalized()
+const WHEEL_AXIS := Vector3(0.0, -0.4472136, 0.8944272)
 const WHEEL_RATIO := 3.0
 const WHEEL_LOCK := 1.9
 # How far round the hands follow it.
