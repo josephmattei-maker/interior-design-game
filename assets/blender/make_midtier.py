@@ -98,7 +98,7 @@ def sedan_face(g):
     f = g["nose"]
     # Chrome bumpers across both ends, a wide chrome grille with round lamps beside it.
     box("car_chrome", 0, -(f + 0.04), 0.30, 1.50, 0.06, 0.10, 0.02)
-    box("car_chrome", 0, g["tail"] + 0.04, 0.34, 1.50, 0.06, 0.10, 0.02)
+    box("car_chrome", 0, -g["tail"] + 0.04, 0.34, 1.50, 0.06, 0.10, 0.02)
     box("car_dark", 0, -(f - 0.02), 0.47, 0.80, 0.04, 0.17, 0.012)
     for i in range(5):
         box("car_chrome", 0, -(f + 0.0), 0.415 + i * 0.038, 0.78, 0.012, 0.012, 0.004)

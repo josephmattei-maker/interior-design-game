@@ -150,3 +150,5 @@ In the starter-size house the "Small room" and "Bath room" labels sit on top of 
 A client who asks for a bedroom does not count the starter home's sleeping bag; they want a bed and storage, so the starter home alone cannot finish their first job.
 
 - BUG-021 (Low, open): the tuning counter panel has no scroll. With every vehicle owned it is 947 px tall, fine at 1080p, but the Done button would fall off a 720p screen. Fix: wrap the list in a scroll container.
+
+- BUG-022 (Low, open): mid-tier cars build lamps, bumpers, grille and side strip at fixed sizes in `make_midtier.py`, so the pickup, SUV and coupe headlight/taillight lights sit a few cm off their lamp meshes and the van/pickup trim is not scaled to the body. Found by the T5 mid-tier review.
