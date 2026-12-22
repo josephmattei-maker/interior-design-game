@@ -133,6 +133,13 @@ func set_focus_target(target: Node3D) -> void:
 	_focus_target = target
 
 
+## Turns on and on, as the start screen does behind the menu.
+func drift(degrees: float) -> void:
+	_target_yaw = fposmod(_target_yaw + degrees, 360.0)
+	_yaw = _target_yaw
+	_set_yaw(_yaw)
+
+
 ## Turns smoothly to an angle in degrees. The slider calls this.
 func turn_to(yaw: float) -> void:
 	_target_yaw = fposmod(yaw, 360.0)

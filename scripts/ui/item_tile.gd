@@ -12,7 +12,7 @@ var lift := 4.0
 var grow := 1.05
 var hover_seconds := 0.12
 const DRAG_PIXELS := 10.0
-const ACCENT := Color(0.22, 0.44, 0.86)
+const ACCENT := Color(0.9, 0.42, 0.1)
 
 ## The catalog item, or null for the eraser.
 var item: ItemDef

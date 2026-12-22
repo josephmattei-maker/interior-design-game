@@ -9,11 +9,21 @@ signal resumed
 @export var client: ClientMode
 @export var settings: SettingsPanel
 @export var save_game: SaveGame
+## The camera that slowly circles the home behind the start screen.
+@export var rig: CameraRig
+@export var drift_degrees_per_second := 2.5
 @export var show_on_start := true
 @export var shade_color := Color(0.09, 0.11, 0.17, 0.55)
 
 var _column := VBoxContainer.new()
 var _card := PanelContainer.new()
+var _left := Control.new()
+var _right := Control.new()
+var _fade_right := TextureRect.new()
+# True while the first page of the start screen is showing: menu on the right over the town.
+var _start_mode := false
+# The building interface that was put away behind the start screen.
+var _start_hidden: Array[CanvasItem] = []
 var _started := false
 # While a walk is paused: how to end it, and what of the interface was showing.
 var _leave_walk := Callable()
@@ -28,10 +38,30 @@ func _ready() -> void:
 	shade.color = shade_color
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
-	var middle := CenterContainer.new()
+	# On the start screen the town shows through, darkening towards the menu on the right.
+	var ramp := Gradient.new()
+	ramp.colors = PackedColorArray([Color(0.03, 0.05, 0.1, 0.0), Color(0.03, 0.05, 0.1, 0.9)])
+	ramp.offsets = PackedFloat32Array([0.35, 1.0])
+	var ramp_texture := GradientTexture2D.new()
+	ramp_texture.gradient = ramp
+	ramp_texture.fill_from = Vector2(0.0, 0.5)
+	ramp_texture.fill_to = Vector2(1.0, 0.5)
+	_fade_right.texture = ramp_texture
+	_fade_right.stretch_mode = TextureRect.STRETCH_SCALE
+	_fade_right.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_fade_right.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_fade_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade_right.visible = false
+	add_child(_fade_right)
+	var middle := HBoxContainer.new()
 	middle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(middle)
+	for side: Control in [_left, _right]:
+		side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	middle.add_child(_left)
 	middle.add_child(_card)
+	middle.add_child(_right)
+	_card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_column.custom_minimum_size.x = 420
 	_column.add_theme_constant_override(&"separation", 8)
 	_card.add_child(_column)
@@ -47,6 +77,13 @@ func _ready() -> void:
 		UiFade.rise(_card)
 
 
+func _process(delta: float) -> void:
+	if _start_mode and visible and rig != null:
+		rig.drift(drift_degrees_per_second * delta)
+		# Some of it shows itself again as things move, so it is put away each frame.
+		_cover_interface(true)
+
+
 func open() -> void:
 	var arriving := not visible or UiFade.is_closing(self)
 	UiFade.open(self)
@@ -57,6 +94,8 @@ func open() -> void:
 
 func close() -> void:
 	_started = true
+	_start_mode = false
+	_cover_interface(false)
 	UiFade.close(self)
 
 
@@ -116,7 +155,7 @@ func _show_home() -> void:
 	if is_paused():
 		_show_pause()
 		return
-	_clear("House Builder", "Build a home you love.")
+	_clear("House Builder", "Build a home you love.", not _started)
 	# A saved walk stays on offer until you go somewhere else, settings and shop apart.
 	var walking := save_game.has_waiting_walk()
 	var carry_on := not _started and save_game.was_loaded() and not walking
@@ -219,20 +258,51 @@ func _show_portfolio() -> void:
 	_button("Back").pressed.connect(_show_home)
 
 
-func _clear(title: String, subtitle: String) -> void:
+# The start screen's first page sits on the right with no box; every other page is a centred card.
+func _set_layout(start: bool) -> void:
+	_start_mode = start
+	_fade_right.visible = start
+	_cover_interface.call_deferred(start)
+	(get_child(0) as ColorRect).visible = not start
+	_left.size_flags_stretch_ratio = 3.2 if start else 1.0
+	_right.size_flags_stretch_ratio = 1.0 if start else 1.0
+	if start:
+		_card.add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())
+	else:
+		_card.remove_theme_stylebox_override(&"panel")
+
+
+# The build panels stay away while the start screen shows the town.
+func _cover_interface(on: bool) -> void:
+	if on:
+		for child in get_parent().get_children():
+			if child != self and child is CanvasItem and (child as CanvasItem).visible:
+				(child as CanvasItem).hide()
+				_start_hidden.append(child)
+	elif not on:
+		for item in _start_hidden:
+			if is_instance_valid(item):
+				item.show()
+		_start_hidden.clear()
+
+
+func _clear(title: String, subtitle: String, start := false) -> void:
+	_set_layout(start)
 	# A new page fades in, the same way the menu itself does.
 	if visible and is_inside_tree():
 		_column.visible = false
 		UiFade.open(_column)
-	_column.custom_minimum_size.x = 420
+	_column.custom_minimum_size.x = 480 if start else 420
 	for child in _column.get_children():
 		_column.remove_child(child)
 		child.queue_free()
-	for entry: Array in [[title, &"Title"], [subtitle, &"Body"]]:
+	for entry: Array in [[title, &"MenuTitle" if start else &"Title"],
+			[subtitle, &"MenuCaption" if start else &"Body"]]:
 		var label := Label.new()
-		label.text = entry[0]
+		label.text = String(entry[0]).to_upper() if start else entry[0]
 		label.theme_type_variation = entry[1]
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if start else HORIZONTAL_ALIGNMENT_CENTER
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if start else TextServer.AUTOWRAP_OFF
 		_column.add_child(label)
 	# A little air between the heading and the choices.
 	var gap := Control.new()
@@ -242,10 +312,23 @@ func _clear(title: String, subtitle: String) -> void:
 
 func _button(text: String, main := false, parent: Control = null) -> Button:
 	var button := Button.new()
-	button.text = text
-	if main:
+	button.text = text.to_upper() if _start_mode else text
+	if _start_mode:
+		button.theme_type_variation = &"MenuMain" if main else &"Menu"
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		# A soft slide towards the pointer along with the colour change.
+		button.offset_transform_enabled = true
+		button.mouse_entered.connect(func() -> void: _nudge(button, 12.0))
+		button.mouse_exited.connect(func() -> void: _nudge(button, 0.0))
+	elif main:
 		button.theme_type_variation = &"Primary"
 	button.focus_mode = Control.FOCUS_NONE
-	button.custom_minimum_size.y = 48
+	button.custom_minimum_size.y = 44 if _start_mode else 48
 	(parent if parent != null else _column).add_child(button)
 	return button
+
+
+func _nudge(button: Button, x: float) -> void:
+	var tween := button.create_tween()
+	tween.tween_property(button, ^"offset_transform_position:x", x, 0.14) \
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
