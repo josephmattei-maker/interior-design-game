@@ -9,9 +9,12 @@ const MARGIN := 16.0
 const SPAN := 130.0
 const HOME := Color(0.3, 0.75, 1.0)
 const JOB := Color(1.0, 0.72, 0.2)
+const WAYPOINT := Color(0.95, 0.3, 0.7)
 
 ## [x and z in the world, colour] for each thing to mark.
 var marks: Array = []
+## Where the phone sent you, or INF. A line runs towards it.
+var waypoint := Vector2.INF
 
 var _view := SubViewport.new()
 var _camera := Camera3D.new()
@@ -63,6 +66,16 @@ func _draw_marks() -> void:
 		spot = spot.clamp(Vector2.ONE * 9.0, _dots.size - Vector2.ONE * 9.0)
 		_dots.draw_circle(spot, 8.0, Color(0, 0, 0, 0.6))
 		_dots.draw_circle(spot, 6.0, mark[1])
+	if waypoint != Vector2.INF:
+		var there: Vector2 = middle + (waypoint - _at) * scale_up
+		var edge := there.clamp(Vector2.ONE * 9.0, _dots.size - Vector2.ONE * 9.0)
+		_dots.draw_dashed_line(middle, edge, Color(WAYPOINT, 0.9), 2.0, 6.0)
+		var d := 7.0
+		_dots.draw_colored_polygon(PackedVector2Array([edge + Vector2(0, -d), edge + Vector2(d, 0),
+				edge + Vector2(0, d), edge + Vector2(-d, 0)]), WAYPOINT)
+		_dots.draw_string(ThemeDB.fallback_font, Vector2(8.0, _dots.size.y - 8.0),
+				"%d m" % roundi(_at.distance_to(waypoint)), HORIZONTAL_ALIGNMENT_LEFT, -1, 14,
+				Color.WHITE)
 	var camera := get_viewport().get_camera_3d()
 	if camera != null:
 		var ahead := -camera.global_basis.z

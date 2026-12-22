@@ -73,6 +73,11 @@ func _ready() -> void:
 	data.room_removed.connect(_queue.unbind(3))
 	data.walls_changed.connect(_queue.unbind(2))
 	data.objects_changed.connect(_queue.unbind(2))
+	# What clients have to say goes to the phone.
+	rated.connect(func(client_brief: ClientBrief, stars: int, reaction: String, pay: int,
+			_notes: PackedStringArray) -> void:
+		progress.add_message(client_brief.display_name, "%s  (%d of 5 stars%s)" % [reaction, stars,
+				", paid $%d" % pay if pay > 0 else ""]))
 
 
 func _process(delta: float) -> void:
@@ -149,10 +154,10 @@ func plot_price() -> int:
 	return progression.plot_price(plots.count(), progression.start_plots.x * progression.start_plots.y)
 
 
-func spend(amount: int) -> bool:
+func spend(amount: int, reason := "Purchase") -> bool:
 	if progress.money() < amount:
 		return false
-	progress.add_money(-amount)
+	progress.add_money(-amount, reason)
 	wallet_changed.emit(progress.money())
 	return true
 
@@ -161,7 +166,7 @@ func buy_plot(tile: Vector2i) -> bool:
 	var price := plot_price()
 	if not plots.can_buy(tile) or progress.money() < price:
 		return false
-	progress.add_money(-price)
+	progress.add_money(-price, "Plot of land")
 	plots.add(tile)
 	progress.save_plots(plots.tiles())
 	wallet_changed.emit(progress.money())
@@ -439,7 +444,7 @@ func submit() -> void:
 			"edits": controller.history.timeline()}
 	var best := 0 if handed_in.random else progress.stars(handed_in)
 	var pay := int(round(rating.payout(handed_in, stars, best) * progress.fee(handed_in) / 10.0)) * 10
-	progress.add_money(pay)
+	progress.add_money(pay, "Paid by %s" % handed_in.display_name)
 	if pay > 0:
 		get_tree().call_group(&"ui_sounds", &"reward")
 	var earned := progression.xp_for(handed_in, stars, best)
@@ -497,15 +502,15 @@ func _collections_opened(before: int, after: int) -> Array[String]:
 
 
 ## Money found or won outside of client work.
-func earn(amount: int) -> void:
-	progress.add_money(amount)
+func earn(amount: int, reason := "Found or won") -> void:
+	progress.add_money(amount, reason)
 	get_tree().call_group(&"ui_sounds", &"reward")
 	wallet_changed.emit(progress.money())
 
 
 ## The console's cash command. Money never goes below nothing.
 func adjust_money(amount: int) -> void:
-	progress.add_money(maxi(amount, -progress.money()))
+	progress.add_money(maxi(amount, -progress.money()), "Console")
 	wallet_changed.emit(progress.money())
 
 

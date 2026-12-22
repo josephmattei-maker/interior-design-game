@@ -53,6 +53,10 @@ func load_settings() -> void:
 	Walkthrough.fov_choice = _config.get_value("walking", "fov", Walkthrough.DEFAULT_FOV)
 	SaveGame.autosave_minutes = _config.get_value("saving", "minutes", 2.0)
 	Townsfolk.density = _config.get_value("town", "density", 1.0)
+	Phone.town_waits = _config.get_value("phone", "waits", false)
+	Phone.remember_waiting = func(on: bool) -> void:
+		_config.set_value("phone", "waits", on)
+		_config.save(file)
 	for action: String in _config.get_section_keys("keys") if _config.has_section("keys") else []:
 		KeysPage.bind(action, _config.get_value("keys", action))
 	_apply()

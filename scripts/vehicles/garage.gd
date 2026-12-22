@@ -15,6 +15,8 @@ const PARTS: Array[StringName] = [&"engine", &"brakes"]
 @export var factory_paint: Dictionary[StringName, Color] = {&"bicycle": Color(0.77, 0.04, 0.03),
 		&"skateboard": Color(0.83, 0.3, 0.19), &"hatchback": Color(0.925, 0.816, 0.443)}
 @export var paint_price := 50
+## What it costs to have a vehicle brought to you from the phone.
+@export var call_fees: Dictionary[StringName, int] = {&"bicycle": 10, &"hatchback": 25}
 ## What each step up costs, and how strong each tier is, the first being as sold.
 @export var engine_prices: PackedInt32Array = [500, 1500, 4000]
 @export var engine_strength: PackedFloat32Array = [1.0, 1.12, 1.25, 1.4]

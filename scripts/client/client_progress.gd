@@ -6,6 +6,8 @@ var folder: String
 
 ## Money in the bank when a first game starts.
 const START_MONEY := 1000
+## How many entries the bank list and the messages keep.
+const LOG_LIMIT := 40
 
 var _stars := ConfigFile.new()
 # A code can open the whole shop for a while. This is never kept on disk.
@@ -32,8 +34,34 @@ func money() -> int:
 	return _stars.get_value("wallet", "money", START_MONEY)
 
 
-func add_money(amount: int) -> void:
+## reason goes in the bank's list of what came in and went out.
+func add_money(amount: int, reason := "") -> void:
 	_stars.set_value("wallet", "money", money() + amount)
+	if not reason.is_empty() and amount != 0:
+		var log := ledger()
+		log.append([reason, amount])
+		if log.size() > LOG_LIMIT:
+			log = log.slice(log.size() - LOG_LIMIT)
+		_stars.set_value("bank", "log", log)
+	_save()
+
+
+## What came in and went out, oldest first: [reason, amount].
+func ledger() -> Array:
+	return _stars.get_value("bank", "log", []).duplicate()
+
+
+## Texts on the phone, oldest first: [from, text].
+func messages() -> Array:
+	return _stars.get_value("phone", "messages", []).duplicate()
+
+
+func add_message(from: String, text: String) -> void:
+	var all := messages()
+	all.append([from, text])
+	if all.size() > LOG_LIMIT:
+		all = all.slice(all.size() - LOG_LIMIT)
+	_stars.set_value("phone", "messages", all)
 	_save()
 
 
@@ -170,7 +198,7 @@ func reset() -> void:
 func buy(item: ItemDef, cost: int) -> bool:
 	if owns(item.id) or money() < cost:
 		return false
-	_stars.set_value("wallet", "money", money() - cost)
+	add_money(-cost, "Bought %s" % item.display_name)
 	_stars.set_value("owned", String(item.id), true)
 	_save()
 	return true

@@ -111,6 +111,8 @@ var _counter: StringName
 # False while the town is moved for a job, when your vehicles are left at home.
 var _about := true
 var _riding := false
+# True while the phone's camera is up: the screen is bare and a click takes a picture.
+var _photo := false
 # Seen from behind rather than from the saddle.
 var _behind := false
 # Looking about from the saddle: turn and tilt away from straight ahead, and for how long untouched.
@@ -301,6 +303,138 @@ func _on_vehicles_changed(bring: StringName) -> void:
 	_solids_moved()
 
 
+# ---- The phone ----
+
+func _open_phone() -> void:
+	var client := get_node_or_null(client_path) as ClientMode
+	if client == null or _busy or _photo:
+		return
+	var phone := Phone.new()
+	open_modal(phone, func(_control: Control) -> void:
+			phone.client = client
+			phone.walk = self
+			phone.visits = visits
+			phone.garage = _garage
+			phone.theme = THEME)
+
+
+## Where you are on the ground plan, on foot or in a vehicle.
+func player_spot() -> Vector2:
+	return _ride.at if _riding else _position
+
+
+## The town clock, as 1:38 PM.
+func clock_text() -> String:
+	var hour := townsfolk.hour
+	var whole := int(hour)
+	return "%d:%02d %s" % [(whole + 11) % 12 + 1, int((hour - whole) * 60.0), "AM" if whole < 12 else "PM"]
+
+
+## What the map shows: {at (ground plan), label, kind: home, client, shop, garage, vehicle or you}.
+func town_marks() -> Array[Dictionary]:
+	var outdoors := get_node(world_path) as World
+	var marks: Array[Dictionary] = [{"at": Vector2.ZERO, "label": "Home", "kind": &"home"}]
+	for call_at in (visits.open_calls() if visits != null else ([] as Array[Dictionary])):
+		if not call_at.done:
+			marks.append({"at": call_at.door, "kind": &"client",
+					"label": call_at.brief.display_name if call_at.brief != null else "New client"})
+	for i in Shops.ORDER.size():
+		marks.append({"at": outdoors.layout.shop_lot(outdoors.lot, i).get_center(), "kind": &"shop",
+				"label": Shops.NAMES[Shops.ORDER[i]]})
+	marks.append({"at": outdoors.layout.garage_spot(outdoors.lot), "label": "Garage", "kind": &"garage"})
+	for vehicle in _vehicles:
+		if vehicle.visible:
+			marks.append({"at": vehicle.at, "label": _garage.names[vehicle.id], "kind": &"vehicle"})
+	marks.append({"at": player_spot(), "label": "You", "kind": &"you"})
+	return marks
+
+
+## Your vehicles and where they are: {id, name, label, at, out}. out is false when stored or at home.
+func vehicle_list() -> Array[Dictionary]:
+	var client := get_node(client_path) as ClientMode
+	var list: Array[Dictionary] = []
+	for vehicle in _vehicles:
+		if _garage.owns(client.progress, vehicle.id):
+			list.append({"id": vehicle.id, "name": _garage.names[vehicle.id], "at": vehicle.at,
+					"out": vehicle.visible, "stored": _garage.is_stored(client.progress, vehicle.id),
+					"fee": _garage.call_fees.get(vehicle.id, 0), "driving": _riding and vehicle == _ride})
+	return list
+
+
+## Has a vehicle brought to the nearest road, for a fee. Returns what to tell the player.
+func call_vehicle(id: StringName) -> String:
+	var client := get_node(client_path) as ClientMode
+	for vehicle in _vehicles:
+		if vehicle.id != id:
+			continue
+		if not vehicle.visible:
+			return "It is not out. Bring it from the garage post."
+		if _riding and vehicle == _ride:
+			return "You are in it."
+		if not client.spend(_garage.call_fees.get(id, 0), "Called the %s" % vehicle.label):
+			return "You cannot pay for that."
+		var here := player_spot()
+		vehicle.park(here, _yaw)
+		_to_road(vehicle)
+		_solids_moved()
+		var far := vehicle.at.distance_to(here)
+		return "Your %s is at the roadside, %d m away." % [vehicle.label, roundi(far)]
+	return ""
+
+
+## The phone's camera: the screen is cleared and a click or Enter takes a picture.
+func start_photo_mode() -> void:
+	close_modal()
+	_photo = true
+	_overlay.visible = false
+	if visits != null:
+		visits.hide_map(true)
+	Toast.say("Click or Enter takes a photo. Esc puts the camera away.")
+	# The hint goes after a moment, so no message is left to show up in a picture.
+	get_tree().create_timer(2.8).timeout.connect(func() -> void:
+			if _photo:
+				Toast.hush(true))
+
+
+func _end_photo_mode() -> void:
+	_photo = false
+	_overlay.visible = true
+	Toast.hush(false)
+	if visits != null:
+		visits.hide_map(false)
+
+
+# Handles the keys of the camera. True if the event was used.
+func _photo_input(event: InputEvent) -> bool:
+	var pressed := event.is_pressed() and not event.is_echo()
+	if pressed and (event.is_action(&"cancel") or event.is_action(&"phone")):
+		get_viewport().set_input_as_handled()
+		_end_photo_mode()
+		return true
+	var click := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
+	var enter := event is InputEventKey and (event as InputEventKey).physical_keycode in [KEY_ENTER, KEY_KP_ENTER]
+	if pressed and (click or enter):
+		get_viewport().set_input_as_handled()
+		for down in [true, false]:
+			var shot := InputEventAction.new()
+			shot.action = &"take_photo"
+			shot.pressed = down
+			Input.parse_input_event(shot)
+		return true
+	# Nothing else happens in the street while the camera is up.
+	if event is InputEventMouseButton or event.is_action(&"interact") or event.is_action(&"skateboard"):
+		get_viewport().set_input_as_handled()
+		return true
+	return false
+
+
+## Puts the game's own settings up.
+func open_settings() -> void:
+	close_modal()
+	_pause()
+	UiFade.open((get_node(menu_path) as MainMenu).settings)
+
+
 ## On foot in the street with nothing else going on.
 func free_to_talk() -> bool:
 	return _active and not _busy and not _riding and _modal == null and not _paused()
@@ -415,12 +549,18 @@ func _input(event: InputEvent) -> void:
 			# E also puts a letter away, the way it opened the box.
 			if event.is_pressed() and not event.is_echo() \
 					and (event.is_action(&"cancel") or event.is_action(&"toggle_walkthrough")
+					or (_modal is Phone and event.is_action(&"phone"))
 					or (_modal is LetterView and event.is_action(&"interact"))):
-				close_modal()
+				if _modal is Phone:
+					(_modal as Phone).back_or_dismiss(event.is_action(&"cancel"))
+				else:
+					close_modal()
 		return
 	for action in PASS_THROUGH:
 		if event.is_action(action):
 			return
+	if _photo and _photo_input(event):
+		return
 	get_viewport().set_input_as_handled()
 	if event is InputEventMouseMotion and not _busy:
 		if _riding:
@@ -435,6 +575,8 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.is_pressed() and not event.is_echo() \
 			and event.is_action(&"toggle_walkthrough"):
 		stop()
+	elif event.is_action_pressed(&"phone") and not event.is_echo():
+		_open_phone()
 	elif event is InputEventKey and event.is_pressed() and not event.is_echo() \
 			and (event as InputEventKey).physical_keycode == KEY_SPACE:
 		# On the bicycle Space is the hand brake, which is read as it is held.
@@ -913,6 +1055,11 @@ func open_modal(control: Control, setup: Callable) -> void:
 		control.create_tween().tween_property(control, ^"modulate:a", 1.0, UiFade.IN_SECONDS)
 
 
+## Whether a walk is on.
+func is_active() -> bool:
+	return _active
+
+
 func close_modal() -> void:
 	if _modal == null:
 		return
@@ -1011,6 +1158,7 @@ func _begin(spot: Vector2, yaw: float, ground: float, far: float) -> void:
 	_step_lag = 0.0
 	_board.stow()
 	_riding = false
+	_photo = false
 	_call = {}
 	for vehicle in _vehicles:
 		vehicle.set_driven(false, false)

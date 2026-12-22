@@ -16,6 +16,9 @@ var _map := Minimap.new()
 var _calls: Array[Dictionary] = []
 var _markers: Array[Label3D] = []
 var _npc: Person
+## Where the phone sent you, or INF.
+var waypoint := Vector2.INF
+var _beacon: Label3D
 var _busy := false
 # True while the talk panel is up.
 var _talking := false
@@ -31,8 +34,53 @@ func _ready() -> void:
 			walk.show_vehicles(world.site < 0))
 
 
+## Marks a place on the minimap and in the street. INF takes it away.
+func set_waypoint(spot: Vector2) -> void:
+	# The street is moved aside at a job, so a spot picked there would be wrong back in town.
+	if world.site >= 0:
+		spot = Vector2.INF
+	waypoint = spot
+	_map.waypoint = spot
+	if _beacon != null:
+		_beacon.queue_free()
+		_beacon = null
+	if spot == Vector2.INF or not _map.visible:
+		return
+	_beacon = Label3D.new()
+	_beacon.text = "Waypoint\n▼"
+	_beacon.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_beacon.font_size = 96
+	_beacon.outline_size = 24
+	_beacon.pixel_size = 0.008
+	_beacon.modulate = Minimap.WAYPOINT
+	_beacon.no_depth_test = true
+	_beacon.position = Vector3(spot.x, Terrain.height(spot.x, spot.y) + 6.0, spot.y)
+	add_child(_beacon)
+
+
+## Houses with a client, as {brief, door (on the ground plan), done}. brief is null for the newcomer.
+func open_calls() -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for call_at in _calls:
+		found.append({"brief": call_at.brief, "door": Vector2(call_at.door.x, call_at.door.z),
+				"done": call_at.done})
+	return found
+
+
+## The map is put away while taking a photo.
+func hide_map(on: bool) -> void:
+	_map.visible = not on and world.site < 0 and walk.is_active()
+	if _beacon != null:
+		_beacon.visible = not on
+	for marker in _markers:
+		marker.visible = not on
+
+
 func _on_walk(active: bool) -> void:
 	_send_away()
+	if _beacon != null:
+		_beacon.queue_free()
+		_beacon = null
 	for marker in _markers:
 		marker.queue_free()
 	_markers.clear()
@@ -43,6 +91,7 @@ func _on_walk(active: bool) -> void:
 	if not about:
 		return
 	_list_calls()
+	set_waypoint(waypoint)
 	_map.marks = [[Vector2.ZERO, Minimap.HOME]]
 	for call_at in _calls:
 		if call_at.done:
@@ -94,6 +143,9 @@ func _process(delta: float) -> void:
 	var at := walk.townsfolk.player
 	if at != Vector3.INF:
 		_map.follow(Vector2(at.x, at.z), delta)
+		if waypoint != Vector2.INF and Vector2(at.x, at.z).distance_to(waypoint) < 6.0:
+			set_waypoint(Vector2.INF)
+			walk.tell("You have arrived.")
 
 
 ## The house whose door a walker here can knock on, or empty.

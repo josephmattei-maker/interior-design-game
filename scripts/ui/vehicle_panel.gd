@@ -145,7 +145,7 @@ func _buy(row: HBoxContainer, verb: String, price: int, then: Callable) -> Butto
 	buy.custom_minimum_size.x = 160
 	buy.disabled = client.money() < price
 	buy.pressed.connect(func() -> void:
-			if client.spend(price):
+			if client.spend(price, "Vehicles: %s" % verb):
 				then.call()
 				changed.emit(&"")
 			_fill())

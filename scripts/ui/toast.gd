@@ -16,6 +16,12 @@ extends CanvasLayer
 
 static var _current: Toast
 
+
+## The camera hides messages so they stay out of the picture.
+static func hush(on: bool) -> void:
+	if _current != null:
+		_current.visible = not on
+
 var _card := PanelContainer.new()
 var _label := Label.new()
 var _tween: Tween

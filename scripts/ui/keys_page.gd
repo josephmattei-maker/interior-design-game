@@ -8,7 +8,7 @@ signal rebound(action: String, chosen: Dictionary)
 signal reset_requested
 
 ## Only used on foot, so they may share a key with a building action.
-const WALK_ONLY: Array[StringName] = [&"interact"]
+const WALK_ONLY: Array[StringName] = [&"interact", &"phone"]
 
 var _waiting_for: StringName
 var _grid := GridContainer.new()
