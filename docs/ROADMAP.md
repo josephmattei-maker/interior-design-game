@@ -19,7 +19,7 @@ Joseph's prompt of 2026-12-18, saved as written. Art direction, working rules an
 - [x] T11 Phone, minimap and UI polish
 - [x] T11b Start screen and UI theme
 - [x] T12 Economy and progression
-- [ ] T13 Shadows and performance
+- [x] T13 Shadows and performance
 - [ ] T14 Final playtest
 
 ## T1 Audit of last big update

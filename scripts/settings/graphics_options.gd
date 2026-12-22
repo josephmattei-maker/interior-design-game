@@ -10,12 +10,13 @@ const PRESETS: Array[String] = ["Low", "Medium", "High", "Ultra", "Epic"]
 const MEDIUM := {
 	"msaa": 1, "screen_aa": 0, "taa": false, "aniso": 2, "lod": 1.5,
 	"scaling": 0, "render_scale": 1.0, "gi": 1, "gi_bounce": 0.5, "reflections": 1,
-	"reflection_steps": 48, "ao": 1, "shadow_res": 2, "shadow_soft": 2, "fog": 0, "sss": 1,
+	"reflection_steps": 48, "ao": 1, "shadow_res": 2, "shadow_soft": 2, "shadow_dist": 2, "fog": 0,
+	"sss": 1,
 	"bloom": true, "dof": false, "motion_blur": 0.0, "chroma": 0.0, "grain": 0.0, "flare": 0.0,
 }
 const OVERRIDES := {
 	"Low": {"msaa": 0, "screen_aa": 1, "aniso": 1, "lod": 3.0, "scaling": 1, "render_scale": 0.85,
-			"gi": 0, "reflections": 0, "ao": 0, "shadow_res": 1, "shadow_soft": 0, "sss": 0,
+			"gi": 0, "reflections": 0, "ao": 0, "shadow_res": 1, "shadow_soft": 0, "shadow_dist": 0, "sss": 0,
 			"bloom": false},
 	"Medium": {},
 	"High": {"msaa": 1, "aniso": 3, "lod": 1.0, "ao": 2, "reflection_steps": 64, "shadow_soft": 2,
@@ -24,7 +25,7 @@ const OVERRIDES := {
 			"reflection_steps": 96, "ao": 2, "shadow_res": 2, "shadow_soft": 2, "fog": 2, "sss": 3},
 	"Epic": {"msaa": 3, "screen_aa": 2, "taa": true, "aniso": 4, "lod": 0.0, "gi": 3,
 			"gi_bounce": 1.0, "reflections": 2, "reflection_steps": 160, "ao": 2, "shadow_res": 3,
-			"shadow_soft": 4, "fog": 2, "sss": 3, "dof": true, "motion_blur": 0.6,
+			"shadow_soft": 4, "shadow_dist": 3, "fog": 2, "sss": 3, "dof": true, "motion_blur": 0.6,
 			"chroma": 0.12, "grain": 0.06, "flare": 0.5},
 }
 
