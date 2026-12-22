@@ -1,6 +1,7 @@
-# The person on a bicycle. The model is skinned to a skeleton and posed here every frame: the
-# body leans from the saddle, and two-bone inverse kinematics puts the hands on the grips and
-# the feet on the pedals wherever the handlebar and cranks have turned to.
+# The person on a bicycle or at the wheel of a car. The model is skinned to a skeleton and posed
+# here every frame: the body leans from the saddle or sits back in the seat, and two-bone inverse
+# kinematics puts the hands on the grips or the steering wheel and the feet on the pedals or
+# floor wherever they have turned to.
 class_name Rider
 extends Node3D
 
@@ -52,25 +53,51 @@ func pose(grips: Array[Vector3], bar: Vector3, pedals: Array[Vector3]) -> void:
 		# The hand lies over the bar, knuckles forward and a little down, palm underneath.
 		var along := (forward * 0.9 + Vector3.DOWN * 0.45).normalized()
 		var palm := (Vector3.DOWN * 0.9 - forward * 0.45).normalized()
-		var wrist := grips[i] - along * GRIP_ALONG - palm * GRIP_OUT
-		_reach("upper_arm_" + side, "forearm_" + side, "hand_" + side, wrist,
-				Vector3(0.7 * s, -0.6, -0.4))
-		var hand := skeleton.find_bone("hand_" + side)
-		var rest := skeleton.get_bone_global_rest(hand)
-		var rest_along := Vector3(s, 0.0, 0.0)
-		var rest_palm := Vector3.DOWN
-		var turn := _frame(along, palm) * _frame(rest_along, rest_palm).inverse()
-		var placed := Transform3D(turn * rest.basis, skeleton.get_bone_global_pose(hand).origin)
-		skeleton.set_bone_global_pose(hand, placed)
-		hand_miss[i] = (placed.origin + along * GRIP_ALONG + palm * GRIP_OUT).distance_to(grips[i])
+		hand_miss[i] = _place_hand(side, s, grips[i], along, palm, Vector3(0.7 * s, -0.6, -0.4))
 		# The ankle rides above and behind the pedal, the ball of the foot on it.
-		var ankle := pedals[i] + Vector3(0.0, 0.09, -0.08)
-		_reach("thigh_" + side, "shin_" + side, "foot_" + side, ankle, Vector3(0.12 * s, 0.3, 1.0))
-		var foot := skeleton.find_bone("foot_" + side)
-		var flat := Transform3D(skeleton.get_bone_global_rest(foot).basis,
-				skeleton.get_bone_global_pose(foot).origin)
-		skeleton.set_bone_global_pose(foot, flat)
-		foot_miss[i] = flat.origin.distance_to(ankle)
+		foot_miss[i] = _place_foot(side, s, pedals[i] + Vector3(0.0, 0.09, -0.08))
+
+
+## Sitting back in a seat. hips is where they sit, hands are the points on the steering wheel
+## to hold with the direction the fingers point and the way the palm faces there, and ankles
+## are where the feet rest. All [left, right], on the vehicle's axes.
+func seat(hips: Vector3, hands: Array[Vector3], along: Array[Vector3], palm: Array[Vector3],
+		ankles: Array[Vector3]) -> void:
+	_bend("hips", 0.0, hips if _whole else hips + FIRST_PERSON_SHIFT)
+	_bend("spine", -0.08)
+	_bend("chest", -0.1)
+	_bend("upper_chest", -0.1)
+	_bend("neck", 0.05)
+	_bend("head", 0.0)
+	for i in 2:
+		var side := "L" if i == 0 else "R"
+		var s := 1.0 if i == 0 else -1.0
+		hand_miss[i] = _place_hand(side, s, hands[i], along[i], palm[i], Vector3(0.5 * s, -0.8, -0.3))
+		foot_miss[i] = _place_foot(side, s, ankles[i])
+
+
+# Puts a hand so that its grip is at the point, fingers along and palm facing as given. Returns how
+# far it is off.
+func _place_hand(side: String, s: float, grip: Vector3, along: Vector3, palm: Vector3,
+		pole: Vector3) -> float:
+	var wrist := grip - along * GRIP_ALONG - palm * GRIP_OUT
+	_reach("upper_arm_" + side, "forearm_" + side, "hand_" + side, wrist, pole)
+	var hand := skeleton.find_bone("hand_" + side)
+	var rest := skeleton.get_bone_global_rest(hand)
+	var turn := _frame(along, palm) * _frame(Vector3(s, 0.0, 0.0), Vector3.DOWN).inverse()
+	var placed := Transform3D(turn * rest.basis, skeleton.get_bone_global_pose(hand).origin)
+	skeleton.set_bone_global_pose(hand, placed)
+	return (placed.origin + along * GRIP_ALONG + palm * GRIP_OUT).distance_to(grip)
+
+
+# Puts a foot flat with its ankle at the point. Returns how far it is off.
+func _place_foot(side: String, s: float, ankle: Vector3) -> float:
+	_reach("thigh_" + side, "shin_" + side, "foot_" + side, ankle, Vector3(0.12 * s, 0.3, 1.0))
+	var foot := skeleton.find_bone("foot_" + side)
+	var flat := Transform3D(skeleton.get_bone_global_rest(foot).basis,
+			skeleton.get_bone_global_pose(foot).origin)
+	skeleton.set_bone_global_pose(foot, flat)
+	return flat.origin.distance_to(ankle)
 
 
 # Turns a bone of the back forward by an angle from upright, where its parent has carried it.
@@ -127,7 +154,7 @@ func _add_hitbox() -> void:
 	var area := Area3D.new()
 	area.name = &"Hitbox"
 	area.monitoring = false
-	# Only there while someone is on the bicycle.
+	# Only there while someone is on the vehicle.
 	area.monitorable = false
 	visibility_changed.connect(func() -> void: area.monitorable = visible)
 	var shape := CollisionShape3D.new()

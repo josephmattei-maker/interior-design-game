@@ -5,10 +5,25 @@ extends Vehicle
 
 const MODEL := preload("res://assets/models/vehicles/hatchback.glb")
 
+## The driver, drawn at the wheel.
+var rider := Rider.new()
+var _wheel: Node3D
+var _turn := 0.0
 var _front: Array[Node3D] = []
 var _rear: Array[Node3D] = []
 var _glass: StandardMaterial3D
 var _glass_alpha := 1.0
+
+# The steering wheel's spin axis: along the car, tipped down at the front. The face looks back at
+# the driver. It turns this far for each radian of the front wheels.
+const WHEEL_AXIS := Vector3(0.0, -0.447, 0.894).normalized()
+const WHEEL_RATIO := 3.0
+const WHEEL_LOCK := 1.9
+# How far round the hands follow it.
+const HAND_TURN := 0.7
+# Where the driver's hips are, and where the feet rest.
+const HIPS := Vector3(0.34, 0.50, -0.22)
+const FEET: Array[Vector3] = [Vector3(0.45, 0.34, 0.30), Vector3(0.23, 0.34, 0.30)]
 
 
 func _init() -> void:
@@ -46,6 +61,9 @@ func _ready() -> void:
 		_front.append(_model.get_node(name) as Node3D)
 	for name: String in ["wheel_rl", "wheel_rr"]:
 		_rear.append(_model.get_node(name) as Node3D)
+	_wheel = _model.get_node(^"helm") as Node3D
+	add_child(rider)
+	rider.visible = false
 	var body := _model.get_node(^"body") as MeshInstance3D
 	for surface in body.mesh.get_surface_count():
 		var material := body.mesh.surface_get_material(surface) as StandardMaterial3D
@@ -69,6 +87,9 @@ func bumpers() -> PackedFloat32Array:
 
 
 func set_driven(on: bool, behind: bool) -> void:
+	rider.visible = on
+	if on:
+		rider.show_whole(behind)
 	if _glass != null:
 		_glass.albedo_color.a = 0.1 if on and not behind else _glass_alpha
 
@@ -80,3 +101,27 @@ func pose(ground: float) -> void:
 		wheel.basis = Basis(Vector3.UP, -_steer) * spin
 	for wheel in _rear:
 		wheel.basis = spin
+	_turn = clampf(_steer * WHEEL_RATIO, -WHEEL_LOCK, WHEEL_LOCK)
+	_wheel.basis = Basis(WHEEL_AXIS, _turn)
+	if rider.visible:
+		_seat_driver()
+
+
+# Hands on the rim at the left and right of the wheel. They go round with it for a quarter turn or
+# so, then slide along the rim, so they stay near nine and three o'clock.
+func _seat_driver() -> void:
+	var hands: Array[Vector3] = []
+	var along: Array[Vector3] = []
+	var palm: Array[Vector3] = []
+	var turned := Basis(WHEEL_AXIS, clampf(_turn, -HAND_TURN, HAND_TURN))
+	var forward := WHEEL_AXIS
+	for i in 2:
+		var s := 1.0 if i == 0 else -1.0
+		var out := turned * Vector3(s, 0.0, 0.0)
+		# The rim, tipped with the wheel: x across, and up and forward a little.
+		var point := _wheel.position + turned * Vector3(s * 0.17, 0.0, 0.0)
+		hands.append(point)
+		var up := turned * Vector3(0.0, 0.894, 0.447)
+		along.append((forward * 0.6 + up * 0.55 - out * 0.3).normalized())
+		palm.append((-out * 0.8 - forward * 0.2).normalized())
+	rider.seat(HIPS, hands, along, palm, FEET)

@@ -81,3 +81,7 @@ steer, Space is the hand brake, V swaps the view, R puts it back on the road, E 
 Review: 1 High (getting on or off across a fence), 2 Medium (getting out inside the car; the garage rule
 needing a paid motorbike) and 1 Low (walls pushing twice). All fixed and retested. The garage rule now takes
 a motorbike or a bicycle, and the 25 briefs say "A garage for a bike".
+
+## Hands on the wheel (2026-12-22)
+Joseph asked for hands on the steering wheel. The wheel is its own node ("helm"; Godot turns names ending in wheel into suspension). It turns three times the front wheels, up to 109 degrees. A driver sits in the left seat (`Rider.seat`), arms and legs by inverse kinematics; hands follow the wheel round for 0.7 rad then slide, so they stay near nine and three. Seats were lowered 0.21 m so a head fits under the roof. Hand and foot misses under 0.05 m at full lock; bicycle rider unchanged (0.000001).
+Review: no High or Medium. Low, not done: the rider hitbox capsule is still placed for the bicycle (nothing uses it yet).

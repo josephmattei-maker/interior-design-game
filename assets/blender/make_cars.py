@@ -1,6 +1,8 @@
 # The cars of the town. Run: blender --background --python assets/blender/make_cars.py
 # Add "-- render <folder>" to also take a picture from where the reference was taken.
-# The body and each wheel are their own nodes, wheels with their origins on the axles.
+# The body, each wheel and the steering wheel ("helm", since Godot turns names ending in wheel into
+# suspension) are their own nodes, wheels with their origins on the
+# axles and the steering wheel on its hub.
 # Blender's -Y is forward and +X is the car's left.
 import math
 import os
@@ -206,17 +208,32 @@ def greenhouse():
 def inside():
     box("car_dark", 0, -0.42, 0.80, 1.34, 0.22, 0.13, 0.04)
     for s in (-1, 1):
-        box("car_seat", s * 0.34, 0.22, 0.55, 0.46, 0.46, 0.14, 0.05)
-        box("car_seat", s * 0.34, 0.47, 0.64, 0.44, 0.13, 0.48, 0.05, turn=(-0.17, 0, 0))
-        box("car_seat", s * 0.34, 0.53, 1.09, 0.22, 0.09, 0.13, 0.035)
-    box("car_seat", 0, 1.08, 0.55, 1.30, 0.42, 0.14, 0.05)
-    box("car_seat", 0, 1.32, 0.64, 1.30, 0.13, 0.34, 0.05, turn=(-0.2, 0, 0))
-    centre = Vector(v(0.20, 0.34, 0.95))
-    rim = [tuple(centre + Vector((math.cos(a) * 0.17, math.sin(a) * 0.075, math.sin(a) * 0.15)))
+        box("car_seat", s * 0.34, 0.22, 0.34, 0.46, 0.46, 0.14, 0.05)
+        box("car_seat", s * 0.34, 0.47, 0.43, 0.44, 0.13, 0.48, 0.05, turn=(-0.17, 0, 0))
+        box("car_seat", s * 0.34, 0.53, 0.88, 0.22, 0.09, 0.13, 0.035)
+    box("car_seat", 0, 1.08, 0.34, 1.30, 0.42, 0.14, 0.05)
+    box("car_seat", 0, 1.32, 0.43, 1.30, 0.13, 0.34, 0.05, turn=(-0.2, 0, 0))
+    # The column, from behind the hub to the dashboard.
+    tube("car_trim", [HUB, v(0.34, 0.34, 0.86)], 0.022, 8)
+    box("car_trim", 0.0, 0.05, 1.235, 0.16, 0.03, 0.05, 0.01)
+
+
+# Where the steering wheel turns: left of the middle, a little ahead of the seat. Its face looks
+# back and up at the driver.
+HUB = v(0.20, 0.34, 0.95)
+
+
+def steering_wheel():
+    centre = Vector(HUB)
+    rim = [tuple(centre + Vector((math.cos(a) * 0.17, -math.sin(a) * 0.075, math.sin(a) * 0.15)))
            for a in (math.tau * i / 28 for i in range(29))]
     tube("car_trim", rim, 0.017, 8)
-    tube("car_trim", [tuple(centre), v(0.34, 0.34, 0.86)], 0.022, 8)
-    box("car_trim", 0.0, 0.05, 1.235, 0.16, 0.03, 0.05, 0.01)
+    facing = Vector((0.0, 0.894, 0.447))
+    tube("car_trim", [tuple(centre - facing * 0.03), tuple(centre + facing * 0.035)], 0.048, 12)
+    # Three spokes: left, right and down.
+    for a in (0.0, math.pi, math.pi * 1.5):
+        end = centre + Vector((math.cos(a) * 0.165, -math.sin(a) * 0.073, math.sin(a) * 0.146))
+        tube("car_trim", [tuple(centre), tuple(end)], 0.014, 8)
 
 
 def lamp_disc(mat, f, side, z, radius, deep):
@@ -350,7 +367,8 @@ def part(name, origin, build):
 
 def hatchback():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    made = [part("body", (0, 0, 0), lambda: (shell(), greenhouse(), inside(), face(), trimmings()))]
+    made = [part("body", (0, 0, 0), lambda: (shell(), greenhouse(), inside(), face(), trimmings())),
+            part("helm", HUB, steering_wheel)]
     for name, f, s in (("wheel_fl", FRONT_AXLE, 1), ("wheel_fr", FRONT_AXLE, -1),
                        ("wheel_rl", REAR_AXLE, 1), ("wheel_rr", REAR_AXLE, -1)):
         model = part(name, (0, 0, 0), wheel)
