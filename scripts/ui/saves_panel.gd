@@ -194,6 +194,21 @@ func open(path: String) -> void:
 	told.emit("Opened %s.  Undo brings back what was here before." % _title(path))
 
 
+## The saved houses, as file paths, for the start screen's Load Game.
+func house_files() -> PackedStringArray:
+	var found := PackedStringArray()
+	if DirAccess.dir_exists_absolute(folder):
+		for file_name in DirAccess.get_files_at(folder):
+			if file_name.get_extension() == "json":
+				found.append(folder.path_join(file_name))
+	return found
+
+
+## The name shown for a saved house.
+func title_of(path: String) -> String:
+	return _title(path)
+
+
 func _fill() -> void:
 	for child in _list.get_children():
 		child.queue_free()

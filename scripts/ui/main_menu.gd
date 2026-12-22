@@ -11,7 +11,10 @@ signal resumed
 @export var save_game: SaveGame
 ## The camera that slowly circles the home behind the start screen.
 @export var rig: CameraRig
-@export var drift_degrees_per_second := 2.5
+@export var saves: SavesPanel
+## How far the start screen's view sways each way, in degrees.
+@export var sway_degrees := 26.0
+const SWAY_SPEED := 0.1
 @export var show_on_start := true
 @export var shade_color := Color(0.09, 0.11, 0.17, 0.55)
 
@@ -22,6 +25,9 @@ var _right := Control.new()
 var _fade_right := TextureRect.new()
 # True while the first page of the start screen is showing: menu on the right over the town.
 var _start_mode := false
+var _over_town := false
+var _settings_from_start := false
+var _sway := 0.0
 # The building interface that was put away behind the start screen.
 var _start_hidden: Array[CanvasItem] = []
 var _started := false
@@ -78,8 +84,10 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _start_mode and visible and rig != null:
-		rig.drift(drift_degrees_per_second * delta)
+	if _over_town and visible and rig != null:
+		# A slow sway to and fro rather than a full circle, which would pass behind the houses.
+		_sway += delta
+		rig.drift(sway_degrees * SWAY_SPEED * cos(_sway * SWAY_SPEED) * delta)
 		# Some of it shows itself again as things move, so it is put away each frame.
 		_cover_interface(true)
 
@@ -95,6 +103,9 @@ func open() -> void:
 func close() -> void:
 	_started = true
 	_start_mode = false
+	_over_town = false
+	if rig != null:
+		rig.vista(false)
 	_cover_interface(false)
 	UiFade.close(self)
 
@@ -137,7 +148,8 @@ func _end_pause() -> void:
 
 # Settings opened from the pause menu come back to it.
 func _on_settings_closed() -> void:
-	if is_paused() and not settings.visible:
+	if (is_paused() or _settings_from_start) and not settings.visible:
+		_settings_from_start = false
 		open()
 
 
@@ -146,6 +158,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"cancel") and _started:
 		close()
+	elif event.is_action_pressed(&"cancel") and _over_town and not _start_mode:
+		_show_home()
 	# Nothing reaches the game while the menu is up.
 	if event is InputEventKey or event is InputEventMouseButton:
 		get_viewport().set_input_as_handled()
@@ -171,11 +185,19 @@ func _show_home() -> void:
 			save_game.forget_walk()
 			client.leave()
 			close())
+	if not _started:
+		_button("New Game").pressed.connect(_show_new_game)
+		_button("Load Game").pressed.connect(_show_load)
 	_button("Portfolio").pressed.connect(_show_portfolio)
 	_button("Replays").pressed.connect(_show_replays)
 	_button("Career").pressed.connect(_show_career)
 	_button("Settings").pressed.connect(func() -> void:
-			close()
+			if _started:
+				close()
+			else:
+				# Still the start screen when the settings are put away.
+				_settings_from_start = true
+				UiFade.close(self)
 			UiFade.open(settings))
 	if _started:
 		_save_button()
@@ -199,6 +221,52 @@ func _show_pause() -> void:
 			UiFade.open(settings))
 	_save_button()
 	_button("Quit").pressed.connect(save_game.quit_game)
+
+
+# Starting again wipes the career, so it has a page of its own to be sure of.
+func _show_new_game() -> void:
+	_clear("New game", "Start your career again?")
+	var warning := Label.new()
+	warning.text = "Your money, stars, land, messages and replays are erased. Your house and saved houses stay."
+	warning.theme_type_variation = &"Body"
+	warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_column.add_child(warning)
+	_button("Erase and start again", true).pressed.connect(func() -> void:
+			save_game.forget_walk()
+			client.reset_account()
+			client.leave()
+			close()
+			Toast.say("A fresh start."))
+	_button("Back").pressed.connect(_show_home)
+
+
+## The houses saved from free building; one opens straight away.
+func _show_load() -> void:
+	_clear("Load game", "Pick a saved house.")
+	var files := saves.house_files() if saves != null else PackedStringArray()
+	if files.is_empty():
+		var none := Label.new()
+		none.text = "No saved houses yet."
+		none.theme_type_variation = &"Body"
+		none.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_column.add_child(none)
+	# A long list scrolls, so Back is always in reach.
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size.y = mini(files.size(), 7) * 54
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override(&"separation", 8)
+	scroll.add_child(list)
+	if not files.is_empty():
+		_column.add_child(scroll)
+	for path in files:
+		_button(saves.title_of(path), false, list).pressed.connect(func() -> void:
+				save_game.forget_walk()
+				close()
+				saves.open(path))
+	_button("Back").pressed.connect(_show_home)
 
 
 ## Time played, jobs done and the level reached.
@@ -261,8 +329,12 @@ func _show_portfolio() -> void:
 # The start screen's first page sits on the right with no box; every other page is a centred card.
 func _set_layout(start: bool) -> void:
 	_start_mode = start
+	# Every page of the start screen sits over the town view, not just the first.
+	_over_town = not _started and not is_paused()
+	if rig != null:
+		rig.vista(_over_town)
 	_fade_right.visible = start
-	_cover_interface.call_deferred(start)
+	_cover_interface.call_deferred(_over_town)
 	(get_child(0) as ColorRect).visible = not start
 	_left.size_flags_stretch_ratio = 3.2 if start else 1.0
 	_right.size_flags_stretch_ratio = 1.0 if start else 1.0
@@ -276,12 +348,15 @@ func _set_layout(start: bool) -> void:
 func _cover_interface(on: bool) -> void:
 	if on:
 		for child in get_parent().get_children():
-			if child != self and child is CanvasItem and (child as CanvasItem).visible:
+			if child != self and child != settings and child is CanvasItem \
+					and (child as CanvasItem).visible \
+					and not (child is Control and UiFade.is_closing(child)):
 				(child as CanvasItem).hide()
 				_start_hidden.append(child)
 	elif not on:
 		for item in _start_hidden:
-			if is_instance_valid(item):
+			# One that the game put away itself in the meantime stays away.
+			if is_instance_valid(item) and not (item is Control and UiFade.is_closing(item)):
 				item.show()
 		_start_hidden.clear()
 

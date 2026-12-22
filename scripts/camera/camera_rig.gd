@@ -55,6 +55,12 @@ var _pitch: float
 var _yaw: float
 var _target_yaw: float
 var _focus_target: Node3D
+# The start screen's wide, low view over the town. The view from before is kept in
+# _vista_saved and comes back when it ends, and that is what the save file gets meanwhile.
+const VISTA_LIFT := 9.0
+var _vista := false
+var _vista_saved := {}
+var _vista_fov := 20.0
 # Where the pivot is gliding to.
 var _target_position: Vector3
 
@@ -109,6 +115,8 @@ func _zoom_locked() -> bool:
 
 ## Where the view is and how it is turned and zoomed, for the save file.
 func state() -> Dictionary:
+	if _vista:
+		return _vista_saved
 	return {"x": _target_position.x, "z": _target_position.z, "size": _target_size,
 			"yaw": _target_yaw, "pitch": _pitch}
 
@@ -116,6 +124,9 @@ func state() -> Dictionary:
 ## Puts a saved view back at once, without gliding there.
 func restore(saved: Dictionary) -> void:
 	if not saved.has_all(["x", "z", "size", "yaw", "pitch"]):
+		return
+	if _vista:
+		_vista_saved = saved
 		return
 	_target_position = Vector3(saved.x, position.y, saved.z)
 	position = _target_position
@@ -131,6 +142,38 @@ func restore(saved: Dictionary) -> void:
 ## The object F moves to. The selection system (ticket 308) sets this; null clears it.
 func set_focus_target(target: Node3D) -> void:
 	_focus_target = target
+
+
+## A low, wide look over the town with the sky above it, for the start screen. Off puts the
+## ordinary building view back.
+func vista(on: bool) -> void:
+	if on == _vista:
+		return
+	if on:
+		_vista_saved = state()
+		_vista = true
+		_vista_fov = 52.0
+		_camera.fov = _vista_fov
+		_pitch = 13.0
+		_target_size = 70.0
+		_size = _target_size
+		_target_position = Vector3(0.0, position.y + VISTA_LIFT, 0.0)
+		position = _target_position
+		_place_camera()
+	else:
+		_vista = false
+		_camera.fov = fov_degrees
+		position.y -= VISTA_LIFT
+		_target_position.y = position.y
+		var back := _vista_saved
+		_vista_saved = {}
+		if back.is_empty():
+			_pitch = clampf(start_pitch_degrees, min_pitch_degrees, max_pitch_degrees)
+			_target_size = clampf(start_size, min_size, max_size)
+			_size = _target_size
+			_place_camera()
+		else:
+			restore(back)
 
 
 ## Turns on and on, as the start screen does behind the menu.
@@ -184,6 +227,8 @@ func _zoom(factor: float) -> void:
 
 ## Dragging pans. With Ctrl, moving up or down tilts instead. Shift does nothing.
 func _drag(motion: InputEventMouseMotion) -> void:
+	if _vista:
+		return
 	if motion.shift_pressed or not Input.is_action_pressed(&"camera_pan_drag"):
 		return
 	if motion.ctrl_pressed:
@@ -198,6 +243,13 @@ func _tilt(degrees: float) -> void:
 
 ## Puts the camera on its arm for the current tilt and zoom.
 func _place_camera() -> void:
+	if _vista:
+		_camera.rotation_degrees = Vector3(-_pitch, 0.0, 0.0)
+		_camera.position = _camera.basis.z * (_size / (2.0 * tan(deg_to_rad(_vista_fov) / 2.0)))
+		_camera.near = 0.5
+		_camera.far = 3000.0
+		view_depth_changed.emit(_camera.far)
+		return
 	var distance := _size / (2.0 * tan(deg_to_rad(fov_degrees) / 2.0))
 	_camera.rotation_degrees = Vector3(-_pitch, 0.0, 0.0)
 	_camera.position = _camera.basis.z * distance
@@ -215,6 +267,8 @@ func _pan(from: Vector2, to: Vector2) -> void:
 
 ## WASD and arrows, relative to the way the camera faces.
 func _pan_with_keys(delta: float) -> void:
+	if _vista:
+		return
 	# Ctrl+S and Ctrl+D are shortcuts, not panning.
 	# Not while typing in the search box.
 	if Input.is_key_pressed(KEY_CTRL) or get_viewport().gui_get_focus_owner() is LineEdit:

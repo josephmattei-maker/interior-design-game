@@ -303,7 +303,7 @@ theme = ExtResource("44_theme")
 script = ExtResource("52_cp")
 client = NodePath("../../ClientMode")
 
-[node name="MainMenu" type="Control" parent="UI" unique_id=103986158 node_paths=PackedStringArray("client", "settings", "save_game", "rig")]
+[node name="MainMenu" type="Control" parent="UI" unique_id=103986158 node_paths=PackedStringArray("client", "settings", "save_game", "rig", "saves")]
 layout_mode = 3
 anchors_preset = 0
 theme = ExtResource("44_theme")
@@ -312,6 +312,7 @@ client = NodePath("../../ClientMode")
 save_game = NodePath("../../SaveGame")
 settings = NodePath("../SettingsPanel")
 rig = NodePath("../../CameraRig")
+saves = NodePath("../SavesPanel")
 
 [node name="SettingsPanel" type="PanelContainer" parent="UI" unique_id=1994944999 node_paths=PackedStringArray("applier", "client", "rig")]
 anchors_preset = 8
