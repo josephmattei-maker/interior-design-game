@@ -38,8 +38,9 @@ def greenhouse(g):
                           (base_f - 0.10, base_z)], 0.05, 0.015)
         for f in g["b_pillars"]:
             pane("car_yellow", [(f, base_z), (f - 0.05, ROOF), (f - 0.14, ROOF), (f - 0.11, base_z)], 0.045, 0.01)
-        pane("car_yellow", [(g["c_start"], base_z), (back_f + 0.32, ROOF), (back_f, ROOF), (tail_f, tail_z),
-                          (tail_f, base_z)], 0.05)
+        if g["c_start"] is not None:
+            pane("car_yellow", [(g["c_start"], base_z), (back_f + 0.32, ROOF), (back_f, ROOF), (tail_f, tail_z),
+                              (tail_f, base_z)], 0.05)
         pane("car_yellow", [(top_f, ROOF), (back_f, ROOF), (back_f, ROOF - 0.075), (top_f - 0.02, ROOF - 0.07)],
              0.048, 0.012)
         pane("car_yellow", [(base_f, base_z + 0.035), (tail_f - 0.2, base_z + 0.04), (tail_f - 0.2, base_z - 0.02),
@@ -123,8 +124,37 @@ def sedan_face(g):
             tube("car_yellow", lip, 0.014, 8)
 
 
+def inside_front(g):
+    """Cabin with front seats only, for a pickup: the same seats and dash as the shared interior."""
+    box("car_dark", 0, -0.42, 0.80, 1.34, 0.22, 0.13, 0.04)
+    for s in (-1, 1):
+        box("car_seat", s * 0.34, 0.22, 0.34, 0.46, 0.46, 0.14, 0.05)
+        box("car_seat", s * 0.34, 0.47, 0.43, 0.44, 0.13, 0.48, 0.05, turn=(-0.17, 0, 0))
+        box("car_seat", s * 0.34, 0.53, 0.88, 0.22, 0.09, 0.13, 0.035)
+    tube("car_trim", [mc.HUB, v(0.34, 0.34, 0.86)], 0.022, 8)
+    box("car_trim", 0.0, 0.05, 1.235, 0.16, 0.03, 0.05, 0.01)
+
+
+def bed(g):
+    """An open load bed behind the cab: dark floor, side walls, headboard and tailgate."""
+    b = g["bed"]
+    f0, f1, wall, deck = b["f0"], b["f1"], b["wall"], b["deck"]
+    mid, length = (f0 + f1) / 2, abs(f0 - f1)
+    box("car_dark", 0, -mid, deck - 0.02, 1.64, length, 0.04, 0.01)
+    for s in (-1, 1):
+        box("car_yellow", s * 0.87, -mid, deck - 0.02, 0.07, length, wall + 0.02, 0.02)
+    box("car_yellow", 0, -f0, deck - 0.02, 1.8, 0.07, wall + 0.02, 0.02)
+    box("car_yellow", 0, -f1, deck - 0.02, 1.8, 0.07, wall + 0.02, 0.02)
+    box("car_trim", 0, -(f1 - 0.045), deck + wall - 0.06, 0.3, 0.02, 0.05, 0.01)
+    # A spare wheel lying in the bed, as on the reference.
+    cyl("car_tyre", 0.25, -(f0 - 0.55), deck, 0.32, 0.24, sides=32)
+    cyl("car_wheel", 0.25, -(f0 - 0.55), deck + 0.245, 0.2, 0.02, sides=32)
+
+
 def extras(g):
-    """Things only some cars have: a roof rack."""
+    """Things only some cars have: a roof rack, a load bed."""
+    if g.get("bed"):
+        bed(g)
     if g.get("rack"):
         for s in (-1, 1):
             x = s * (g["top_hw"] - 0.17)
@@ -189,13 +219,26 @@ VAN = dict(
                 [(-1.0, 1.03), (-1.0, 0.32)]],
     handles=[0.25, -0.75],
 )
-SPECS = {"sedan": SEDAN, "wagon": WAGON, "van": VAN}
+PICKUP = dict(
+    SEDAN, name="pickup", colour="9a6a3c", wheel=0.34, front=1.46, rear=-1.44, track=0.79, arch=0.395,
+    stations=[(2.46, 0.80, 0.32, 0.72), (2.42, 0.86, 0.28, 0.80), (2.28, 0.89, 0.28, 0.87), (1.6, 0.90, 0.28, 0.93),
+              (0.9, 0.90, 0.28, 0.97), (0.0, 0.90, 0.28, 1.0), (-1.0, 0.90, 0.28, 1.0), (-2.0, 0.90, 0.28, 1.0),
+              (-2.36, 0.88, 0.30, 0.99), (-2.46, 0.84, 0.36, 0.95)],
+    base_z=0.98, base_f=0.80, base_hw=0.84, top_f=0.20, top_hw=0.68, back_f=-0.62, tail_f=-0.75, tail_z=1.02,
+    c_start=None, b_pillars=[-0.72],
+    windows=[[(0.70, 1.02), (0.12, ROOF - 0.075), (-0.50, ROOF - 0.075), (-0.52, 1.02)]],
+    nose=2.46, tail=-2.46, hw=0.9, belt=0.98, mirror_f=0.86, rack=False,
+    bed=dict(f0=-0.82, f1=-2.40, wall=0.26, deck=1.0),
+    door_lines=[[(0.76, 0.97), (0.80, 0.66), (0.74, 0.34)], [(-0.56, 0.98), (-0.58, 0.34)], [(0.74, 0.34), (-0.58, 0.34)]],
+    handles=[0.25],
+)
+SPECS = {"sedan": SEDAN, "wagon": WAGON, "van": VAN, "pickup": PICKUP}
 
 
 def build(g):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     setup(g)
-    made = [part("body", (0, 0, 0), lambda: (mc.shell(), greenhouse(g), mc.inside(), sedan_face(g), extras(g))),
+    made = [part("body", (0, 0, 0), lambda: (mc.shell(), greenhouse(g), inside_front(g) if g.get("bed") else mc.inside(), sedan_face(g), extras(g))),
             part("helm", mc.HUB, mc.steering_wheel)]
     for name, fa, s in (("wheel_fl", mc.FRONT_AXLE, 1), ("wheel_fr", mc.FRONT_AXLE, -1),
                         ("wheel_rl", mc.REAR_AXLE, 1), ("wheel_rr", mc.REAR_AXLE, -1)):

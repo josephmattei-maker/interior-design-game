@@ -137,3 +137,6 @@ Reference: the white wagon in `cars_70s_lineup.jpg` and the white-roofed estate 
 
 ## Mid tier 3: the 70s van (2026-12-22)
 Reference: the orange van in the group photo and the blue van in `cars_70s_lineup.jpg` (local only). `VAN` spec in `make_midtier.py`: 4.32 m long, 1.72 m wide, 1.72 m tall, wheelbase 2.53 m, cab-forward with a short flat nose, windscreen set far forward, four side windows and a vertical rear window, roof rails. Colour ochre orange (#d39a3e; the reference van reads #f3e7d5 in strong light, but its shaded body is this ochre). 18 m/s (65 km/h), 70% on grass with firm grip, $32,000, $90 to call. `VanCar extends SedanCar`. Tested like the sedan. Not done: sliding door, showroom model, engine sound.
+
+## Mid tier 4: the 70s pickup (2026-12-22)
+Reference: the brown pickup in `cars_70s_van_suv_pickup_coupes.jpg` (local only). `PICKUP` spec in `make_midtier.py`: 4.92 m long, 1.80 m wide, 1.38 m tall, bigger 0.68 m wheels, two-seat cab (front seats only), open load bed with side walls, headboard, tailgate and a spare wheel lying in it. Colour brown (#9a6a3c; reference samples #b6a08b in the light). 19 m/s (68 km/h), 80% on grass, $40,000, $100 to call. `PickupCar extends SedanCar`. Tested like the sedan. Not done: the bed is empty (no load), showroom model, engine sound.
