@@ -4,21 +4,21 @@ class_name Garage
 extends Resource
 
 ## Vehicle ids, in the order the shops list them.
-const VEHICLES: Array[StringName] = [&"bicycle", &"skateboard", &"dirtbike", &"sportbike", &"hatchback", &"muscle", &"sedan", &"wagon", &"van", &"pickup"]
+const VEHICLES: Array[StringName] = [&"bicycle", &"skateboard", &"dirtbike", &"sportbike", &"hatchback", &"muscle", &"sedan", &"wagon", &"van", &"pickup", &"suv"]
 const PARTS: Array[StringName] = [&"engine", &"brakes"]
 
 @export var names: Dictionary[StringName, String] = {&"bicycle": "Mountain bike",
-		&"skateboard": "Skateboard", &"dirtbike": "Dirt bike", &"sportbike": "Motorbike", &"muscle": "Muscle coupe", &"sedan": "70s sedan", &"wagon": "70s wagon", &"van": "70s van", &"pickup": "70s pickup", &"hatchback": "70s hatchback"}
+		&"skateboard": "Skateboard", &"dirtbike": "Dirt bike", &"sportbike": "Motorbike", &"muscle": "Muscle coupe", &"sedan": "70s sedan", &"wagon": "70s wagon", &"van": "70s van", &"pickup": "70s pickup", &"suv": "70s SUV", &"hatchback": "70s hatchback"}
 ## 0 means it is yours from the start.
 @export var prices: Dictionary[StringName, int] = {&"bicycle": 0, &"skateboard": 400,
-		&"dirtbike": 1500, &"sportbike": 3000, &"muscle": 12000, &"sedan": 20000, &"wagon": 26000, &"van": 32000, &"pickup": 40000, &"hatchback": 5000}
+		&"dirtbike": 1500, &"sportbike": 3000, &"muscle": 12000, &"sedan": 20000, &"wagon": 26000, &"van": 32000, &"pickup": 40000, &"suv": 55000, &"hatchback": 5000}
 @export var factory_paint: Dictionary[StringName, Color] = {&"bicycle": Color(0.77, 0.04, 0.03),
 		&"skateboard": Color(0.83, 0.3, 0.19), &"dirtbike": Color(0.12, 0.37, 0.75),
 		&"sportbike": Color(0.82, 0.19, 0.06),
-		&"muscle": Color(0.48, 0.30, 0.13), &"sedan": Color(0.36, 0.29, 0.28), &"wagon": Color(0.85, 0.83, 0.78), &"van": Color(0.83, 0.6, 0.24), &"pickup": Color(0.6, 0.42, 0.24), &"hatchback": Color(0.925, 0.816, 0.443)}
+		&"muscle": Color(0.48, 0.30, 0.13), &"sedan": Color(0.36, 0.29, 0.28), &"wagon": Color(0.85, 0.83, 0.78), &"van": Color(0.83, 0.6, 0.24), &"pickup": Color(0.6, 0.42, 0.24), &"suv": Color(0.54, 0.60, 0.53), &"hatchback": Color(0.925, 0.816, 0.443)}
 @export var paint_price := 150
 ## What it costs to have a vehicle brought to you from the phone.
-@export var call_fees: Dictionary[StringName, int] = {&"bicycle": 10, &"dirtbike": 25, &"sportbike": 35, &"muscle": 60, &"sedan": 70, &"wagon": 80, &"van": 90, &"pickup": 100, &"hatchback": 40}
+@export var call_fees: Dictionary[StringName, int] = {&"bicycle": 10, &"dirtbike": 25, &"sportbike": 35, &"muscle": 60, &"sedan": 70, &"wagon": 80, &"van": 90, &"pickup": 100, &"suv": 120, &"hatchback": 40}
 ## Tuning costs this much of the price list for a cheap vehicle; the hatchback pays it all.
 @export var tune_scale: Dictionary[StringName, float] = {&"bicycle": 0.1, &"skateboard": 0.1, &"dirtbike": 0.3,
 		&"sportbike": 0.5}

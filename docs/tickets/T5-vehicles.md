@@ -140,3 +140,6 @@ Reference: the orange van in the group photo and the blue van in `cars_70s_lineu
 
 ## Mid tier 4: the 70s pickup (2026-12-22)
 Reference: the brown pickup in `cars_70s_van_suv_pickup_coupes.jpg` (local only). `PICKUP` spec in `make_midtier.py`: 4.92 m long, 1.80 m wide, 1.38 m tall, bigger 0.68 m wheels, two-seat cab (front seats only), open load bed with side walls, headboard, tailgate and a spare wheel lying in it. Colour brown (#9a6a3c; reference samples #b6a08b in the light). 19 m/s (68 km/h), 80% on grass, $40,000, $100 to call. `PickupCar extends SedanCar`. Tested like the sedan. Not done: the bed is empty (no load), showroom model, engine sound.
+
+## Mid tier 5: the 70s SUV (2026-12-22)
+Reference: the green-grey SUV with the white roof in `cars_70s_van_suv_pickup_coupes.jpg` (local only). `SUV` spec in `make_midtier.py`: 4.10 m long, 1.72 m wide, 1.62 m tall, big 0.74 m wheels, ride height raised, wheel arch flares, roof rack, three side windows. Colour sage green-grey (#8a9a86; reference sampled #cdd4cb in the light). The white roof of the reference is not modelled (the game paints the body one colour). 20 m/s (72 km/h), 92% on grass, $55,000, $120 to call. `SuvCar extends SedanCar`. Tested like the sedan.
