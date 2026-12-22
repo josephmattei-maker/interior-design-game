@@ -102,7 +102,8 @@ var _footsteps := Footsteps.new()
 var _board := Skateboard.new()
 var _bike := Bicycle.new()
 var _car := Car.new()
-var _vehicles: Array[Vehicle] = [_bike, _car]
+var _dirt := DirtBike.new()
+var _vehicles: Array[Vehicle] = [_bike, _dirt, _car]
 # The one you are on or in, or were last.
 var _ride: Vehicle = _bike
 var _garage: Garage = preload("res://data/garage.tres")
@@ -890,9 +891,9 @@ func _mount(vehicle: Vehicle) -> void:
 	_glance = Vector2(0.0, -0.2)
 	_solids_moved()
 	_help.text = ("W go   ·   S brake, back   ·   A D steer   ·   Shift sprint   ·   Space hand brake   ·   " \
-			if vehicle == _bike else "W go   ·   S brake, reverse   ·   A D steer   ·   Space hand brake   ·   ") \
+			if vehicle == _bike or vehicle == _dirt else "W go   ·   S brake, reverse   ·   A D steer   ·   Space hand brake   ·   ") \
 			+ "V view   ·   R back to road   ·   %s %s   ·   Esc: menu" \
-			% [_key_of(&"interact"), "get off" if vehicle == _bike else "get out"]
+			% [_key_of(&"interact"), "get off" if vehicle == _bike or vehicle == _dirt else "get out"]
 	_position = vehicle.at
 	_ride_camera()
 	get_tree().call_group(&"ui_sounds", &"put_down")

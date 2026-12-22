@@ -13,6 +13,8 @@ const GRIP_ALONG := 0.08
 const GRIP_OUT := 0.025
 
 var skeleton: Skeleton3D
+## Where the hips sit on a bike; a taller or longer seat moves it.
+var seat_at := SEAT
 ## Wrist to bar, left over after the last pose: how far each hand is off its grip, in meters.
 var hand_miss := Vector2.ZERO
 ## The same for the ankles and their pedals.
@@ -40,7 +42,7 @@ func show_whole(whole: bool) -> void:
 ## grips and pedals are [left, right] points on the bicycle's axes; bar is the way the
 ## handlebar runs, toward the left.
 func pose(grips: Array[Vector3], bar: Vector3, pedals: Array[Vector3]) -> void:
-	_bend("hips", 0.4, SEAT if _whole else SEAT + FIRST_PERSON_SHIFT)
+	_bend("hips", 0.4, seat_at if _whole else seat_at + FIRST_PERSON_SHIFT)
 	_bend("spine", 0.65)
 	_bend("chest", 0.85)
 	_bend("upper_chest", 0.9)

@@ -14,6 +14,7 @@ const NAMES: Dictionary[StringName, String] = {FURNITURE: "Furniture", DEALER: "
 const ORDER: Array[StringName] = [DEALER, FURNITURE, PAINT, TUNING]
 const BICYCLE := preload("res://assets/models/vehicles/bicycle.glb")
 const HATCHBACK := preload("res://assets/models/vehicles/hatchback.glb")
+const DIRTBIKE := preload("res://assets/models/vehicles/dirtbike.glb")
 ## How near a counter or the garage post you must be.
 const REACH := 1.9
 const HEIGHT := 3.4
@@ -99,8 +100,12 @@ func _stock(id: StringName, area: Rect2) -> void:
 					[&"bookshelf", left, far], [&"bed_single", right, far]]:
 				_item(entry[0], Vector2(entry[1], entry[2]))
 		DEALER:
-			for spot: Vector2 in [Vector2(right, near + 0.6), Vector2(right, far + 0.6)]:
-				_bicycle(spot)
+			_bicycle(Vector2(right, near + 0.6))
+			var dirt := DIRTBIKE.instantiate() as Node3D
+			dirt.position = Vector3(right, 0.04, far + 0.6)
+			dirt.rotation.y = PI / 2.0
+			add_child(dirt)
+			_solid(Vector2(right, far + 0.6), Vector2(2.1, 0.7))
 			var car := HATCHBACK.instantiate() as Node3D
 			car.position = Vector3(left + 0.1, 0.04, near + 1.3)
 			car.rotation.y = PI

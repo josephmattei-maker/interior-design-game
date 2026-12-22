@@ -91,3 +91,14 @@ Review: no High or Medium. Low, not done: the rider hitbox capsule is still plac
 - Brake lamps: the tail lamps and a small red glow go bright whenever the brake or hand brake is held, day or night (`Vehicle.braking_lamps`).
 - Tested in game: day (no beams, brakes light), night (beams on, tail dim, brake bright), dismounted (all off); night screenshots from the seat and from outside.
 - Engine sound is NOT done. Joseph's rule is that audio is made as new versions of the example clips he sends, and there is no engine clip among them. Waiting for one.
+
+## Dirt bike (2026-12-22, ladder step 1)
+Reference: `docs/refs/vehicles/dirtbike.jpg` (local only). Shape and proportion only; no badges.
+- Size: 2.1 m long, wheelbase 1.50 m, front wheel 0.67 m (21"), rear 0.63 m, seat 0.93 m, bars 1.12 m high and 0.81 m wide, steering axis leaning back about 27 degrees.
+- Colours sampled from the reference: plastics #a10707 to #af0909 (game uses #b00a0a), tyre #1b1c1e, rims and forks silver and dark grey, seat dark grey. Factory paint is red like the reference; the paint button recolours the plastics.
+- Parts (nodes): `frame` (twin spar, cradle, engine, chain, exhaust, shock, plastics, seat, pegs), `fork` (legs, clamps, front guard, number plate, stem, crossbar bars, grips, levers; turns with the bars), `wheel_front` (turns with the fork), `wheel_rear`. 29k faces, no LOD.
+- Handling: 11 m/s (40 km/h) on tarmac, 92% of that on grass with strong grip, quick steering, leans into turns. Rider holds the grips and stands feet on the pegs (Rider IK, same as the bicycle).
+- Price $1,500, brought to you for $25, tuning at 30% of the car's tuning prices ($1,200 / $900 and up).
+- [x] Model, game class (`DirtBike`), dealer showroom, garage and tuning rows, save and reload, phone call-a-vehicle.
+- [x] Tested: buy, get on, ride, turn, brake, get off, save, reload, tuning panel.
+- [ ] Not done: engine sound (no clip yet). Side-by-side: seat and rear plastics are simpler than the reference; no radiator mesh detail.
