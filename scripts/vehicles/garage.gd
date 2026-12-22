@@ -11,7 +11,7 @@ const PARTS: Array[StringName] = [&"engine", &"brakes"]
 		&"skateboard": "Skateboard", &"hatchback": "70s hatchback"}
 ## 0 means it is yours from the start.
 @export var prices: Dictionary[StringName, int] = {&"bicycle": 0, &"skateboard": 400,
-		&"hatchback": 30000}
+		&"hatchback": 5000}
 @export var factory_paint: Dictionary[StringName, Color] = {&"bicycle": Color(0.77, 0.04, 0.03),
 		&"skateboard": Color(0.83, 0.3, 0.19), &"hatchback": Color(0.925, 0.816, 0.443)}
 @export var paint_price := 150
