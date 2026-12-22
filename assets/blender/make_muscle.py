@@ -24,8 +24,8 @@ mc.FRONT_AXLE = 1.38
 mc.REAR_AXLE = -1.34
 mc.TRACK = 0.775
 mc.ARCH = 0.39
-mc.STATIONS = [(2.36, 0.80, 0.27, 0.70), (2.32, 0.86, 0.23, 0.78), (2.18, 0.91, 0.23, 0.84),
-               (1.55, 0.935, 0.25, 0.90), (0.85, 0.94, 0.25, 0.985), (0.0, 0.94, 0.25, 1.00),
+mc.STATIONS = [(2.36, 0.77, 0.28, 0.63), (2.32, 0.83, 0.24, 0.69), (2.18, 0.89, 0.24, 0.75),
+               (1.55, 0.925, 0.25, 0.83), (0.85, 0.94, 0.25, 0.975), (0.0, 0.94, 0.25, 1.00),
                (-1.0, 0.94, 0.25, 1.01), (-1.9, 0.93, 0.27, 1.03), (-2.25, 0.90, 0.31, 1.01),
                (-2.36, 0.85, 0.37, 0.95)]
 # The paint keeps the hatchback's name inside the shared tools; it is renamed when exported.
@@ -84,20 +84,46 @@ def greenhouse():
                         (-2.28, 0.84, tail_z - 0.01), (-2.28, -0.84, tail_z - 0.01)], 0.04, 0.012)
 
 
+def fender(side, cuts):
+    """A bulge over a wheel: cuts of (f, half width, half height, middle height), at x = side."""
+    verts, faces = [], []
+    n = 14
+    for f, wide, high, up in cuts:
+        for i in range(n):
+            a = math.tau * i / n
+            verts.append((side + math.cos(a) * wide, -f, up + math.sin(a) * high))
+    for i in range(len(cuts) - 1):
+        for j in range(n):
+            a, b = i * n + j, i * n + (j + 1) % n
+            faces.append((a, a + n, b + n, b))
+    faces.append(tuple(range(n)))
+    faces.append(tuple(reversed(range(len(verts) - n, len(verts)))))
+    return kit.mesh_part("car_yellow", verts, faces)
+
+
+def haunches():
+    for s in (-1, 1):
+        x = s * 0.80
+        fender(x, [(2.27, 0.11, 0.07, 0.715), (2.08, 0.15, 0.085, 0.765), (1.65, 0.16, 0.085, 0.835),
+                   (1.25, 0.16, 0.08, 0.885), (0.85, 0.14, 0.07, 0.925), (0.55, 0.10, 0.05, 0.945)])
+        fender(x, [(-0.7, 0.10, 0.05, 0.985), (-1.0, 0.15, 0.075, 0.99), (-1.35, 0.16, 0.085, 1.00),
+                   (-1.85, 0.15, 0.08, 1.00), (-2.28, 0.11, 0.06, 0.975)])
+
+
 def face():
     # A low chin grille and a dark upper bar, smoked lamps in the corners.
     box("car_dark", 0, -2.345, 0.40, 1.16, 0.04, 0.17, 0.012)
     for i in range(4):
         box("car_trim", 0, -2.368, 0.43 + i * 0.035, 1.12, 0.012, 0.012, 0.004)
-    box("car_dark", 0, -2.33, 0.60, 0.60, 0.04, 0.12, 0.012)
+    box("car_dark", 0, -2.33, 0.52, 0.50, 0.04, 0.10, 0.012)
     for s in (-1, 1):
-        box("car_dark", s * 0.70, -2.30, 0.54, 0.34, 0.05, 0.19, 0.05)
-        lamp_disc("car_chrome", 2.322, s * 0.70, 0.60, 0.085, 0.03)
-        lamp_disc("car_headlamp", 2.333, s * 0.70, 0.60, 0.068, 0.03)
-        box("car_amber", s * 0.70, -2.335, 0.43, 0.2, 0.03, 0.05, 0.015)
+        box("car_dark", s * 0.68, -2.29, 0.50, 0.34, 0.05, 0.17, 0.05)
+        lamp_disc("car_chrome", 2.31, s * 0.68, 0.565, 0.085, 0.03)
+        lamp_disc("car_headlamp", 2.321, s * 0.68, 0.565, 0.068, 0.03)
+        box("car_amber", s * 0.68, -2.325, 0.40, 0.2, 0.03, 0.05, 0.015)
     # Hood scoop: a raised bar with a dark mouth.
-    box("car_yellow", 0.30, -1.50, 0.895, 0.48, 0.60, 0.05, 0.03)
-    box("car_dark", 0.30, -1.80, 0.9, 0.40, 0.02, 0.035, 0.008)
+    box("car_yellow", 0.0, -1.50, 0.835, 0.52, 0.64, 0.06, 0.03)
+    box("car_dark", 0.0, -1.83, 0.85, 0.44, 0.02, 0.04, 0.008)
 
 
 def trimmings():
@@ -160,7 +186,7 @@ def wheel():
 
 def muscle():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    made = [part("body", (0, 0, 0), lambda: (mc.shell(), greenhouse(), mc.inside(), face(), trimmings())),
+    made = [part("body", (0, 0, 0), lambda: (mc.shell(), greenhouse(), mc.inside(), face(), trimmings(), haunches())),
             part("helm", mc.HUB, mc.steering_wheel)]
     for name, f, s in (("wheel_fl", mc.FRONT_AXLE, 1), ("wheel_fr", mc.FRONT_AXLE, -1),
                        ("wheel_rl", mc.REAR_AXLE, 1), ("wheel_rr", mc.REAR_AXLE, -1)):

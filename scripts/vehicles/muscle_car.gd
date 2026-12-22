@@ -10,7 +10,7 @@ func _init() -> void:
 	label = "muscle coupe"
 	_scene = preload("res://assets/models/vehicles/muscle.glb")
 	_paint_material = "car_brown"
-	_head_at = Vector3(0.70, 0.60, 2.33)
+	_head_at = Vector3(0.68, 0.565, 2.31)
 	_tail_at = Vector3(0.58, 0.80, -2.33)
 	wheel_radius = 0.335
 	half_base = 1.36
