@@ -24,6 +24,9 @@ paint("car_glass", linear("39434a"), 0.04, "", metal=0.4, alpha=0.55)
 paint("car_chrome", linear("b9bcc0"), 0.12, "", metal=1.0)
 paint("car_lens", linear("9aa0a4"), 0.04, "", metal=0.9)
 paint("car_red", linear("b4120c"), 0.25, "")
+# The lamps are their own materials so the game can light only them.
+paint("car_headlamp", linear("9aa0a4"), 0.04, "", metal=0.9)
+paint("car_taillamp", linear("b4120c"), 0.25, "")
 paint("car_amber", linear("e07a10"), 0.25, "")
 paint("car_seat", linear("3a3432"), 0.85, "")
 paint("car_tyre", linear("151517"), 0.9, "")
@@ -251,7 +254,7 @@ def face():
     for s in (-1, 1):
         box("car_dark", s * 0.575, -1.855, 0.455, 0.24, 0.05, 0.215, 0.04)
         lamp_disc("car_chrome", 1.882, s * 0.575, 0.562, 0.092, 0.03)
-        lamp_disc("car_lens", 1.893, s * 0.575, 0.562, 0.074, 0.03)
+        lamp_disc("car_headlamp", 1.893, s * 0.575, 0.562, 0.074, 0.03)
         lamp_disc("car_red", 1.872, s * 0.52, 0.28, 0.05, 0.07)
 
 
@@ -310,7 +313,7 @@ def trimmings():
         box("car_trim", s * 0.855, -0.98, 0.875, 0.16, 0.095, 0.11, 0.04)
         box("car_lens", s * 0.855, -0.93, 0.89, 0.125, 0.006, 0.078, 0.002)
         # Tail lamps.
-        box("car_red", s * 0.56, 1.855, 0.62, 0.24, 0.03, 0.14, 0.02)
+        box("car_taillamp", s * 0.56, 1.855, 0.62, 0.24, 0.03, 0.14, 0.02)
         box("car_amber", s * 0.40, 1.858, 0.62, 0.07, 0.026, 0.14, 0.012)
         # Wipers.
         tube("car_dark", [v(0.67, s * 0.05, 0.935), v(0.53, s * 0.45, 1.035)], 0.007, 5)

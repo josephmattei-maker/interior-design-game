@@ -12,3 +12,6 @@ uploader name, so their source and licence are not recorded here.
 
 ## Character base mesh
 `assets/characters/eliber.blend` and `assets/models/people/person.glb` are built on a low-poly base mesh that the file names as "BASE mesh by Liina". Its licence has not been confirmed. Joseph asked for it to be published with that open (2026-12-20). Replace it or add the licence here once known.
+
+## Fonts
+`assets/fonts/Montserrat.ttf` (Montserrat, variable weight) is the game's UI font. Copyright 2024 The Montserrat Project Authors, SIL Open Font License 1.1; the licence text is in `assets/fonts/OFL-Montserrat.txt`. Source: the Google Fonts repository (`ofl/montserrat`).

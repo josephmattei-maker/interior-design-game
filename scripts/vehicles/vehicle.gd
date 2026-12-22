@@ -44,6 +44,10 @@ var at := Vector2.ZERO
 var yaw := 0.0
 ## Positive is forward.
 var speed := 0.0
+## True while the brake pedal or hand brake is held, for brake lamps.
+var braking_lamps := false
+## True after dusk and before dawn, when the lamps are wanted. The walk sets it.
+var dark := false
 ## How much tuning adds: to speed and pull, and to braking. 1 is as sold.
 var engine := 1.0
 var braking := 1.0
@@ -137,6 +141,7 @@ func _moved(_delta: float, _turn: float, _rate: float) -> void:
 
 func _change_speed(delta: float, throttle: float, sprint: bool, hand_brake: bool,
 		on_grass: bool) -> void:
+	braking_lamps = hand_brake or (throttle < 0.0 and speed > 0.2)
 	var share := grass_speed if on_grass else 1.0
 	var top := (sprint_speed if sprint else top_speed) * share * engine
 	var hold := (0.8 if on_grass else 1.0)

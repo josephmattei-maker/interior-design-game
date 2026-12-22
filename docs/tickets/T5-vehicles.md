@@ -85,3 +85,9 @@ a motorbike or a bicycle, and the 25 briefs say "A garage for a bike".
 ## Hands on the wheel (2026-12-22)
 Joseph asked for hands on the steering wheel. The wheel is its own node ("helm"; Godot turns names ending in wheel into suspension). It turns three times the front wheels, up to 109 degrees. A driver sits in the left seat (`Rider.seat`), arms and legs by inverse kinematics; hands follow the wheel round for 0.7 rad then slide, so they stay near nine and three. Seats were lowered 0.21 m so a head fits under the roof. Hand and foot misses under 0.05 m at full lock; bicycle rider unchanged (0.000001).
 Review: no High or Medium. Low, not done: the rider hitbox capsule is still placed for the bicycle (nothing uses it yet).
+
+## Hatchback lamps (2026-12-22)
+- Headlamps (two spot lights at the grille lamps, warm white) and tail lamps come on while someone drives the car at sunset and night (`DayCycle.index >= 1`); the lamp glass glows. Parked cars keep them off.
+- Brake lamps: the tail lamps and a small red glow go bright whenever the brake or hand brake is held, day or night (`Vehicle.braking_lamps`).
+- Tested in game: day (no beams, brakes light), night (beams on, tail dim, brake bright), dismounted (all off); night screenshots from the seat and from outside.
+- Engine sound is NOT done. Joseph's rule is that audio is made as new versions of the example clips he sends, and there is no engine clip among them. Waiting for one.

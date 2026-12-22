@@ -952,6 +952,9 @@ func _cycle(delta: float) -> void:
 
 
 func _ride_camera() -> void:
+	# Sunset and night, the looks after the first, are when the lamps come on.
+	var day := get_node_or_null(^"../DayCycle") as DayCycle
+	_ride.dark = day != null and day.index >= 1
 	_ride.set_driven(true, _behind)
 	_ride.pose(_ground)
 	# Kept up to date so that leaving, pausing or saving mid-ride looks the way the bike goes.

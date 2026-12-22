@@ -13,6 +13,11 @@ var _front: Array[Node3D] = []
 var _rear: Array[Node3D] = []
 var _glass: StandardMaterial3D
 var _glass_alpha := 1.0
+var _driven := false
+var _lens: StandardMaterial3D
+var _tail: StandardMaterial3D
+var _headlights: Array[SpotLight3D] = []
+var _tail_lights: Array[OmniLight3D] = []
 
 # The steering wheel's spin axis: along the car, tipped down at the front. The face looks back at
 # the driver. It turns this far for each radian of the front wheels.
@@ -21,6 +26,12 @@ const WHEEL_RATIO := 3.0
 const WHEEL_LOCK := 1.9
 # How far round the hands follow it.
 const HAND_TURN := 0.7
+# Lamps: the front lamps sit at the corners of the grille, the tail lamps at the back corners.
+const HEAD_AT := Vector3(0.575, 0.562, 1.9)
+const TAIL_AT := Vector3(0.56, 0.62, -1.88)
+const DIM_TAIL := 0.9
+const BRAKE_TAIL := 4.0
+const LAMP_BEAM := 7.0
 # Where the driver's hips are, and where the feet rest.
 const HIPS := Vector3(0.34, 0.50, -0.22)
 const FEET: Array[Vector3] = [Vector3(0.45, 0.34, 0.30), Vector3(0.23, 0.34, 0.30)]
@@ -71,10 +82,66 @@ func _ready() -> void:
 			_glass = material.duplicate() as StandardMaterial3D
 			_glass_alpha = _glass.albedo_color.a
 			body.set_surface_override_material(surface, _glass)
+		elif material != null and material.resource_name == "car_headlamp":
+			_lens = material.duplicate() as StandardMaterial3D
+			body.set_surface_override_material(surface, _lens)
+		elif material != null and material.resource_name == "car_taillamp":
+			_tail = material.duplicate() as StandardMaterial3D
+			body.set_surface_override_material(surface, _tail)
+	for material: StandardMaterial3D in [_lens, _tail]:
+		if material != null:
+			material.emission_enabled = true
+			material.emission_energy_multiplier = 0.0
+	if _lens != null:
+		_lens.emission = Color(1.0, 0.94, 0.78)
+	if _tail != null:
+		_tail.emission = Color(1.0, 0.1, 0.04)
+	_make_lamps()
 
 
 func is_solid() -> bool:
 	return true
+
+
+func _make_lamps() -> void:
+	for s in [1.0, -1.0]:
+		var beam := SpotLight3D.new()
+		beam.position = Vector3(HEAD_AT.x * s, HEAD_AT.y, HEAD_AT.z)
+		# A spot shines along its own -Z, so it is turned to face the front, tipped a little down.
+		beam.rotation = Vector3(deg_to_rad(-4.0), PI, 0.0)
+		beam.spot_range = 32.0
+		beam.spot_angle = 30.0
+		beam.spot_angle_attenuation = 0.7
+		beam.light_color = Color(1.0, 0.93, 0.78)
+		beam.light_energy = LAMP_BEAM
+		beam.shadow_enabled = true
+		beam.visible = false
+		_model.add_child(beam)
+		_headlights.append(beam)
+		var glow := OmniLight3D.new()
+		glow.position = Vector3(TAIL_AT.x * s, TAIL_AT.y, TAIL_AT.z - 0.1)
+		glow.omni_range = 3.2
+		glow.light_color = Color(1.0, 0.1, 0.05)
+		glow.light_energy = 0.0
+		glow.shadow_enabled = false
+		_model.add_child(glow)
+		_tail_lights.append(glow)
+
+
+# Headlamps after dusk and tail lamps with them, brighter under the brake. Only a car someone is
+# driving shows them.
+func _light_lamps() -> void:
+	var lit := _driven and dark
+	for beam in _headlights:
+		beam.visible = lit
+	if _lens != null:
+		_lens.emission_energy_multiplier = 2.5 if lit else 0.0
+	var tail := BRAKE_TAIL if _driven and braking_lamps else (DIM_TAIL if lit else 0.0)
+	if _tail != null:
+		_tail.emission_energy_multiplier = tail
+	for glow in _tail_lights:
+		glow.light_energy = tail * 0.25
+		glow.visible = tail > 0.0
 
 
 # In the near lane of your street, a little way along from the garage post.
@@ -87,6 +154,7 @@ func bumpers() -> PackedFloat32Array:
 
 
 func set_driven(on: bool, behind: bool) -> void:
+	_driven = on
 	rider.visible = on
 	if on:
 		rider.show_whole(behind)
@@ -102,6 +170,7 @@ func pose(ground: float) -> void:
 	for wheel in _rear:
 		wheel.basis = spin
 	_turn = clampf(_steer * WHEEL_RATIO, -WHEEL_LOCK, WHEEL_LOCK)
+	_light_lamps()
 	_wheel.basis = Basis(WHEEL_AXIS, _turn)
 	if rider.visible:
 		_seat_driver()
