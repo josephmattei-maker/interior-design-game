@@ -121,3 +121,13 @@ Reference: `docs/refs/vehicles/muscle_brown.webp` (local only), a two-door coupe
 - Price $12,000, $60 to call, tuning at the car's full prices ($4,000 to $40,000).
 - [x] Tested: get in, drive, brake, get out, save and reload, tuning rows, view from the driver's seat.
 - [ ] Not done: no showroom car (the dealer's room is full with the hatchback and two bikes; it is bought from the list), engine sound, the front corners and the A-pillar are blunter than the reference.
+
+## Mid tier 1: the 70s sedan (2026-12-22)
+Reference: the dark four-door at the right of `docs/refs/vehicles/cars_70s_van_suv_pickup_coupes.jpg` and the cream sedans in `cars_70s_lineup.jpg` (local only); shape and proportion, no badges or plates. The mid tier uses one shared builder, `assets/blender/make_midtier.py`, with a spec per car, on the hatchback's body tools.
+- Size: 4.54 m long, 1.70 m wide, 1.38 m tall, wheelbase 2.62 m, wheels 0.62 m with plain steel wheels and chrome hub caps, narrow tyres.
+- Colour: the reference body is a dark grey-brown (the sampled pixels read #89817f in the light, the shaded panels darker); game paint #5b4a47. Chrome bumpers and a belt strip (`car_chrome`), dark glass, black trim.
+- Parts: `body` (shell, notchback greenhouse, interior, grille with round lamps, bumpers, tail lamps, door gaps, handles, mirrors), `helm`, four wheels. 19k faces; no LOD.
+- Handling: 19 m/s (68 km/h), 55% on grass. Same cabin and driver as the hatchback (`SedanCar extends Car`).
+- Price $20,000, $70 to call, tuning at full car prices.
+- [x] Tested: get in, drive, brake, get out, save and reload, tuning rows, driver's view.
+- [ ] Not done: no showroom model (room full), engine sound.

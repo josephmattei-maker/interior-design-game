@@ -105,7 +105,8 @@ var _car := Car.new()
 var _dirt := DirtBike.new()
 var _sport := SportBike.new()
 var _muscle := MuscleCar.new()
-var _vehicles: Array[Vehicle] = [_bike, _dirt, _sport, _car, _muscle]
+var _sedan := SedanCar.new()
+var _vehicles: Array[Vehicle] = [_bike, _dirt, _sport, _car, _muscle, _sedan]
 # The one you are on or in, or were last.
 var _ride: Vehicle = _bike
 var _garage: Garage = preload("res://data/garage.tres")
