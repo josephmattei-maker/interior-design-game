@@ -17,7 +17,8 @@ func run() -> void:
 	var prices: Array = [["Skateboard", garage.prices[&"skateboard"]], ["Dirt bike", garage.prices[&"dirtbike"]],
 			["Motorbike", garage.prices[&"sportbike"]], ["Hatchback", garage.prices[&"hatchback"]],
 			["Muscle coupe", garage.prices[&"muscle"]], ["70s sedan", garage.prices[&"sedan"]],
-			["70s wagon", garage.prices[&"wagon"]]]
+			["70s wagon", garage.prices[&"wagon"]],
+			["70s van", garage.prices[&"van"]]]
 	for tier in 3:
 		prices.append(["Engine %d" % (tier + 1), garage.engine_prices[tier]])
 		prices.append(["Brakes %d" % (tier + 1), garage.brake_prices[tier]])
