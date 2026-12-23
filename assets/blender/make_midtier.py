@@ -124,6 +124,140 @@ def sedan_face(g):
             tube("car_yellow", lip, 0.014, 8)
 
 
+def wheel_alloy():
+    """A tyre with a five-spoke alloy wheel, dark brake disc behind it."""
+    wheel_steel_tyre = None
+    k = mc.WHEEL / 0.31
+    flat = (0, math.pi / 2, 0)
+    profile = [(-0.115, -0.012), (-0.125, -0.045), (-0.11, -0.07), (-0.05, -0.075), (0.05, -0.075), (0.11, -0.07),
+               (0.125, -0.045), (0.115, -0.012), (0.09, 0.0)]
+    verts, faces = [], []
+    sides = 40
+    for i in range(sides):
+        a = math.tau * i / sides
+        for across, out in profile:
+            r = mc.WHEEL + out
+            verts.append((across, math.cos(a) * r, math.sin(a) * r))
+    n = len(profile)
+    for i in range(sides):
+        for j in range(n - 1):
+            a, b = i * n + j, ((i + 1) % sides) * n + j
+            faces.append((a, b, b + 1, a + 1))
+    kit.mesh_part("car_tyre", verts, faces)
+    cyl("car_dark", -0.03, 0, -0.04, 0.23 * k, 0.07, turn=flat, sides=40)
+    cyl("car_wheel", 0.05, 0, -0.045, 0.24 * k, 0.014, turn=flat, sides=40)
+    cyl("car_dark", 0.058, 0, -0.045, 0.17 * k, 0.012, turn=flat, sides=40)
+    for i in range(5):
+        a = math.tau * i / 5 + 0.3
+        tube("car_wheel", [(0.066, math.cos(a) * 0.03 * k, math.sin(a) * 0.03 * k - 0.045),
+                           (0.066, math.cos(a + 0.12) * 0.205 * k, math.sin(a + 0.12) * 0.205 * k - 0.045)], 0.024 * k, 6)
+    cyl("car_wheel", 0.07, 0, -0.045, 0.045 * k, 0.012, turn=flat, sides=20)
+    cyl("car_dark", 0.0, 0, -0.04, 0.001, 0.001, turn=flat, sides=4)
+
+
+def super_face(g):
+    f = g["nose"]
+    tl = -g["tail"]
+    # Low black intake across the nose, slim angled lamps, a dark splitter, tail lamp bar and diffuser.
+    box("car_dark", 0, -(f + 0.012), 0.32, 1.02, 0.05, 0.17, 0.05)
+    box("car_dark", 0, -(f + 0.02), 0.20, 1.4, 0.12, 0.04, 0.012)
+    box("car_dark", 0, tl + 0.0, 0.22, 1.30, 0.14, 0.12, 0.02)
+    box("car_taillamp", 0, tl - 0.005, 0.60, 1.5, 0.03, 0.06, 0.02)
+    for i in range(3):
+        box("car_dark", 0, -(f - 0.02), 0.25 + i * 0.05, 0.95, 0.02, 0.02, 0.005)
+    for s in (-1, 1):
+        box("car_headlamp", s * 0.66, -(f - 0.12), 0.545, 0.34, 0.14, 0.07, 0.03, turn=(0, 0, s * 0.45))
+        box("car_dark", s * 0.66, -(f - 0.12), 0.58, 0.40, 0.17, 0.02, 0.008, turn=(0, 0, s * 0.45))
+        box("car_amber", s * 0.88, -(f - 0.55), 0.40, 0.03, 0.14, 0.04, 0.01)
+        side = s * (g["hw"] + 0.005)
+        for line in g["door_lines"]:
+            tube("car_dark", [v(fz[0], s * (g["hw"] + 0.003), fz[1]) for fz in line], 0.0045, 5)
+        tube("car_trim", [v(g["mirror_f"], s * (g["hw"] - 0.17), g["belt"] - 0.02),
+                          v(g["mirror_f"] - 0.02, s * (g["hw"] - 0.03), g["belt"] + 0.03)], 0.014, 8)
+        box("car_yellow", s * (g["hw"] - 0.01), -(g["mirror_f"] - 0.02), g["belt"] + 0.04, 0.13, 0.17, 0.08, 0.03)
+
+
+def loft_sections(mat, sections, n=2.6, m=28, flip=False):
+    """A smooth solid through (forward, half-width, bottom z, top z) sections, closed at both ends."""
+    verts, faces = [], []
+    for f, hw, zb, zt in sections:
+        zc, hh = (zb + zt) / 2, max((zt - zb) / 2, 0.001)
+        for k in range(m):
+            t = math.tau * k / m
+            c, s = math.cos(t), math.sin(t)
+            verts.append((hw * math.copysign(abs(c) ** (2 / n), c), -f, zc + hh * math.copysign(abs(s) ** (2 / n), s)))
+    for i in range(len(sections) - 1):
+        for k in range(m):
+            a, b = i * m + k, i * m + (k + 1) % m
+            faces.append((a, b, b + m, a + m))
+    last = (len(sections) - 1) * m
+    faces.append(tuple(range(m - 1, -1, -1)))
+    faces.append(tuple(range(last, last + m)))
+    obj = kit.mesh_part(mat, verts, faces)
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(obj.data)
+    bm.free()
+    return obj
+
+
+def super_body(g):
+    """Low wide body, wheel arches cut with a boolean, black wheel wells behind the wheels."""
+    body = loft_sections("car_yellow", g["stations"], n=2.9)
+    cutters = []
+    for fa in (mc.FRONT_AXLE, mc.REAR_AXLE):
+        for s in (-1, 1):
+            bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=mc.ARCH, depth=0.6,
+                                                location=(s * (mc.TRACK + 0.05), -fa, mc.WHEEL), rotation=(0, math.pi / 2, 0))
+            cutters.append(bpy.context.object)
+    for cutter in cutters:
+        mod = body.modifiers.new("arch", "BOOLEAN")
+        mod.operation, mod.object, mod.solver = "DIFFERENCE", cutter, "EXACT"
+        bpy.ops.object.select_all(action="DESELECT")
+        bpy.context.view_layer.objects.active = body
+        body.select_set(True)
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    for cutter in cutters:
+        bpy.data.objects.remove(cutter, do_unlink=True)
+    for fa in (mc.FRONT_AXLE, mc.REAR_AXLE):
+        for s in (-1, 1):
+            cyl("car_dark", s * (mc.TRACK - 0.20), -fa, mc.WHEEL, mc.ARCH - 0.015, 0.05, turn=(0, math.pi / 2, 0), sides=40)
+
+
+def super_cabin(g):
+    r = g["roof"]
+    bubble = [(1.05, 0.72, 0.79, 0.805), (0.85, 0.70, 0.79, 0.93), (0.45, 0.66, 0.79, 1.08), (0.10, 0.63, 0.79, r - 0.01),
+              (-0.5, 0.61, 0.79, r), (-1.0, 0.60, 0.79, r - 0.06), (-1.5, 0.59, 0.79, r - 0.20), (-1.95, 0.57, 0.79, 0.84)]
+    N = 4.0
+    loft_sections("car_glass", bubble, n=N, m=24)
+
+    def shoulder(sec, t):
+        f, hw, zb, zt = sec
+        zc, hh = (zb + zt) / 2, (zt - zb) / 2
+        return (f, math.cos(t) ** (2 / N) * hw, zc + hh * math.sin(t) ** (2 / N))
+
+    # Red roof panel on top of the glass bubble.
+    roofs = [(0.45, 0.40, bubble[2][3] - 0.04, bubble[2][3] + 0.005), (0.10, 0.46, r - 0.05, r + 0.012),
+             (-0.5, 0.46, r - 0.05, r + 0.012), (-1.0, 0.46, r - 0.11, r - 0.048), (-1.4, 0.44, r - 0.22, r - 0.16)]
+    loft_sections("car_yellow", roofs, n=3.0, m=20)
+    for s in (-1, 1):
+        a = [shoulder(bubble[i], 0.62) for i in (0, 1, 2, 3)]
+        tube("car_yellow", [v(f, s * x, z) for f, x, z in a], 0.024, 8)
+        b = [shoulder(bubble[i], 0.62) for i in (3, 4, 5, 6, 7)]
+        tube("car_yellow", [v(f, s * x, z) for f, x, z in b], 0.03, 8)
+
+
+def inside_super(g):
+    box("car_dark", 0, -0.55, 0.78, 1.30, 0.30, 0.10, 0.04)
+    for s in (-1, 1):
+        box("car_seat", s * 0.34, 0.22, 0.30, 0.46, 0.46, 0.14, 0.05)
+        box("car_seat", s * 0.34, 0.47, 0.42, 0.44, 0.13, 0.46, 0.05, turn=(-0.17, 0, 0))
+        box("car_seat", s * 0.34, 0.53, 0.84, 0.22, 0.09, 0.12, 0.035)
+    tube("car_trim", [mc.HUB, v(0.34, 0.34, 0.80)], 0.022, 8)
+
+
 def inside_front(g):
     """Cabin with front seats only, for a pickup: the same seats and dash as the shared interior."""
     box("car_dark", 0, -0.42, 0.80, 1.34, 0.22, 0.13, 0.04)
@@ -259,17 +393,30 @@ COUPE = dict(
     door_lines=[[(0.56, 0.88), (0.60, 0.6), (0.54, 0.30)], [(-0.90, 0.9), (-0.93, 0.30)], [(0.54, 0.30), (-0.93, 0.30)]],
     handles=[-0.30],
 )
-SPECS = {"sedan": SEDAN, "wagon": WAGON, "van": VAN, "pickup": PICKUP, "suv": SUV, "coupe70": COUPE}
+SUPER_RED = dict(
+    SEDAN, name="supercar_red", face="super", colour="e0302a", roof=1.18, wheel=0.345, front=1.38, rear=-1.35, track=0.84, arch=0.385,
+    stations=[(2.25, 0.70, 0.20, 0.50), (2.2, 0.82, 0.17, 0.58), (2.0, 0.92, 0.16, 0.68), (1.4, 0.97, 0.17, 0.80),
+              (0.7, 0.98, 0.18, 0.80), (0.0, 0.98, 0.18, 0.80), (-0.8, 0.98, 0.18, 0.80), (-1.6, 0.98, 0.18, 0.80),
+              (-2.05, 0.92, 0.2, 0.78), (-2.25, 0.80, 0.24, 0.72)],
+    base_z=0.80, base_f=1.0, base_hw=0.80, top_f=0.20, top_hw=0.58, back_f=-1.25, tail_f=-1.9, tail_z=0.80,
+    c_start=-1.05, b_pillars=[],
+    windows=[[(0.92, 0.83), (0.20, 1.045), (-0.95, 1.045), (-1.15, 0.83)]],
+    nose=2.25, tail=-2.25, hw=0.98, belt=0.80, mirror_f=0.82, rack=False,
+    door_lines=[],
+    handles=[],
+)
+SUPER_WHITE = dict(SUPER_RED, name="supercar_white", colour="ece8de")
+SPECS = {"supercar_red": SUPER_RED, "supercar_white": SUPER_WHITE, "sedan": SEDAN, "wagon": WAGON, "van": VAN, "pickup": PICKUP, "suv": SUV, "coupe70": COUPE}
 
 
 def build(g):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     setup(g)
-    made = [part("body", (0, 0, 0), lambda: (mc.shell(), greenhouse(g), inside_front(g) if g.get("bed") else mc.inside(), sedan_face(g), extras(g))),
+    made = [part("body", (0, 0, 0), lambda: ((super_body(g), super_cabin(g), inside_super(g)) if g.get("face") == "super" else (mc.shell(), greenhouse(g), inside_front(g) if g.get("bed") else mc.inside()), (super_face(g) if g.get("face") == "super" else sedan_face(g)), extras(g))),
             part("helm", mc.HUB, mc.steering_wheel)]
     for name, fa, s in (("wheel_fl", mc.FRONT_AXLE, 1), ("wheel_fr", mc.FRONT_AXLE, -1),
                         ("wheel_rl", mc.REAR_AXLE, 1), ("wheel_rr", mc.REAR_AXLE, -1)):
-        model = part(name, (0, 0, 0), wheel_steel)
+        model = part(name, (0, 0, 0), wheel_alloy if g.get("face") == "super" else wheel_steel)
         if s < 0:
             model.rotation_euler = (0, 0, math.pi)
             bpy.ops.object.select_all(action="DESELECT")

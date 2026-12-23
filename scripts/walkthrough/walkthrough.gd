@@ -111,7 +111,9 @@ var _van := VanCar.new()
 var _pickup := PickupCar.new()
 var _suv := SuvCar.new()
 var _coupe70 := Coupe70Car.new()
-var _vehicles: Array[Vehicle] = [_bike, _dirt, _sport, _car, _muscle, _sedan, _wagon, _van, _pickup, _suv, _coupe70]
+var _super_red := SupercarCar.new(&"supercar_red", "red supercar", "supercar_red", 71.0)
+var _super_white := SupercarCar.new(&"supercar_white", "white supercar", "supercar_white", 79.0)
+var _vehicles: Array[Vehicle] = [_bike, _dirt, _sport, _car, _muscle, _sedan, _wagon, _van, _pickup, _suv, _coupe70, _super_red, _super_white]
 # The one you are on or in, or were last.
 var _ride: Vehicle = _bike
 var _garage: Garage = preload("res://data/garage.tres")

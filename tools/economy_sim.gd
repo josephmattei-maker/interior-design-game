@@ -21,7 +21,8 @@ func run() -> void:
 			["70s van", garage.prices[&"van"]],
 			["70s pickup", garage.prices[&"pickup"]],
 			["70s SUV", garage.prices[&"suv"]],
-			["70s coupe", garage.prices[&"coupe70"]]]
+			["70s coupe", garage.prices[&"coupe70"]],
+			["Red supercar", garage.prices[&"supercar_red"]], ["White supercar", garage.prices[&"supercar_white"]]]
 	for tier in 3:
 		prices.append(["Engine %d" % (tier + 1), garage.engine_prices[tier]])
 		prices.append(["Brakes %d" % (tier + 1), garage.brake_prices[tier]])

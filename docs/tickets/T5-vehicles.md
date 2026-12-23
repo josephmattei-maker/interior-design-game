@@ -146,3 +146,11 @@ Reference: the green-grey SUV with the white roof in `cars_70s_van_suv_pickup_co
 
 ## Mid tier 6: the 70s coupe (2026-12-22)
 Reference: the pale-blue two-door coupe in `cars_70s_van_suv_pickup_coupes.jpg` (local only). `COUPE` spec in `make_midtier.py`: 4.78 m long, 1.70 m wide, 1.28 m tall, long low nose, one big side window, two doors. Colour pale blue (#7d8fb5 in the model; the reference samples #a7b4cf in the light). 24 m/s (86 km/h) top, 50% on grass, $70,000, $140 to call: the quickest of the mid tier, still short of the supercars. `Coupe70Car extends SedanCar`. Tested like the sedan (brake test ran for a fixed time and the car was still at 4.5 m/s, expected from the higher top speed). Not done: the rear quarter window of the reference, showroom model, engine sound.
+
+## Top tier: the red and white supercars (2026-12-23)
+References: `supercar_red.webp` (red two-door coupe with a low black mesh intake and slim angled lamps) and `supercar_white_1/_2/_3` (white mid-engine car with a long low nose); local only, shape and proportion, no badges or logos (the red ref carries a stock-model watermark that is not copied). `SUPER_RED` / `SUPER_WHITE` specs in `make_midtier.py` use a dedicated body path: a smooth lofted body with wheel arches cut by boolean, a glass bubble with a red roof panel and pillars, a low black intake, angled lamp slabs, splitter, diffuser, tail lamp bar and five-spoke alloy wheels on wide tyres.
+- Size: 4.50 m long, 1.96 m wide, 1.18 m tall, wheelbase 2.73 m, wheels 0.69 m. 10k faces.
+- Colours: red #e0302a (the reference reads about #e84a45 in light), white #ece8de. Both paints change in the tuning shop like the other cars.
+- Handling: 34 m/s (122 km/h), grip 8.5 on road but only 35% speed and weak grip on grass. Red $120,000 / $200 to call; white $150,000 / $250 to call. `SupercarCar extends SedanCar`, home spots x 71 and 79.
+- Both cars share one body shape. The white reference's rear scoops and the red reference's headlamp detail are not modelled; the white car differs from the red one by colour only. Not done: showroom models, engine sound.
+- [x] Tested (red): get in, accelerate to speed, brake, get out, save/reload, driver's view, noon shot. White: placement and paint shot only.
