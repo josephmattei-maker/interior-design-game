@@ -97,20 +97,25 @@ def wheel_steel():
 def sedan_face(g):
     f = g["nose"]
     # Chrome bumpers across both ends, a wide chrome grille with round lamps beside it.
-    box("car_chrome", 0, -(f + 0.04), 0.30, 1.50, 0.06, 0.10, 0.02)
-    box("car_chrome", 0, -g["tail"] + 0.04, 0.34, 1.50, 0.06, 0.10, 0.02)
-    box("car_dark", 0, -(f - 0.02), 0.47, 0.80, 0.04, 0.17, 0.012)
+    # Sizes follow the body width; lamp spots come from the spec and match the lights in the car's script.
+    wide = g["hw"] / 0.85
+    hx, hz = g.get("head_lx", 0.60), g.get("head_lz", 0.56)
+    tx, tz = g.get("tail_lx", 0.56), g.get("tail_lz", 0.72)
+    box("car_chrome", 0, -(f + 0.04), 0.30, 1.50 * wide, 0.06, 0.10, 0.02)
+    box("car_chrome", 0, -g["tail"] + 0.04, 0.34, 1.50 * wide, 0.06, 0.10, 0.02)
+    box("car_dark", 0, -(f - 0.02), hz - 0.09, 0.80 * wide, 0.04, 0.17, 0.012)
     for i in range(5):
-        box("car_chrome", 0, -(f + 0.0), 0.415 + i * 0.038, 0.78, 0.012, 0.012, 0.004)
+        box("car_chrome", 0, -(f + 0.0), hz - 0.145 + i * 0.038, 0.78 * wide, 0.012, 0.012, 0.004)
     for s in (-1, 1):
-        lamp_disc("car_chrome", f - 0.0, s * 0.60, 0.56, 0.095, 0.04)
-        lamp_disc("car_headlamp", f + 0.012, s * 0.60, 0.56, 0.078, 0.03)
-        box("car_amber", s * 0.60, -(f + 0.0), 0.42, 0.16, 0.03, 0.045, 0.012)
-        box("car_taillamp", s * 0.56, -g["tail"] - 0.0, 0.72, 0.28, 0.03, 0.12, 0.018)
-        box("car_amber", s * 0.35, -g["tail"] - 0.0, 0.72, 0.07, 0.028, 0.12, 0.01)
+        lamp_disc("car_chrome", f - 0.0, s * hx, hz, 0.095, 0.04)
+        lamp_disc("car_headlamp", f + 0.012, s * hx, hz, 0.078, 0.03)
+        box("car_amber", s * hx, -(f + 0.0), hz - 0.14, 0.16, 0.03, 0.045, 0.012)
+        box("car_taillamp", s * tx, -g["tail"] - 0.0, tz, 0.28, 0.03, 0.12, 0.018)
+        box("car_amber", s * (tx - 0.21), -g["tail"] - 0.0, tz, 0.07, 0.028, 0.12, 0.01)
         # Side trim: a chrome strip along the belt, door gaps, handles, mirrors.
         side = s * (g["hw"] + 0.005)
-        box("car_chrome", side, 0.55, g["belt"] - 0.04, 0.006, 2.9, 0.012, 0.002)
+        strip_a, strip_b = g["mirror_f"] - 0.1, g["tail"] + 0.4
+        box("car_chrome", side, -(strip_a + strip_b) / 2, g["belt"] - 0.04, 0.006, strip_a - strip_b, 0.012, 0.002)
         for line in g["door_lines"]:
             tube("car_dark", [v(fz[0], s * (g["hw"] + 0.003), fz[1]) for fz in line], 0.0045, 5)
         for hf in g["handles"]:
@@ -432,6 +437,7 @@ PICKUP = dict(
     c_start=None, b_pillars=[-0.72],
     windows=[[(0.70, 1.02), (0.12, ROOF - 0.075), (-0.50, ROOF - 0.075), (-0.52, 1.02)]],
     nose=2.46, tail=-2.46, hw=0.9, belt=0.98, mirror_f=0.86, rack=False,
+    head_lx=0.70, head_lz=0.60, tail_lx=0.66, tail_lz=0.84,
     bed=dict(f0=-0.82, f1=-2.40, wall=0.26, deck=1.0),
     door_lines=[[(0.76, 0.97), (0.80, 0.66), (0.74, 0.34)], [(-0.56, 0.98), (-0.58, 0.34)], [(0.74, 0.34), (-0.58, 0.34)]],
     handles=[0.25],
@@ -447,6 +453,7 @@ SUV = dict(
              [(-0.44, 1.12), (-0.46, 1.545), (-1.05, 1.545), (-1.05, 1.12)],
              [(-1.25, 1.12), (-1.25, 1.545), (-1.86, 1.54), (-1.92, 1.12)]],
     nose=2.05, tail=-2.05, hw=0.9, belt=1.10, rack=True, mirror_f=1.20,
+    head_lx=0.64, head_lz=0.66, tail_lx=0.60, tail_lz=0.82,
     door_lines=[[(1.12, 1.05), (1.14, 0.7), (1.10, 0.36)], [(-0.37, 1.07), (-0.39, 0.36)], [(1.10, 0.36), (-0.39, 0.36)],
                 [(-1.20, 1.07), (-1.22, 0.38)], [(-0.39, 0.36), (-1.22, 0.38)]],
     handles=[0.35, -0.65, -1.55],
@@ -460,6 +467,7 @@ COUPE = dict(
     c_start=-1.52, b_pillars=[],
     windows=[[(0.58, 0.93), (0.0, 1.205), (-1.22, 1.205), (-1.52, 0.93)]],
     nose=2.40, tail=-2.38, belt=0.90, mirror_f=0.55, rack=False,
+    head_lx=0.64, head_lz=0.56, tail_lx=0.60, tail_lz=0.72,
     door_lines=[[(0.56, 0.88), (0.60, 0.6), (0.54, 0.30)], [(-0.90, 0.9), (-0.93, 0.30)], [(0.54, 0.30), (-0.93, 0.30)]],
     handles=[-0.30],
 )

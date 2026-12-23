@@ -15,6 +15,8 @@ var about := true
 
 var _wallet := Label.new()
 var _list := VBoxContainer.new()
+## The rows scroll when there are more than the screen holds, so Done always stays on screen.
+var _scroll := ScrollContainer.new()
 
 
 func _ready() -> void:
@@ -32,7 +34,10 @@ func _ready() -> void:
 	_wallet.theme_type_variation = &"MoneyChip"
 	heading.add_child(_wallet)
 	_list.add_theme_constant_override(&"separation", 8)
-	column.add_child(_list)
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.add_child(_list)
+	column.add_child(_scroll)
 	var done := Button.new()
 	done.text = "Done"
 	done.theme_type_variation = &"Primary"
@@ -47,6 +52,7 @@ func _fill() -> void:
 		_list.remove_child(child)
 		child.queue_free()
 	var progress := client.progress
+	_fit.call_deferred()
 	for id in Garage.VEHICLES:
 		var owned := garage.owns(progress, id)
 		if place != Shops.DEALER and not owned:
@@ -78,6 +84,14 @@ func _fill() -> void:
 					_tune(column, id, part)
 			Shops.GARAGE:
 				_keep(row, id)
+
+
+## Sizes the scrolling list to its rows, up to what leaves room for the heading and Done button.
+func _fit() -> void:
+	if not is_inside_tree():
+		return
+	var room := get_viewport_rect().size.y - 230.0
+	_scroll.custom_minimum_size.y = minf(_list.get_combined_minimum_size().y, maxf(room, 160.0))
 
 
 func _paint(column: VBoxContainer, row: HBoxContainer, id: StringName) -> void:
