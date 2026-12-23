@@ -124,6 +124,9 @@ def sedan_face(g):
             tube("car_yellow", lip, 0.014, 8)
 
 
+SPOKES = 5
+
+
 def wheel_alloy():
     """A tyre with a five-spoke alloy wheel, dark brake disc behind it."""
     k = mc.WHEEL / 0.31
@@ -146,11 +149,18 @@ def wheel_alloy():
     cyl("car_dark", -0.03, 0, -0.04, 0.23 * k, 0.07, turn=flat, sides=40)
     cyl("car_wheel", 0.05, 0, -0.045, 0.24 * k, 0.014, turn=flat, sides=40)
     cyl("car_dark", 0.058, 0, -0.045, 0.17 * k, 0.012, turn=flat, sides=40)
-    for i in range(5):
-        a = math.tau * i / 5 + 0.3
-        tube("car_wheel", [(0.066, math.cos(a) * 0.03 * k, math.sin(a) * 0.03 * k - 0.045),
-                           (0.066, math.cos(a + 0.12) * 0.205 * k, math.sin(a + 0.12) * 0.205 * k - 0.045)], 0.024 * k, 6)
-    cyl("car_wheel", 0.07, 0, -0.045, 0.045 * k, 0.012, turn=flat, sides=20)
+    # A bright rim lip, then the spokes: five fat ones, or ten thin ones in pairs, and a brake caliper.
+    cyl("car_wheel", 0.062, 0, -0.045, 0.252 * k, 0.012, turn=flat, sides=48)
+    cyl("car_dark", 0.066, 0, -0.045, 0.232 * k, 0.012, turn=flat, sides=48)
+    count = SPOKES
+    for i in range(count):
+        a = math.tau * i / count + 0.3
+        thick = 0.024 if count == 5 else 0.011
+        for off in ((0.0,) if count == 5 else (-0.05, 0.05)):
+            tube("car_wheel", [(0.074, math.cos(a) * 0.04 * k, math.sin(a) * 0.04 * k - 0.045),
+                               (0.074, math.cos(a + 0.10 + off) * 0.225 * k, math.sin(a + 0.10 + off) * 0.225 * k - 0.045)], thick * k, 6)
+    cyl("car_wheel", 0.082, 0, -0.045, 0.045 * k, 0.012, turn=flat, sides=20)
+    box("car_caliper", 0.02, 0.17 * k, -0.045 + 0.06 * k, 0.05, 0.10 * k, 0.08 * k, 0.012)
 
 
 def super_face(g):
@@ -179,7 +189,11 @@ def super_face(g):
     if g.get("hawkeye"):
         for s in (-1, 1):
             # Lamp detail: a row of LED slashes along each lamp, side intake slits beside the grille.
-            box("car_headlamp", s * 0.66, -(f - 0.12), 0.594, 0.36, 0.14, 0.012, 0.004, turn=(0, 0, s * 0.45))
+            for i in range(7):
+                u = -0.15 + i * 0.05
+                cx = s * 0.66 + u * math.cos(s * 0.45) * 1.0
+                cy = -(f - 0.12) + u * math.sin(s * 0.45) * 1.0
+                box("car_headlamp", cx, cy - 0.05, g.get("lamp_z", 0.545) + 0.052, 0.024, 0.024, 0.012, 0.004)
             box("car_dark", s * 0.38, -(f + 0.012), 0.28, 0.07, 0.04, 0.12, 0.012)
             box("car_dark", s * 0.52, -(f + 0.012), 0.28, 0.07, 0.04, 0.12, 0.012)
         for i in range(8):
@@ -243,6 +257,39 @@ def super_body(g):
     for fa in (mc.FRONT_AXLE, mc.REAR_AXLE):
         for s in (-1, 1):
             cyl("car_dark", s * (mc.TRACK - 0.20), -fa, mc.WHEEL, mc.ARCH - 0.015, 0.05, turn=(0, math.pi / 2, 0), sides=40)
+
+
+def body_hw(g, f, z):
+    """Half-width of the lofted body at forward position f and height z."""
+    st = g["stations"]
+    for (f0, w0, b0, t0), (f1, w1, b1, t1) in zip(st, st[1:]):
+        if f1 <= f <= f0:
+            u = (f0 - f) / (f0 - f1)
+            w, zb, zt = w0 + (w1 - w0) * u, b0 + (b1 - b0) * u, t0 + (t1 - t0) * u
+            zc, hh = (zb + zt) / 2, (zt - zb) / 2
+            q = min(abs((z - zc) / hh), 0.999)
+            return w * (1 - q ** 2.9) ** (1 / 2.9)
+    return st[-1][1]
+
+
+def super_flares(g):
+    """A raised lip round every wheel arch, following the body surface, and a belt line under the glass."""
+    for fa in (mc.FRONT_AXLE, mc.REAR_AXLE):
+        for s in (-1, 1):
+            pts = []
+            for i in range(25):
+                a = math.pi * 0.05 + math.pi * 0.9 * i / 24
+                f, z = fa + math.cos(a) * (mc.ARCH + 0.012), mc.WHEEL + math.sin(a) * (mc.ARCH + 0.012)
+                pts.append(v(f, s * (body_hw(g, f, z) + 0.004), z))
+            tube("car_yellow", pts, 0.021, 8)
+    for s in (-1, 1):
+        pts = []
+        for f in (1.2, 0.8, 0.3, -0.3, -0.9, -1.35):
+            w = body_hw(g, f, g["belt"])
+            if w > 0.5:
+                pts.append(v(f, s * (w + 0.002), g["belt"]))
+        if len(pts) > 1:
+            tube("car_yellow", pts, 0.016, 8)
 
 
 def super_cabin(g):
@@ -321,8 +368,10 @@ def extras(g):
 
 
 def setup(g):
-    global ROOF
+    global ROOF, SPOKES
     ROOF = g.get("roof", 1.37)
+    SPOKES = g.get("spokes", 5)
+    paint("car_caliper", linear(g.get("caliper", "c8202a")), 0.4, "", metal=0.3)
     mc.ROOF = ROOF
     mc.WHEEL, mc.FRONT_AXLE, mc.REAR_AXLE = g["wheel"], g["front"], g["rear"]
     mc.TRACK, mc.ARCH, mc.STATIONS = g["track"], g["arch"], g["stations"]
@@ -428,7 +477,7 @@ SUPER_RED = dict(
 )
 SUPER_RED["hawkeye"] = True
 SUPER_WHITE = dict(
-    SUPER_RED, name="supercar_white", colour="ece8de", hawkeye=False, scoops=True, lamp_z=0.46, roof=1.12, nose=2.30, tail=-2.25,
+    SUPER_RED, name="supercar_white", colour="ece8de", hawkeye=False, scoops=True, lamp_z=0.46, belt=0.70, spokes=10, caliper="d9d9d9", roof=1.12, nose=2.30, tail=-2.25,
     stations=[(2.3, 0.62, 0.20, 0.42), (2.2, 0.78, 0.16, 0.50), (1.9, 0.90, 0.16, 0.60), (1.4, 0.97, 0.17, 0.74),
               (0.7, 0.98, 0.18, 0.74), (0.0, 0.99, 0.18, 0.76), (-0.8, 1.0, 0.18, 0.86), (-1.5, 1.0, 0.18, 0.90),
               (-2.0, 0.94, 0.20, 0.86), (-2.25, 0.82, 0.24, 0.78)],
@@ -441,7 +490,7 @@ SPECS = {"supercar_red": SUPER_RED, "supercar_white": SUPER_WHITE, "sedan": SEDA
 def build(g):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     setup(g)
-    made = [part("body", (0, 0, 0), lambda: ((super_body(g), super_cabin(g), inside_super(g)) if g.get("face") == "super" else (mc.shell(), greenhouse(g), inside_front(g) if g.get("bed") else mc.inside()), (super_face(g) if g.get("face") == "super" else sedan_face(g)), extras(g))),
+    made = [part("body", (0, 0, 0), lambda: ((super_body(g), super_cabin(g), super_flares(g), inside_super(g)) if g.get("face") == "super" else (mc.shell(), greenhouse(g), inside_front(g) if g.get("bed") else mc.inside()), (super_face(g) if g.get("face") == "super" else sedan_face(g)), extras(g))),
             part("helm", mc.HUB, mc.steering_wheel)]
     for name, fa, s in (("wheel_fl", mc.FRONT_AXLE, 1), ("wheel_fr", mc.FRONT_AXLE, -1),
                         ("wheel_rl", mc.REAR_AXLE, 1), ("wheel_rr", mc.REAR_AXLE, -1)):
