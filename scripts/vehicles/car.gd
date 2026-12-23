@@ -33,7 +33,7 @@ const DIM_TAIL := 0.9
 const BRAKE_TAIL := 4.0
 const LAMP_BEAM := 7.0
 # Where the driver's hips are, and where the feet rest.
-const HIPS := Vector3(0.34, 0.50, -0.22)
+var _hips := Vector3(0.34, 0.50, -0.22)
 const FEET: Array[Vector3] = [Vector3(0.45, 0.34, 0.30), Vector3(0.23, 0.34, 0.30)]
 
 
@@ -193,4 +193,4 @@ func _seat_driver() -> void:
 		var up := turned * Vector3(0.0, 0.894, 0.447)
 		along.append((forward * 0.6 + up * 0.55 - out * 0.3).normalized())
 		palm.append((-out * 0.8 - forward * 0.2).normalized())
-	rider.seat(HIPS, hands, along, palm, FEET)
+	rider.seat(_hips, hands, along, palm, FEET)

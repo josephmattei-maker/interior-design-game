@@ -126,7 +126,6 @@ def sedan_face(g):
 
 def wheel_alloy():
     """A tyre with a five-spoke alloy wheel, dark brake disc behind it."""
-    wheel_steel_tyre = None
     k = mc.WHEEL / 0.31
     flat = (0, math.pi / 2, 0)
     profile = [(-0.115, -0.012), (-0.125, -0.045), (-0.11, -0.07), (-0.05, -0.075), (0.05, -0.075), (0.11, -0.07),
@@ -152,7 +151,6 @@ def wheel_alloy():
         tube("car_wheel", [(0.066, math.cos(a) * 0.03 * k, math.sin(a) * 0.03 * k - 0.045),
                            (0.066, math.cos(a + 0.12) * 0.205 * k, math.sin(a + 0.12) * 0.205 * k - 0.045)], 0.024 * k, 6)
     cyl("car_wheel", 0.07, 0, -0.045, 0.045 * k, 0.012, turn=flat, sides=20)
-    cyl("car_dark", 0.0, 0, -0.04, 0.001, 0.001, turn=flat, sides=4)
 
 
 def super_face(g):
@@ -165,9 +163,30 @@ def super_face(g):
     box("car_taillamp", 0, tl - 0.005, 0.60, 1.5, 0.03, 0.06, 0.02)
     for i in range(3):
         box("car_dark", 0, -(f - 0.02), 0.25 + i * 0.05, 0.95, 0.02, 0.02, 0.005)
+    if g.get("scoops"):
+        for s in (-1, 1):
+            # Rear side intakes, a long dark slit in the haunch, and louvres in it.
+            box("car_dark", s * 0.985, 0.55, 0.52, 0.04, 0.85, 0.20, 0.015, turn=(0, 0, 0))
+            for i in range(5):
+                box("car_yellow", s * 0.995, 0.22 + i * 0.16, 0.52, 0.02, 0.025, 0.19, 0.005)
+            # Nose vent and a rear wing on two struts.
+            box("car_dark", 0, -1.55, 0.72, 0.50, 0.55, 0.02, 0.008)
+            box("car_dark", s * 0.30, -1.30, 0.72, 0.18, 0.10, 0.02, 0.006)
+            tube("car_dark", [v(-2.02, s * 0.55, 0.80), v(-2.10, s * 0.55, 0.98)], 0.022, 8)
+        box("car_yellow", 0, 2.12, 1.0, 1.55, 0.34, 0.03, 0.012)
+        for s in (-1, 1):
+            box("car_yellow", s * 0.77, 2.12, 0.98, 0.03, 0.34, 0.10, 0.01)
+    if g.get("hawkeye"):
+        for s in (-1, 1):
+            # Lamp detail: a row of LED slashes along each lamp, side intake slits beside the grille.
+            box("car_headlamp", s * 0.66, -(f - 0.12), 0.594, 0.36, 0.14, 0.012, 0.004, turn=(0, 0, s * 0.45))
+            box("car_dark", s * 0.38, -(f + 0.012), 0.28, 0.07, 0.04, 0.12, 0.012)
+            box("car_dark", s * 0.52, -(f + 0.012), 0.28, 0.07, 0.04, 0.12, 0.012)
+        for i in range(8):
+            box("car_trim", (i - 3.5) * 0.12, -(f + 0.03), 0.32, 0.008, 0.01, 0.15, 0.002)
     for s in (-1, 1):
-        box("car_headlamp", s * 0.66, -(f - 0.12), 0.545, 0.34, 0.14, 0.07, 0.03, turn=(0, 0, s * 0.45))
-        box("car_dark", s * 0.66, -(f - 0.12), 0.58, 0.40, 0.17, 0.02, 0.008, turn=(0, 0, s * 0.45))
+        box("car_headlamp", s * 0.66, -(f - 0.12), g.get("lamp_z", 0.545), 0.34, 0.14, 0.07, 0.03, turn=(0, 0, s * 0.45))
+        box("car_dark", s * 0.66, -(f - 0.12), g.get("lamp_z", 0.545) + 0.035, 0.40, 0.17, 0.02, 0.008, turn=(0, 0, s * 0.45))
         box("car_amber", s * 0.88, -(f - 0.55), 0.40, 0.03, 0.14, 0.04, 0.01)
         side = s * (g["hw"] + 0.005)
         for line in g["door_lines"]:
@@ -228,7 +247,7 @@ def super_body(g):
 
 def super_cabin(g):
     r = g["roof"]
-    bubble = [(1.05, 0.72, 0.79, 0.805), (0.85, 0.70, 0.79, 0.93), (0.45, 0.66, 0.79, 1.08), (0.10, 0.63, 0.79, r - 0.01),
+    bubble = g.get("bubble") or [(1.05, 0.72, 0.79, 0.805), (0.85, 0.70, 0.79, 0.93), (0.45, 0.66, 0.79, 1.08), (0.10, 0.63, 0.79, r - 0.01),
               (-0.5, 0.61, 0.79, r), (-1.0, 0.60, 0.79, r - 0.06), (-1.5, 0.59, 0.79, r - 0.20), (-1.95, 0.57, 0.79, 0.84)]
     N = 4.0
     loft_sections("car_glass", bubble, n=N, m=24)
@@ -241,11 +260,13 @@ def super_cabin(g):
     # Red roof panel on top of the glass bubble.
     roofs = [(0.45, 0.40, bubble[2][3] - 0.04, bubble[2][3] + 0.005), (0.10, 0.46, r - 0.05, r + 0.012),
              (-0.5, 0.46, r - 0.05, r + 0.012), (-1.0, 0.46, r - 0.11, r - 0.048), (-1.4, 0.44, r - 0.22, r - 0.16)]
+    if g.get("bubble"):
+        roofs = [(f, hw * 0.74, zt - 0.045, zt + 0.012) for f, hw, zb, zt in bubble[2:-1]]
     loft_sections("car_yellow", roofs, n=3.0, m=20)
     for s in (-1, 1):
         a = [shoulder(bubble[i], 0.62) for i in (0, 1, 2, 3)]
         tube("car_yellow", [v(f, s * x, z) for f, x, z in a], 0.024, 8)
-        b = [shoulder(bubble[i], 0.62) for i in (3, 4, 5, 6, 7)]
+        b = [shoulder(bubble[i], 0.62) for i in range(3, len(bubble))]
         tube("car_yellow", [v(f, s * x, z) for f, x, z in b], 0.03, 8)
 
 
@@ -405,7 +426,15 @@ SUPER_RED = dict(
     door_lines=[],
     handles=[],
 )
-SUPER_WHITE = dict(SUPER_RED, name="supercar_white", colour="ece8de")
+SUPER_RED["hawkeye"] = True
+SUPER_WHITE = dict(
+    SUPER_RED, name="supercar_white", colour="ece8de", hawkeye=False, scoops=True, lamp_z=0.46, roof=1.12, nose=2.30, tail=-2.25,
+    stations=[(2.3, 0.62, 0.20, 0.42), (2.2, 0.78, 0.16, 0.50), (1.9, 0.90, 0.16, 0.60), (1.4, 0.97, 0.17, 0.74),
+              (0.7, 0.98, 0.18, 0.74), (0.0, 0.99, 0.18, 0.76), (-0.8, 1.0, 0.18, 0.86), (-1.5, 1.0, 0.18, 0.90),
+              (-2.0, 0.94, 0.20, 0.86), (-2.25, 0.82, 0.24, 0.78)],
+    bubble=[(1.30, 0.66, 0.70, 0.72), (1.00, 0.67, 0.70, 0.82), (0.55, 0.65, 0.70, 0.98), (0.15, 0.62, 0.70, 1.09),
+            (-0.4, 0.60, 0.70, 1.12), (-0.9, 0.58, 0.70, 1.05), (-1.25, 0.55, 0.70, 0.92)],
+)
 SPECS = {"supercar_red": SUPER_RED, "supercar_white": SUPER_WHITE, "sedan": SEDAN, "wagon": WAGON, "van": VAN, "pickup": PICKUP, "suv": SUV, "coupe70": COUPE}
 
 

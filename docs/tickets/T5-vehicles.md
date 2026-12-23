@@ -152,5 +152,5 @@ References: `supercar_red.webp` (red two-door coupe with a low black mesh intake
 - Size: 4.50 m long, 1.96 m wide, 1.18 m tall, wheelbase 2.73 m, wheels 0.69 m. 10k faces.
 - Colours: red #e0302a (the reference reads about #e84a45 in light), white #ece8de. Both paints change in the tuning shop like the other cars.
 - Handling: 34 m/s (122 km/h), grip 8.5 on road but only 35% speed and weak grip on grass. Red $120,000 / $200 to call; white $150,000 / $250 to call. `SupercarCar extends SedanCar`, home spots x 71 and 79.
-- Both cars share one body shape. The white reference's rear scoops and the red reference's headlamp detail are not modelled; the white car differs from the red one by colour only. Not done: showroom models, engine sound.
-- [x] Tested (red): get in, accelerate to speed, brake, get out, save/reload, driver's view, noon shot. White: placement and paint shot only.
+- White has its own wedge body (long low nose, forward cabin, side scoops with louvres, nose vent, rear wing); red keeps the smooth coupe body with an LED strip on each lamp, side slits and a mesh intake. Both are still cruder than the references (no sculpted wheel arches, no multi-element lamp, simple five-spoke wheels). Not done: showroom models, engine sound.
+- [x] Tested (both): get in, accelerate, brake, get out, save/reload, noon shot. Review fix: driver seat lowered for the supercars (HIPS is now a per-car variable).

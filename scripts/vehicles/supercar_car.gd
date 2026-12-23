@@ -15,6 +15,8 @@ func _init(car_id: StringName = &"supercar_red", car_label := "red supercar", gl
 	_scene = load("res://assets/models/vehicles/%s.glb" % glb)
 	_head_at = Vector3(0.66, 0.50, 2.25)
 	_tail_at = Vector3(0.62, 0.62, -2.25)
+	_hips = Vector3(0.34, 0.34, -0.22)
+	eye = Vector3(0.34, 1.0, -0.22)
 	wheel_radius = 0.345
 	half_base = 1.365
 	radius = 0.95
